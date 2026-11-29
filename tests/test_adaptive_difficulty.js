@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {adaptDifficulty,assessFatigue} from '../www/services/adaptive-engine.js';
+test('first three sessions hold baseline level one',()=>{for(let sessions=0;sessions<3;sessions++){const r=adaptDifficulty({sessions,level:3,accuracy:1,completionMs:1000});assert.equal(r.level,1);assert.equal(r.calibrating,true);}});
+test('difficulty may change after calibration',()=>{const r=adaptDifficulty({sessions:3,level:1,accuracy:.98,completionMs:9000,baselineMs:16000,jitter:.02});assert.equal(r.decision,'PROMOTE');assert.equal(r.level,2);});
+test('fatigue guard detects 40 percent rising latency',()=>{const f=assessFatigue([1000,1000,1000,1200,1300,1500]);assert.equal(f.fatigued,true);const r=adaptDifficulty({sessions:6,level:3,accuracy:.9,completionMs:1500,baselineMs:1000,latencies:[1000,1000,1000,1200,1300,1500]});assert.equal(r.reason,'fatigue-guard');assert.equal(r.level,2);});
