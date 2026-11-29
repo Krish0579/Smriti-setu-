@@ -30,7 +30,7 @@ export function renderRoute(state, t, store) {
   if (state.route === 'games') return renderGames(state, t);
   if (state.route === 'progress') return renderProgress(state, t);
   if (state.route === 'companion') return renderMemorySpace(state);
-  if (state.route === 'care-multi') return renderMultiPatient(state);
+  if (state.route === 'care-multi') return role === 'asha' ? renderMultiPatient(state) : renderCaregiverOverview(state);
   if (state.route === 'care') return renderCarePortal(state);
   if (state.route === 'settings') return renderSettings(state, t);
 

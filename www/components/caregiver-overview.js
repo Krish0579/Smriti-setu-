@@ -1,4 +1,5 @@
-import { patientFor, tasksFor, memoriesFor, buildSupportInsight } from '../services/care-records.js';
+import { patientFor, tasksFor, memoriesFor, buildSupportInsight, localizeTask } from '../services/care-records.js';
+import { localizeMemory } from './memory-space.js';
 import { normLang, pick } from '../services/language.js';
 
 const escape = v => String(v ?? '').replace(/[&<>'"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' })[c]);
@@ -33,8 +34,8 @@ export function renderCaregiverOverview(state){
   const patient = patientFor(records, patientId) || records?.patients?.[0];
   if(!patient) return `<section class="empty-state"><h1>${pk({ en: 'No patient selected', as: 'কোনো ৰোগী নিৰ্বাচিত হোৱা নাই', bn: 'কোনো রোগী নির্বাচিত হয়নি', hi: 'कोई रोगी चयनित नहीं', pa: 'ਕੋਈ ਮਰੀਜ਼ ਚੁਣਿਆ ਨਹੀਂ', ur: 'کوئی مریض منتخب نہیں', ne: 'कुनै बिरामी छानिएको छैन' })}</h1><p>${pk({ en: 'Add a patient to view the care overview.', as: 'যত্ন সাৰাংশ চাবলৈ ৰোগী যোগ কৰক।', bn: 'যত্ন সারাংশ দেখতে রোগী যোগ করুন।', hi: 'देखभाल सारांश देखने के लिए रोगी जोड़ें।', pa: 'ਦੇਖਭਾਲ ਸਾਰ ਦੇਖਣ ਲਈ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ।', ur: 'نگہداشت خلاصہ دیکھنے کے لیے مریض شامل کریں۔', ne: 'हेरचाह सारांश हेर्न बिरामी थप्नुहोस्।' })}</p><button class="primary-button" data-action="open-patient-form">${pk({ en: 'Add patient', as: 'ৰোগী যোগ কৰক', bn: 'রোগী যোগ করুন', hi: 'रोगी जोड़ें', pa: 'ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ', ur: 'مریض شامل کریں', ne: 'बिरामी थप्नुहोस्' })}</button></section>`;
 
-  const tasks = tasksFor(records, patientId);
-  const memories = memoriesFor(records, patientId);
+  const tasks = tasksFor(records, patientId).map(t => localizeTask(t, lang));
+  const memories = memoriesFor(records, patientId).map(m => localizeMemory(m, lang));
   const insight = buildSupportInsight(records, patientId, lang);
   const done = tasks.filter(t=>t.status==='done').length;
   const total = tasks.length;
@@ -42,7 +43,7 @@ export function renderCaregiverOverview(state){
   const activities = (records.activities||[]).filter(a=>a.patientId===patientId).slice(0,6);
   const todayMoments = activities.length;
   const notes = (records.notes||[]).filter(n=>!n.patientId || n.patientId===patientId);
-  const caregiverName = patient.caregiverName || 'Family';
+  const caregiverName = patient.caregiverName || pk({ en: 'Family', as: 'পৰিয়াল', bn: 'পরিবার', hi: 'परिवार', pa: 'ਪਰਿਵਾਰ', ur: 'خاندان', ne: 'परिवार' });
   const dateStr = formatDate(lang);
 
   // Tone-based wellness label
@@ -132,49 +133,8 @@ export function renderCaregiverOverview(state){
       </div>
     </div>
 
-    <!-- Middle: Wellness Pulse + Daily Rhythm (2-col, distinct from Activities columns) -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
-      <!-- Wellness pulse: visual timeline, not a simple list -->
-      <section aria-labelledby="rhythm-title" style="background:#ffffff;border:1px solid #e7e5e4;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,0.03);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h2 id="rhythm-title" style="margin:0;font-size:1.05rem;font-weight:900;color:#1c1917;display:flex;align-items:center;gap:8px;">${svg('sun',18)} ${pk({ en: "Today's Gentle Rhythm", as: 'আজিৰ মৃদু ছন্দ', bn: 'আজকের মৃদু ছন্দ', hi: 'आज की मृदु लय', pa: 'ਅੱਜ ਦੀ ਕੋਮਲ ਤਾਲ', ur: 'آج کی نرم آہنگ', ne: 'आजको कोमल लय' })}</h2>
-          <span style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;background:#f5f5f4;border:1px solid #e7e5e4;color:#57534e;padding:4px 8px;border-radius:999px;">${sorted.length} ${pk({ en: 'steps', as: 'টা খোজ', bn: 'টি ধাপ', hi: 'चरण', pa: 'ਕਦਮ', ur: 'اقدام', ne: 'पाइला' })}</span>
-        </div>
-        <div class="cg-timeline">
-          ${sorted.length ? sorted.map((t, idx)=>{
-            const isDone = t.status==='done';
-            const time = escape(t.due || pk({ en: 'Any time', as: 'যিকোনো সময়', bn: 'যেকোনো সময়', hi: 'कभी भी', pa: 'ਕਦੇ ਵੀ', ur: 'کبھی بھی', ne: 'जुनसुकै बेला' }));
-            const isNext = !isDone && (idx === 0 || sorted[idx-1]?.status === 'done');
-            const stepIcon = t.title.toLowerCase().includes('tea') ? '🫖' : (t.title.toLowerCase().includes('water') ? '💧' : (t.title.toLowerCase().includes('walk') ? '🚶' : '🌿'));
-            return `
-            <div class="cg-timeline-step">
-              <div class="cg-timeline-node ${isDone ? 'cg-timeline-node--active' : ''}" style="${isDone ? 'background:#059669;color:#fff;border-color:#059669;' : (isNext ? 'border-color:#f59e0b;background:#fffbeb;color:#b45309;' : 'border-color:#cbd5e1;background:#fff;color:#94a3b8;')}">
-                ${isDone ? '✓' : (isNext ? '▶' : '○')}
-              </div>
-              <div class="cg-timeline-content" style="${isDone ? 'background:#f0fdf4;border-color:#86efac;' : (isNext ? 'background:#ffffff;border-color:#f59e0b;box-shadow:0 3px 12px rgba(245,158,11,0.1);' : 'background:#f8fafc;border-color:#e2e8f0;')}">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="font-size:1.15rem;">${stepIcon}</span>
-                    <div>
-                      <strong style="color:#0f172a;font-size:0.92rem;display:block;">${escape(t.title)}</strong>
-                      <span style="font-size:0.78rem;color:#64748b;">${escape(t.detail||pk({ en: 'Gentle part of today', as: 'আজিৰ মৃদু অংশ', bn: 'আজকের মৃদু অংশ', hi: 'आज का मृदु भाग', pa: 'ਅੱਜ ਦਾ ਕੋਮਲ ਹਿੱਸਾ', ur: 'آج کا نرم حصہ', ne: 'आजको कोमल अंश' }))}</span>
-                    </div>
-                  </div>
-                  <div style="text-align:right;flex-shrink:0;">
-                    <span style="font-size:0.75rem;font-weight:800;color:${isDone?'#059669':'#64748b'};background:#ffffff;border:1px solid ${isDone?'#86efac':'#cbd5e1'};padding:2px 8px;border-radius:999px;">${time}</span>
-                    <div style="font-size:0.7rem;font-weight:700;color:${isDone?'#059669':(isNext?'#d97706':'#94a3b8')};margin-top:3px;">
-                      ${isDone ? pk({ en: 'Acknowledged', as: 'স্বীকৃত', bn: 'স্বীকৃত', hi: 'स्वीकृत', pa: 'ਸਵੀਕਾਰ', ur: 'تسلیم شدہ', ne: 'स्वीकृत' }) : (isNext ? pk({ en: 'Next gentle step', as: 'পৰৱৰ্তী খোজ', bn: 'পরবর্তী ধাপ', hi: 'अगला कदम', pa: 'ਅਗਲਾ ਕਦਮ', ur: 'اگلا قدم', ne: 'अर्को पाइला' }) : pk({ en: 'Awaiting', as: 'অপেক্ষাত', bn: 'অপেক্ষায়', hi: 'प्रतीक्षारत', pa: 'ਉਡੀਕ ਵਿੱਚ', ur: 'منتظر', ne: 'प्रतीक्षामा' }))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>`;
-          }).join('') : `<p style="margin:8px 0;color:#78716c;font-size:0.88rem;">${pk({ en: 'No routine steps yet. Add a gentle, familiar activity in Activities.', as: 'এতিয়ালৈকে কোনো নিয়ম নাই। Activities ত মৃদু চিনাকি কাম যোগ কৰক।', bn: 'এখনও কোনো রুটিন নেই। Activities-এ মৃদু চেনা কাজ যোগ করুন।', hi: 'अभी तक कोई दिनचर्या नहीं। Activities में मृदु जाना-पहचाना काम जोड़ें।', pa: 'ਅਜੇ ਤੱਕ ਕੋਈ ਰੁਟੀਨ ਨਹੀਂ। Activities ਵਿੱਚ ਕੋਮਲ ਜਾਣਿਆ ਕੰਮ ਸ਼ਾਮਲ ਕਰੋ।', ur: 'ابھی تک کوئی معمول نہیں۔ Activities میں نرم جانا پہچانا کام شامل کریں۔', ne: 'अहिलेसम्म कुनै दिनचर्या छैन। Activities मा कोमल चिनेको काम थप्नुहोस्।' })}</p>`}
-        </div>
-        <div style="margin-top:12px;display:flex;gap:8px;">
-          <button class="text-action" data-route="care" style="flex:1;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:800;padding:8px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${svg('clock',14)} ${pk({ en: 'Manage routine in Activities →', as: 'Activities ত নিয়ম পৰিচালনা →', bn: 'Activities-এ রুটিন পরিচালনা →', hi: 'Activities में दिनचर्या प्रबंधित करें →', pa: 'Activities ਵਿੱਚ ਰੁਟੀਨ ਦਾ ਪ੍ਰਬੰਧਨ →', ur: 'Activities میں معمول کا انتظام →', ne: 'Activities मा दिनचर्या व्यवस्थापन →' })}</button>
-        </div>
-      </section>
+    <!-- Middle: Wellness Pulse & Cherished Glimpse (distinct from Activities routine list) -->
+    <div style="display:grid;grid-template-columns:1fr;gap:14px;">
 
       <!-- Wellness pulse & next step (different from Supportive update card) -->
       <section aria-labelledby="pulse-title" style="background:#ffffff;border:1px solid #e7e5e4;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,0.03);display:flex;flex-direction:column;gap:12px;">
@@ -227,11 +187,11 @@ export function renderCaregiverOverview(state){
           <div style="display:flex;gap:8px;">
             <div style="flex:1;background:#ffffff;border:1px solid #bbf7d0;border-radius:10px;padding:10px;text-align:center;">
               <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">${pk({ en: 'Water', as: 'পানী', bn: 'জল', hi: 'पानी', pa: 'ਪਾਣੀ', ur: 'پانی', ne: 'पानी' })}</div>
-              <div style="font-weight:900;color:#065f46;margin-top:2px;">${tasks.some(t=>t.title.toLowerCase().includes('water') && t.status==='done') ? pk({ en: '✓ Taken', as: '✓ লোৱা হ’ল', bn: '✓ নেওয়া হয়েছে', hi: '✓ लिया गया', pa: '✓ ਲਿਆ ਗਿਆ', ur: '✓ لیا گیا', ne: '✓ लिइयो' }) : pk({ en: 'Gentle nudge', as: 'মৃদু সোঁৱৰণি', bn: 'মৃদু স্মরণ', hi: 'मृदु याद', pa: 'ਕੋਮਲ ਯਾਦ', ur: 'نرم یاد', ne: 'कोमल सम्झना' })}</div>
+              <div style="font-weight:900;color:#065f46;margin-top:2px;">${tasks.some(t => (t.id === 'task_water' || /water|জল|পানী|पानी|ਪਾਣੀ|پانی/i.test(t.title || '')) && t.status === 'done') ? pk({ en: '✓ Taken', as: '✓ লোৱা হ’ল', bn: '✓ নেওয়া হয়েছে', hi: '✓ लिया गया', pa: '✓ ਲਿਆ ਗਿਆ', ur: '✓ لیا گیا', ne: '✓ लिइयो' }) : pk({ en: 'Gentle nudge', as: 'মৃদু সোঁৱৰণি', bn: 'মৃদু স্মরণ', hi: 'मृदु याद', pa: 'ਕੋਮਲ ਯਾਦ', ur: 'نرم یاد', ne: 'कोमल सम्झना' })}</div>
             </div>
             <div style="flex:1;background:#ffffff;border:1px solid #bbf7d0;border-radius:10px;padding:10px;text-align:center;">
               <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6b7280;">${pk({ en: 'Medicine', as: 'ঔষধ', bn: 'ওষুধ', hi: 'दवा', pa: 'ਦਵਾਈ', ur: 'دوا', ne: 'औषधि' })}</div>
-              <div style="font-weight:900;color:#065f46;margin-top:2px;">${tasks.some(t=>t.title.toLowerCase().includes('medicine') && t.status==='done') ? pk({ en: '✓ Done', as: '✓ হ’ল', bn: '✓ হয়েছে', hi: '✓ हो गई', pa: '✓ ਹੋ ਗਈ', ur: '✓ ہو گئی', ne: '✓ भयो' }) : pk({ en: 'As arranged', as: 'ব্যৱস্থা মতে', bn: 'ব্যবস্থা মতো', hi: 'व्यवस्था अनुसार', pa: 'ਪ੍ਰਬੰਧ ਅਨੁਸਾਰ', ur: 'انتظام کے مطابق', ne: 'व्यवस्था अनुसार' })}</div>
+              <div style="font-weight:900;color:#065f46;margin-top:2px;">${tasks.some(t => (t.id === 'task_medicine' || /medicine|ঔষধ|ওষুধ|दवा|ਦਵਾਈ|دوا|औषधि/i.test(t.title || '')) && t.status === 'done') ? pk({ en: '✓ Done', as: '✓ হ’ল', bn: '✓ হয়েছে', hi: '✓ हो गई', pa: '✓ ਹੋ ਗਈ', ur: '✓ ہو گئی', ne: '✓ भयो' }) : pk({ en: 'As arranged', as: 'ব্যৱস্থা মতে', bn: 'ব্যবস্থা মতো', hi: 'व्यवस्था अनुसार', pa: 'ਪ੍ਰਬੰਧ ਅਨੁਸਾਰ', ur: 'انتظام کے مطابق', ne: 'व्यवस्था अनुसार' })}</div>
             </div>
           </div>
           <div style="font-size:0.75rem;color:#065f46;background:#ffffff;border:1px dashed #86efac;padding:6px 8px;border-radius:8px;text-align:center;">🌿 ${pk({ en: 'All signals stay on this device', as: 'সকলো সংকেত এই ডিভাইচতে থাকে', bn: 'সমস্ত সংকেত এই ডিভাইসেই থাকে', hi: 'सभी संकेत इसी डिवाइस पर रहते हैं', pa: 'ਸਾਰੇ ਸੰਕੇਤ ਇਸੇ ਡਿਵਾਈਸ ਉੱਤੇ ਰਹਿੰਦੇ ਹਨ', ur: 'تمام اشارے اسی ڈیوائس پر رہتے ہیں', ne: 'सबै सङ्केत यही डिभाइसमा रहन्छ' })}</div>
@@ -243,12 +203,7 @@ export function renderCaregiverOverview(state){
             <button data-action="open-task-form" style="background:#ffffff;border:1px solid #fed7aa;color:#9a3412;font-weight:700;padding:8px;border-radius:10px;cursor:pointer;">+ ${pk({ en: 'Routine', as: 'নিয়ম', bn: 'রুটিন', hi: 'दिनचर्या', pa: 'ਰੁਟੀਨ', ur: 'معمول', ne: 'दिनचर्या' })}</button>
             <button data-action="open-memory-form" style="background:#ffffff;border:1px solid #fed7aa;color:#9a3412;font-weight:700;padding:8px;border-radius:10px;cursor:pointer;">+ ${pk({ en: 'Memory', as: 'স্মৃতি', bn: 'স্মৃতি', hi: 'याद', pa: 'ਯਾਦ', ur: 'یاد', ne: 'सम्झना' })}</button>
           </div>
-          <button data-route="care-multi" style="background:#ffffff;border:1px solid #fed7aa;color:#9a3412;font-weight:700;padding:8px;border-radius:10px;cursor:pointer;">👥 ${pk({ en: 'All patients', as: 'সকলো ৰোগী', bn: 'সব রোগী', hi: 'सभी रोगी', pa: 'ਸਾਰੇ ਮਰੀਜ਼', ur: 'تمام مریض', ne: 'सबै बिरामी' })}</button>
         </div>
-      </div>
-      <div style="margin-top:12px;background:#fafaf9;border:1px solid #f5f5f4;border-radius:10px;padding:8px 12px;font-size:0.74rem;color:#78716c;display:flex;gap:8px;align-items:center;">
-        <span style="font-weight:800;color:#57534e;white-space:nowrap;">${pk({ en: 'Also in Activities:', as: 'Activities তো আছে:', bn: 'Activities-তেও আছে:', hi: 'Activities में भी:', pa: 'Activities ਵਿੱਚ ਵੀ:', ur: 'Activities میں بھی:', ne: 'Activities मा पनि:' })}</span>
-        <span>${pk({ en: 'Full routine list, memory library & recent activity feed — open', as: 'সম্পূৰ্ণ নিয়ম তালিকা, স্মৃতি ভঁৰাল আৰু শেহতীয়া কাৰ্যকলাপ — খোলক', bn: 'সম্পূর্ণ রুটিন তালিকা, স্মৃতি ভাণ্ডার ও সাম্প্রতিক কার্যকলাপ — খুলুন', hi: 'पूरी दिनचर्या सूची, स्मृति लाइब्रेरी और हाल की गतिविधि — खोलें', pa: 'ਪੂਰੀ ਰੁਟੀਨ ਸੂਚੀ, ਯਾਦ ਲਾਇਬ੍ਰੇਰੀ ਅਤੇ ਹਾਲ ਦੀ ਗਤੀਵਿਧੀ — ਖੋਲ੍ਹੋ', ur: 'مکمل معمول فہرست، یاد لائبریری اور حالیہ سرگرمی — کھولیں', ne: 'पूरा दिनचर्या सूची, स्मृति पुस्तकालय र भर्खरको क्रियाकलाप — खोल्नुहोस्' })} <button data-route="care" style="background:none;border:none;color:#0b6b44;font-weight:800;cursor:pointer;padding:0;text-decoration:underline;">${pk({ en: 'Activities', as: 'কাৰ্যকলাপ', bn: 'কার্যক্রম', hi: 'गतिविधियां', pa: 'ਗਤੀਵਿਧੀਆਂ', ur: 'سرگرمیاں', ne: 'क्रियाकलाप' })}</button> ${pk({ en: 'to manage them.', as: 'পৰিচালনা কৰিবলৈ।', bn: 'পরিচালনা করতে।', hi: 'प्रबंधित करने के लिए।', pa: 'ਦਾ ਪ੍ਰਬੰਧਨ ਕਰਨ ਲਈ।', ur: 'کا انتظام کرنے کے لیے۔', ne: 'व्यवस्थापन गर्न।' })}</span>
       </div>
     </section>
 
