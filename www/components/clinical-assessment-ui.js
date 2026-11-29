@@ -200,6 +200,7 @@ export function getAssessmentConfig(type) {
 }
 
 export function renderAssessmentFlow(patient, assessmentType = 'moca', state) {
+  const A = assessChrome(state);
   const assessment = getAssessmentConfig(assessmentType);
   const currentSection = state.currentSection || 0;
   const responses = state.assessmentResponses || [];
@@ -215,12 +216,12 @@ export function renderAssessmentFlow(patient, assessmentType = 'moca', state) {
     <div class="clinical-assessment-flow" style="display:flex;flex-direction:column;gap:16px;">
       <!-- Progress Header -->
       <div class="assessment-flow-header" style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #e2e8f0;padding-bottom:14px;flex-wrap:wrap;gap:10px;">
-        <button class="btn-back" data-action="cancel-assessment" style="padding:6px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:700;">${icon('arrowLeft')} Cancel</button>
+        <button class="btn-back" data-action="cancel-assessment" style="padding:6px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:700;">${icon('arrowLeft')} ${A.pk({ en: 'Cancel', as: 'বাতিল', bn: 'বাতিল', hi: 'रद्द करें', pa: 'ਰੱਦ ਕਰੋ', ur: 'منسوخ کریں', ne: 'रद्द गर्नुहोस्' })}</button>
         <div class="assessment-progress" style="flex:1;min-width:200px;text-align:center;">
           <div class="assessment-progress__bar" style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:6px;">
             <div class="assessment-progress__fill" style="width: ${progress}%;height:100%;background:#059669;border-radius:999px;transition:width 0.3s;"></div>
           </div>
-          <p style="margin:0;font-size:0.82rem;color:#64748b;font-weight:600;">Section ${currentSection + 1} of ${assessment.sections.length}: <strong>${escape(section.name)}</strong></p>
+          <p style="margin:0;font-size:0.82rem;color:#64748b;font-weight:600;">${A.pk({ en: 'Section', as: 'খণ্ড', bn: 'অংশ', hi: 'खंड', pa: 'ਭਾਗ', ur: 'حصہ', ne: 'खण्ड' })} ${currentSection + 1} / ${assessment.sections.length}: <strong>${escape(section.name)}</strong></p>
         </div>
         <span style="font-size:0.75rem;font-weight:800;background:#f0fdf4;color:#059669;border:1px solid #86efac;padding:3px 10px;border-radius:999px;">${escape(assessment.name.split('(')[0].trim())}</span>
       </div>
@@ -238,11 +239,11 @@ export function renderAssessmentFlow(patient, assessmentType = 'moca', state) {
         <div class="assessment-navigation" style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
           ${currentSection > 0 ? `
             <button type="button" class="btn-secondary" data-action="prev-section" style="padding:9px 18px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;">
-              ${icon('arrowLeft')} Previous
+              ${icon('arrowLeft')} ${A.pk({ en: 'Previous', as: 'পূৰ্বৱৰ্তী', bn: 'পূর্ববর্তী', hi: 'पिछला', pa: 'ਪਿਛਲਾ', ur: 'پچھلا', ne: 'अघिल्लो' })}
             </button>
           ` : '<div></div>'}
           <button type="button" class="primary-button" data-action="next-section" style="padding:10px 22px;border-radius:12px;background:#059669;border-color:#059669;color:#fff;font-weight:800;cursor:pointer;">
-            ${currentSection < assessment.sections.length - 1 ? 'Next Section' : 'Finish Assessment'} ${icon('arrowRight')}
+            ${currentSection < assessment.sections.length - 1 ? A.pk({ en: 'Next Section', as: 'পৰৱৰ্তী খণ্ড', bn: 'পরবর্তী অংশ', hi: 'अगला खंड', pa: 'ਅਗਲਾ ਭਾਗ', ur: 'اگلا حصہ', ne: 'अर्को खण्ड' }) : A.pk({ en: 'Finish Assessment', as: 'মূল্যায়ন সম্পূৰ্ণ', bn: 'মূল্যায়ন শেষ করুন', hi: 'मूल्यांकन पूरा करें', pa: 'ਮੁਲਾਂਕਣ ਪੂਰਾ ਕਰੋ', ur: 'جائزہ مکمل کریں', ne: 'मूल्याङ्कन पूरा गर्नुहोस्' })} ${icon('arrowRight')}
           </button>
         </div>
       </div>
@@ -417,7 +418,7 @@ export function renderAssessmentResults(patient, assessmentType, responses, stat
       <!-- Actions -->
       <div class="results-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px;">
         <button type="button" class="btn-secondary" data-action="print-report" style="padding:10px 18px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;">
-          ${icon('fileText')} Print Summary
+          ${icon('fileText')} ${A.pk({ en: 'Print Summary', as: 'সাৰাংশ প্ৰিণ্ট', bn: 'সারাংশ প্রিন্ট', hi: 'सारांश प्रिंट', pa: 'ਸਾਰ ਪ੍ਰਿੰਟ', ur: 'خلاصہ پرنٹ', ne: 'सारांश प्रिन्ट' })}
         </button>
         <button type="button" class="primary-button" data-action="save-assessment" 
                 data-patient-id="${escape(patient.id)}"
@@ -425,10 +426,10 @@ export function renderAssessmentResults(patient, assessmentType, responses, stat
                 data-total-score="${totalScore}"
                 data-severity="${escape(severity)}"
                 style="padding:10px 24px;border-radius:12px;background:#059669;border-color:#059669;color:#fff;font-weight:800;cursor:pointer;">
-          ${icon('save')} Save Assessment to Record
+          ${icon('save')} ${A.pk({ en: 'Save Assessment to Record', as: 'মূল্যায়ন ৰেকৰ্ডত ৰাখক', bn: 'রেকর্ডে সংরক্ষণ করুন', hi: 'रिकॉर्ड में सहेजें', pa: 'ਰਿਕਾਰਡ ਵਿੱਚ ਸੰਭਾਲੋ', ur: 'ریکارڈ میں محفوظ کریں', ne: 'रेकर्डमा सुरक्षित गर्नुहोस्' })}
         </button>
       </div>
-      <p style="font-size:0.75rem;color:#94a3b8;text-align:center;margin:0;font-style:italic;">Supportive community observation record — not a diagnostic determination.</p>
+      <p style="font-size:0.75rem;color:#94a3b8;text-align:center;margin:0;font-style:italic;">${A.pk({ en: 'Supportive community observation record — not a diagnostic determination.', as: 'সহায়ক সামূহিক পৰ্যবেক্ষণ — কোনো ৰোগ নিৰ্ণয় নহয়।', bn: 'সহায়ক পর্যবেক্ষণ রেকর্ড — কোনো রোগ নির্ণয় নয়।', hi: 'सहायक अवलोकन रिकॉर्ड — कोई नैदानिक निदान नहीं।', pa: 'ਸਹਾਇਕ ਨਿਰੀਖਣ ਰਿਕਾਰਡ — ਕੋਈ ਡਾਕਟਰੀ ਜਾਂਚ ਨਹੀਂ।', ur: 'امدادی مشاہداتی ریکارڈ — کوئی طبی تشخیص نہیں۔', ne: 'सहयोगी अवलोकन रेकर्ड — कुनै निदान होइन।' })}</p>
     </div>
   `;
 }

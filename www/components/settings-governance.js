@@ -75,7 +75,7 @@ export function renderSettings(state, t) {
             <div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <strong style="font-size:1.1rem;color:#0f172a;">${prof.name || 'Sushma Gogoi'}</strong>
-                <span style="font-size:0.75rem;font-weight:700;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;border:1px solid #86efac;">Active</span>
+                <span style="font-size:0.75rem;font-weight:700;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;border:1px solid #86efac;">${pick(lang, { en: 'Active', as: 'সক্ৰিয়', bn: 'সক্রিয়', hi: 'सक्रिय', pa: 'ਸਰਗਰਮ', ur: 'فعال', ne: 'सक्रिय' })}</span>
               </div>
               <p style="margin:3px 0 0;font-size:0.85rem;color:#059669;font-weight:600;">${activeRoleLabel}</p>
             </div>
@@ -112,10 +112,14 @@ export function renderSettings(state, t) {
             <span style="font-size:0.82rem;color:#64748b;font-weight:600;">${p.textSize === 'xlarge' ? '20px' : p.textSize === 'large' ? '18px' : '16px'}</span>
           </div>
           <div class="segmented" style="display:flex;border:1.5px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#f8fafc;">
-            ${[['normal','Normal (16px)'],['large','Large (18px)'],['xlarge','Extra Large (20px)']].map(([id,label]) => '<button data-action="text-size" data-value="' + id + '" aria-pressed="' + (p.textSize === id) + '" style="flex:1;padding:10px 8px;font-size:0.85rem;font-weight:700;border:none;cursor:pointer;background:' + (p.textSize === id ? '#083727' : 'transparent') + ';color:' + (p.textSize === id ? '#ffffff' : '#475569') + ';">' + label + '</button>').join('')}
+            ${[
+              ['normal', pick(lang, { en: 'Normal (16px)', as: 'সাধাৰণ (16px)', bn: 'সাধারণ (16px)', hi: 'सामान्य (16px)', pa: 'ਆਮ (16px)', ur: 'عام (16px)', ne: 'सामान्य (16px)' })],
+              ['large', pick(lang, { en: 'Large (18px)', as: 'ডাঙৰ (18px)', bn: 'বড় (18px)', hi: 'बड़ा (18px)', pa: 'ਵੱਡਾ (18px)', ur: 'بڑا (18px)', ne: 'ठूलो (18px)' })],
+              ['xlarge', pick(lang, { en: 'Extra Large (20px)', as: 'অতি ডাঙৰ (20px)', bn: 'অতিরিক্ত বড় (20px)', hi: 'बहुत बड़ा (20px)', pa: 'ਬਹੁਤ ਵੱਡਾ (20px)', ur: 'بہت بڑا (20px)', ne: 'अति ठूलो (20px)' })]
+            ].map(([id,label]) => '<button data-action="text-size" data-value="' + id + '" aria-pressed="' + (p.textSize === id) + '" style="flex:1;padding:10px 8px;font-size:0.85rem;font-weight:700;border:none;cursor:pointer;background:' + (p.textSize === id ? '#083727' : 'transparent') + ';color:' + (p.textSize === id ? '#ffffff' : '#475569') + ';">' + label + '</button>').join('')}
           </div>
           <div style="margin-top:12px;padding:12px 16px;background:#f8fafc;border-radius:14px;border:1px dashed #cbd5e1;font-size:${p.textSize === 'xlarge' ? '1.25rem' : p.textSize === 'large' ? '1.1rem' : '0.95rem'};color:#334155;line-height:1.5;">
-            <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#94a3b8;display:block;margin-bottom:2px;">Live Preview</span>
+            <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:#94a3b8;display:block;margin-bottom:2px;">${pick(lang, { en: 'Live Preview', as: 'প্ৰত্যক্ষ পৰ্যালোচনা', bn: 'লাইভ প্রিভিউ', hi: 'लाइव पूर्वावलोकन', pa: 'ਲਾਈਵ ਪ੍ਰੀਵਿਊ', ur: 'لائیو پیش نظارہ', ne: 'लाइभ पूर्वावलोकन' })}</span>
             ${pick(lang, S.previewText)}
           </div>
         </div>
@@ -160,7 +164,7 @@ export function renderSettings(state, t) {
             <strong style="font-size:0.95rem;color:#0f172a;display:block;">${pick(lang, S.sound)}</strong>
             <span style="font-size:0.82rem;color:#64748b;display:block;margin-top:2px;">${pick(lang, S.soundDesc)}</span>
             <button class="btn btn-secondary btn-small" data-action="test-sound" style="margin-top:8px;border-radius:999px;padding:4px 12px;font-size:0.78rem;font-weight:700;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;">
-              🎵 Play Sample Chime
+              🎵 ${pick(lang, { en: 'Play Sample Chime', as: 'নমুনা সুৰ বজাওক', bn: 'নমুনা সুর শুনুন', hi: 'नमूना धुन सुनें', pa: 'ਨਮੂਨਾ ਧੁਨ ਸੁਣੋ', ur: 'نمونہ دھن سنیں', ne: 'नमूना धुन सुन्नुहोस्' })}
             </button>
           </div>
           <button class="switch" role="switch" data-setting-toggle="sound" aria-checked="${p.sound !== false}" aria-label="${pick(lang, S.sound)}"></button>
@@ -204,17 +208,17 @@ export function renderSettings(state, t) {
           <div style="display:flex;align-items:center;gap:10px;">
             <span style="font-size:20px;">💾</span>
             <div>
-              <strong style="font-size:0.88rem;color:#0f172a;display:block;">Encrypted Local Storage</strong>
-              <span style="font-size:0.78rem;color:#64748b;">IndexedDB records & Service Worker offline cache</span>
+              <strong style="font-size:0.88rem;color:#0f172a;display:block;">${pick(lang, { en: 'Encrypted Local Storage', as: 'সুৰক্ষিত স্থানীয় সংৰক্ষণ', bn: 'সুরক্ষিত স্থানীয় স্টোরেজ', hi: 'सुरक्षित स्थानीय स्टोरेज', pa: 'ਸੁਰੱਖਿਅਤ ਸਥਾਨਕ ਸਟੋਰੇਜ', ur: 'محفوظ مقامی اسٹوریج', ne: 'सुरक्षित स्थानीय भण्डारण' })}</strong>
+              <span style="font-size:0.78rem;color:#64748b;">${pick(lang, { en: 'IndexedDB records & Service Worker offline cache', as: 'IndexedDB ৰেকৰ্ড আৰু অফলাইন কেছ', bn: 'IndexedDB রেকর্ড ও অফলাইন ক্যাশ', hi: 'IndexedDB रिकॉर्ड और ऑफ़लाइन कैश', pa: 'IndexedDB ਰਿਕਾਰਡ ਅਤੇ ਔਫਲਾਈਨ ਕੈਸ਼', ur: 'IndexedDB ریکارڈ اور آف لائن کیش', ne: 'IndexedDB रेकर्ड र अफलाइन क्यास' })}</span>
             </div>
           </div>
-          <span style="font-size:0.75rem;font-weight:800;color:#059669;background:#ecfdf5;border:1px solid #86efac;padding:3px 10px;border-radius:999px;">✓ 100% Offline Ready</span>
+          <span style="font-size:0.75rem;font-weight:800;color:#059669;background:#ecfdf5;border:1px solid #86efac;padding:3px 10px;border-radius:999px;">✓ ${pick(lang, { en: '100% Offline Ready', as: '১০০% অফলাইন সাজু', bn: '১০০% অফলাইন প্রস্তুত', hi: '100% ऑफ़लाइन तैयार', pa: '100% ਔਫਲਾਈਨ ਤਿਆਰ', ur: '100% آف لائن تیار', ne: '१००% अफलाइन तयार' })}</span>
         </div>
 
         <!-- Data Action Buttons -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
           <button class="secondary-button" data-action="export-data" style="font-size:0.85rem;padding:10px 12px;border-radius:12px;font-weight:700;">
-            📤 Export Data
+            📤 ${pick(lang, { en: 'Export Data', as: 'তথ্য ৰপ্তানি', bn: 'ডেটা রপ্তানি', hi: 'डेटा निर्यात', pa: 'ਡਾਟਾ ਨਿਰਯਾਤ', ur: 'ڈیٹا برآمد', ne: 'डेटा निर्यात' })}
           </button>
           <button class="secondary-button" data-action="export-encrypted" style="font-size:0.85rem;padding:10px 12px;border-radius:12px;font-weight:700;">
             ${pick(lang, { en: '🔐 Encrypted backup', as: '🔐 সুৰক্ষিত বেকআপ', bn: '🔐 এনক্রিপ্টেড ব্যাকআপ', hi: '🔐 एन्क्रिप्टेड बैकअप', pa: '🔐 ਇਨਕ੍ਰਿਪਟਡ ਬੈਕਅੱਪ', ur: '🔐 خفیہ بیک اپ', ne: '🔐 इन्क्रिप्टेड ब्याकअप' })}
@@ -224,7 +228,7 @@ export function renderSettings(state, t) {
           </button>
           <input type="file" data-file="restore-backup" accept="application/json,.json" style="display:none" aria-hidden="true" tabindex="-1">
           <button class="secondary-button" data-action="clear-cache" style="font-size:0.85rem;padding:10px 12px;border-radius:12px;font-weight:700;color:#dc2626;border-color:#fca5a5;">
-            🧹 Clear Cache
+            🧹 ${pick(lang, { en: 'Clear Cache', as: 'কেছ পৰিষ্কাৰ', bn: 'ক্যাশ মুছুন', hi: 'कैश साफ़ करें', pa: 'ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ', ur: 'کیش صاف کریں', ne: 'क्यास सफा गर्नुहोस्' })}
           </button>
         </div>
       </div>

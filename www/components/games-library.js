@@ -37,6 +37,65 @@ export function gameTitle(g, lang) {
   return map[short] || g.title;
 }
 
+const GAME_DESC_L10N = {
+  memory_match: { en: 'Flip and match emblems.', as: 'চিনাকি প্ৰতীকৰ জোৰা মিলাওক।', bn: 'চেনা প্রতীকের জোড়া মেলান।', hi: 'जाने-पहचाने प्रतीकों की जोड़ी मिलाएँ।', pa: 'ਜਾਣੇ ਚਿੰਨ੍ਹਾਂ ਦੇ ਜੋੜੇ ਮਿਲਾਓ।', ur: 'جانی پہچانی علامتوں کے جوڑے ملائیں۔', ne: 'चिनेका प्रतीकका जोडा मिलाउनुहोस्।' },
+  smriti_path: { en: 'Step-by-step gentle lessons and guided recall.', as: 'প্ৰতিটো খোজত সহজ পাঠ আৰু মৃদু স্মৃতি অনুশীলন।', bn: 'ধাপে ধাপে সহজ পাঠ ও মৃদু স্মৃতিচর্চা।', hi: 'कदम-दर-कदम सरल पाठ और मृदु स्मृति अभ्यास।', pa: 'ਕਦਮ-ਦਰ-ਕਦਮ ਆਸਾਨ ਪਾਠ ਅਤੇ ਯਾਦ ਅਭਿਆਸ।', ur: 'قدم بہ قدم آسان اسباق اور نرم یادداشت کی مشق۔', ne: 'पाइला-पाइलामा सरल पाठ र कोमल स्मृति अभ्यास।' },
+  picture_match: { en: 'Match identical pictures.', as: 'একে ধৰণৰ চিনাকি ছবি বাছি উলিৱাওক।', bn: 'একই রকমের ছবি মিলিয়ে নিন।', hi: 'एक जैसी तस्वीरें मिलाएँ।', pa: 'ਇੱਕੋ ਜਿਹੀਆਂ ਤਸਵੀਰਾਂ ਮਿਲਾਓ।', ur: 'ایک جیسی تصویریں ملائیں۔', ne: 'उस्तै तस्बिरहरू मिलाउनुहोस्।' },
+  find_object: { en: 'Find everyday items.', as: 'দৈনন্দিন ব্যৱহাৰৰ চিনাকি বস্তু বিচাৰক।', bn: 'দৈনন্দিন ব্যবহারের চেনা জিনিস খুঁজুন।', hi: 'रोज़मर्रा की जानी-पहचानी वस्तुएँ ढूँढें।', pa: 'ਰੋਜ਼ਾਨਾ ਵਰਤੋਂ ਦੀਆਂ ਜਾਣੀਆਂ ਚੀਜ਼ਾਂ ਲੱਭੋ।', ur: 'روزمرہ استعمال کی جانی چیزیں ڈھونڈیں۔', ne: 'दैनिक प्रयोगका चिनेका सामान खोज्नुहोस्।' },
+  remember_picture: { en: 'Remember what you saw.', as: 'আগতে দেখা ছবিখন মনত পেলাওক।', bn: 'আগে দেখা ছবিটি মনে করুন।', hi: 'पहले देखी तस्वीर याद करें।', pa: 'ਪਹਿਲਾਂ ਦੇਖੀ ਤਸਵੀਰ ਯਾਦ ਕਰੋ।', ur: 'پہلے دیکھی تصویر یاد کریں۔', ne: 'पहिले देखेको तस्बिर सम्झनुहोस्।' },
+  routine_recall: { en: 'Arrange steps in sequence.', as: 'কামৰ ক্ৰমবোৰ সঠিককৈ সজাওক।', bn: 'কাজের ধাপগুলো সুন্দরভাবে সাজান।', hi: 'दैनिक क्रम के चरण सजाएँ।', pa: 'ਕੰਮ ਦੇ ਕਦਮ ਤਰਤੀਬ ਵਿੱਚ ਲਗਾਓ।', ur: 'کام کے مراحل کو ترتیب سے لگائیں۔', ne: 'दैनिक कामका चरण क्रमबद्ध मिलाउनुहोस्।' },
+  sequence_recall: { en: 'Choose what comes next.', as: 'পৰৱৰ্তী সুৰ বা ক্ৰম বাছি লওক।', bn: 'পরবর্তী সুর বা ধাপ বেছে নিন।', hi: 'चुनें कि आगे क्या आता है।', pa: 'ਚੁਣੋ ਕਿ ਅੱਗੇ ਕੀ ਆਉਂਦਾ ਹੈ।', ur: 'منتخب کریں کہ آگے کیا آتا ہے۔', ne: 'अब के आउँछ छान्नुहोस्।' },
+  familiar_faces: { en: 'Connect names with faces.', as: 'আপোনজনৰ নাম আৰু মুখ চিনি উলিৱাওক।', bn: 'প্রিয়জনের নাম ও মুখ চিনে নিন।', hi: 'अपनों के नाम और चेहरे मिलाएँ।', pa: 'ਅਜ਼ੀਜ਼ਾਂ ਦੇ ਨਾਂ ਅਤੇ ਚਿਹਰੇ ਮਿਲਾਓ।', ur: 'پیاروں کے نام اور چہرے ملائیں۔', ne: 'आफन्तका नाम र अनुहार मिलाउनुहोस्।' },
+  sound_recognition: { en: 'Listen and identify sounds.', as: 'শব্দ শুনি কোনটো হয় চিনি উলিৱাওক।', bn: 'শব্দ শুনে চিনে নিন।', hi: 'ध्वनि सुनकर पहचानें।', pa: 'ਆਵਾਜ਼ ਸੁਣ ਕੇ ਪਛਾਣੋ।', ur: 'آواز سن کر پہچانیں۔', ne: 'आवाज सुनेर चिन्नुहोस्।' },
+  sort_objects: { en: 'Group items into categories.', as: 'একে শ্ৰেণীৰ বস্তুবোৰ একেলগে সজাওক।', bn: 'একই ধরনের জিনিসগুলো আলাদা করুন।', hi: 'वस्तुओं को सही समूह में रखें।', pa: 'ਚੀਜ਼ਾਂ ਨੂੰ ਸਹੀ ਸਮੂਹ ਵਿੱਚ ਰੱਖੋ।', ur: 'اشیاء کو صحیح گروہ میں رکھیں۔', ne: 'वस्तुहरूलाई सही समूहमा राख्नुहोस्।' },
+  which_changed: { en: 'Notice which object transformed.', as: 'কোনটো বস্তু সলনি হ’ল লক্ষ্য কৰক।', bn: 'কোন জিনিসটি বদলে গেছে দেখুন।', hi: 'पहचानें कि कौन सी चीज़ बदली है।', pa: 'ਪਛਾਣੋ ਕਿ ਕਿਹੜੀ ਚੀਜ਼ ਬਦਲੀ ਹੈ।', ur: 'پہچانیں کہ کون سی چیز بدلی ہے۔', ne: 'कुन वस्तु बदलियो ध्यान दिनुहोस्।' },
+  everyday_choices: { en: 'Practical life choices.', as: 'দৈনন্দিন জীৱনৰ সহজ আৰু উপযোগী পছন্দ।', bn: 'দৈনন্দিন জীবনের সহজ পছন্দ।', hi: 'दैनिक जीवन के सरल विकल्प।', pa: 'ਰੋਜ਼ਾਨਾ ਜੀਵਨ ਦੀਆਂ ਆਸਾਨ ਚੋਣਾਂ।', ur: 'روزمرہ زندگی کے آسان انتخاب۔', ne: 'दैनिक जीवनका सजिला छनौटहरू।' },
+  object_naming: { en: 'Identify cultural items.', as: 'আমাৰ চিনাকি ঐতিহ্য সামগ্ৰীৰ নাম কওক।', bn: 'আমাদের চেনা ঐতিহ্যবাহী জিনিস চিনুন।', hi: 'पारंपरिक वस्तुओं को पहचानें।', pa: 'ਸੱਭਿਆਚਾਰਕ ਚੀਜ਼ਾਂ ਦੀ ਪਛਾਣ ਕਰੋ।', ur: 'ثقافتی اشیاء کی شناخت کریں۔', ne: 'सांस्कृतिक वस्तुहरू चिन्नुहोस्।' },
+  music_memory: { en: 'Match the festive song.', as: 'চিনাকি লোকগীত আৰু সুৰ মিলাওক।', bn: 'চেনা লোকগীতি ও সুর মেলান।', hi: 'जाने-पहचाने लोकगीत की धुन मिलाएँ।', pa: 'ਜਾਣੇ ਲੋਕ-ਗੀਤ ਦੀ ਧੁਨ ਮਿਲਾਓ।', ur: 'جانے پہچانے لوک گیت کی دھن ملائیں۔', ne: 'चिनेको लोकगीतको धुन मिलाउनुहोस्।' },
+  find_difference: { en: 'Look gently for the Kopou orchid flower.', as: 'পৰ্দাত কপৌ ফুলপাহ লাহে লাহে বিচাৰক।', bn: 'শান্ত মনে কপৌ ফুলটি খুঁজে বের করুন।', hi: 'प्यारे कोपोउ फूल को धीरे से ढूँढें।', pa: 'ਕੋਪੋਉ ਫੁੱਲ ਨੂੰ ਪਿਆਰ ਨਾਲ ਲੱਭੋ।', ur: 'کوپو پھول کو آرام سے تلاش کریں۔', ne: 'कोपोउ फूललाई बिस्तारै खोज्नुहोस्।' },
+  weavers_loom: { en: 'Follow traditional motifs.', as: 'তাঁতশালৰ মৰমৰ ফুলৰ নক্সা অনুসৰণ কৰক।', bn: 'তাঁতের চেনা ফুলের নকশা অনুসরণ করুন।', hi: 'पारंपरिक बुनाई का पैटर्न बनाएँ।', pa: 'ਰਵਾਇਤੀ ਖੱਡੀ ਦਾ ਨਮੂਨਾ ਬਣਾਓ।', ur: 'روایتی کھڈی کا نمونہ بنائیں۔', ne: 'परम्परागत तानको बुट्टा बनाउनुहोस्।' }
+};
+
+const GAME_DOMAIN_L10N = {
+  'Visual Memory': { en: 'Visual Memory', as: 'দৃশ্য স্মৃতি', bn: 'দৃশ্য স্মৃতি', hi: 'दृश्य स्मृति', pa: 'ਦ੍ਰਿਸ਼ ਯਾਦ', ur: 'بصری یادداشت', ne: 'दृश्य स्मृति' },
+  'Learning Path & Guided Recall': { en: 'Learning Path', as: 'স্মৃতি পথ', bn: 'স্মৃতি পথ', hi: 'स्मृति पथ', pa: 'ਯਾਦ ਮਾਰਗ', ur: 'یاد مارگ', ne: 'स्मृति मार्ग' },
+  'Visual Recognition': { en: 'Visual Recognition', as: 'দৃশ্য চিনাক্তকৰণ', bn: 'দৃশ্য পরিচিতি', hi: 'दृश्य पहचान', pa: 'ਦ੍ਰਿਸ਼ ਪਛਾਣ', ur: 'بصری شناخت', ne: 'दृश्य पहिचान' },
+  'Focus': { en: 'Focus', as: 'মনোযোগ', bn: 'মনোযোগ', hi: 'ध्यान', pa: 'ਧਿਆਨ', ur: 'توجہ', ne: 'ध्यान' },
+  'Short-Term Recall': { en: 'Short-Term Recall', as: 'ক্ষণিক স্মৰণ', bn: 'স্বল্পমেয়াদি স্মৃতি', hi: 'तत्काल स्मरण', pa: 'ਤੁਰੰਤ ਯਾਦ', ur: 'فوری یاد', ne: 'तत्काल सम्झना' },
+  'Executive Function': { en: 'Daily Sequencing', as: 'দৈনিক ক্ৰম', bn: 'দৈনন্দিন ক্রম', hi: 'दैनिक क्रम', pa: 'ਰੋਜ਼ਾਨਾ ਕ੍ਰਮ', ur: 'روزمرہ ترتیب', ne: 'दैनिक क्रम' },
+  'Working Memory': { en: 'Musical Sequence', as: 'সুৰ-ক্ৰম স্মৃতি', bn: 'সুর-ক্রম স্মৃতি', hi: 'ध्वनि-क्रम स्मृति', pa: 'ਧੁਨ-ਕ੍ਰਮ ਯਾਦ', ur: 'دھن ترتیب یاد', ne: 'धुन-क्रम स्मृति' },
+  'Facial Recognition': { en: 'Familiar Faces', as: 'মুখ চিনাকি', bn: 'পরিচিত মুখ', hi: 'चेहरा पहचान', pa: 'ਚਿਹਰਾ ਪਛਾਣ', ur: 'چہرہ شناخت', ne: 'अनुहार पहिचान' },
+  'Auditory Familiarity': { en: 'Auditory Memory', as: 'শ্ৰৱণ স্মৃতি', bn: 'শ্রবণ স্মৃতি', hi: 'श्रवण स्मृति', pa: 'ਸਰਵਣ ਯਾਦ', ur: 'سماعی یاد', ne: 'श्रवण स्मृति' },
+  'Semantic Categorization': { en: 'Gentle Sorting', as: 'বস্তু সজোৱা', bn: 'বস্তু সাজানো', hi: 'वस्तु चयन', pa: 'ਵਸਤੂ ਵਰਗੀਕਰਨ', ur: 'اشیاء ترتیب', ne: 'वस्तु वर्गीकरण' },
+  'Observation': { en: 'Observation', as: 'পৰ্যবেক্ষণ', bn: 'পর্যবেক্ষণ', hi: 'अवलोकन', pa: 'ਨਿਰੀਖਣ', ur: 'مشاہدہ', ne: 'अवलोकन' },
+  'Functional Reasoning': { en: 'Everyday Reasoning', as: 'ব্যৱহাৰিক চিন্তা', bn: 'ব্যবহারিক চিন্তা', hi: 'दैनिक तर्क', pa: 'ਰੋਜ਼ਾਨਾ ਤਰਕ', ur: 'عملی استدلال', ne: 'व्यावहारिक तर्क' },
+  'Language Recall': { en: 'Heritage Naming', as: 'ঐতিহ্য নামকৰণ', bn: 'ঐতিহ্য নামকরণ', hi: 'विरासत पहचान', pa: 'ਵਿਰਾਸਤ ਪਛਾਣ', ur: 'ثقافتی نام', ne: 'सम्पदा पहिचान' },
+  'Long-Term Cultural Memory': { en: 'Folk Melody Recall', as: 'লোকগীত স্মৰণ', bn: 'লোকগীতি স্মরণ', hi: 'लोकगीत स्मरण', pa: 'ਲੋਕ-ਗੀਤ ਯਾਦ', ur: 'لوک گیت یاد', ne: 'लोकगीत सम्झना' },
+  'Visual Attention': { en: 'Visual Attention', as: 'দৃশ্য মনোযোগ', bn: 'দৃশ্য মনোযোগ', hi: 'दृश्य ध्यान', pa: 'ਦ੍ਰਿਸ਼ ਧਿਆਨ', ur: 'بصری توجہ', ne: 'दृश्य ध्यान' },
+  'Pattern Planning': { en: 'Loom Patterns', as: 'নক্সা পৰিকল্পনা', bn: 'নকশা পরিকল্পনা', hi: 'बुनाई पैटर्न', pa: 'ਨਮੂਨਾ ਯੋਜਨਾ', ur: 'نمونہ ترتیب', ne: 'बुट्टा योजना' }
+};
+
+const UNIT_DESC_L10N = {
+  1: { en: 'Gentle visual recall, familiar everyday items & picture pairs', as: 'মৃদু দৃশ্য স্মৃতি, দৈনন্দিন চিনাকি সামগ্ৰী আৰু ছবি জোৰা', bn: 'মৃদু দৃশ্য স্মৃতি, চেনা জিনিস ও ছবির জোড়া', hi: 'मृदु दृश्य स्मृति, जानी-पहचानी वस्तुएँ और चित्र जोड़ी', pa: 'ਕੋਮਲ ਦ੍ਰਿਸ਼ ਯਾਦ, ਜਾਣੀਆਂ ਚੀਜ਼ਾਂ ਅਤੇ ਤਸਵੀਰ ਜੋੜੇ', ur: 'نرم بصری یاد، جانی پہچانی چیزیں اور تصویر کے جوڑے', ne: 'कोमल दृश्य स्मृति, चिनेका वस्तु र तस्बिर जोडा' },
+  2: { en: 'Tea brewing routine, familiar family faces & acoustic melodies', as: 'চাহ বনোৱা নিয়ম, পৰিয়ালৰ মুখ আৰু শান্ত বাঁহীৰ সুৰ', bn: 'চা তৈরির নিয়ম, প্রিয়জনের মুখ ও শান্ত সুর', hi: 'चाय की दिनचर्या, अपनों के चेहरे और मधुर धुन', pa: 'ਚਾਹ ਦੀ ਰੁਟੀਨ, ਅਜ਼ੀਜ਼ਾਂ ਦੇ ਚਿਹਰੇ ਅਤੇ ਮਧੁਰ ਧੁਨ', ur: 'چائے کا معمول، پیاروں کے چہرے اور مدہم دھن', ne: 'चिया दिनचर्या, आफन्तका अनुहार र मधुर धुन' },
+  3: { en: 'Cultural memory pairs, Assam loom patterns & festive folklore', as: 'ঐতিহ্য স্মৃতি, তাঁতশালৰ নক্সা আৰু লোকগীতৰ আনন্দ', bn: 'ঐতিহ্য স্মৃতি, তাঁতের নকশা ও লোকগানের আনন্দ', hi: 'सांस्कृतिक यादें, करघे के पैटर्न और लोकगीत आनंद', pa: 'ਸੱਭਿਆਚਾਰਕ ਯਾਦਾਂ, ਖੱਡੀ ਨਮੂਨੇ ਅਤੇ ਲੋਕ-ਗੀਤ', ur: 'ثقافتی یادیں، کھڈی کے نمونے اور لوک گیت', ne: 'सांस्कृतिक सम्झना, तानको बुट्टा र लोकगीत' }
+};
+
+export function gameDesc(g, lang) {
+  const m = GAME_DESC_L10N[g?.id];
+  return m ? pick(normLang(lang), m) : (g?.desc || '');
+}
+
+export function gameDomain(g, lang) {
+  const m = GAME_DOMAIN_L10N[g?.domain];
+  return m ? pick(normLang(lang), m) : (g?.domain || '');
+}
+
+export function unitDesc(u, lang) {
+  const m = UNIT_DESC_L10N[u?.id];
+  return m ? pick(normLang(lang), m) : (u?.desc || '');
+}
+
 /** Localised unit title with English fallback. */
 export function unitTitle(u, lang) {
   const short = normLang(lang);
@@ -214,7 +273,7 @@ export function renderGames(state, t) {
             <span style="font-size:0.74rem;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#ecfdf5;">${doneInUnit}/${unitGames.length} ✓</span>
           </div>
           <h3 style="margin:0 0 4px 0;font-size:1.1rem;font-weight:800;color:#ffffff;">${uTitle}</h3>
-          <p style="margin:0;font-size:0.82rem;color:#d1fae5;opacity:0.9;">${u.desc}</p>
+          <p style="margin:0;font-size:0.82rem;color:#d1fae5;opacity:0.9;">${unitDesc(u, lang)}</p>
         </div>
         <div class="duo-unit-nodes-flow" style="display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;">
           <!-- Central stepping track line -->
@@ -261,10 +320,11 @@ export function renderGames(state, t) {
         const levelPills = [1, 2, 3, 4, 5].map(lvlNum => {
           const isUnlocked = lvlNum <= level;
           const isCurrent = lvlNum === level;
+          const lvlShort = pick(lang, { en: 'Lvl', as: 'স্তৰ', bn: 'স্তর', hi: 'स्तर', pa: 'ਪੱਧਰ', ur: 'درجہ', ne: 'तह' });
           if (isUnlocked) {
-            return `<button class="lvl-chip ${isCurrent ? 'lvl-current' : 'lvl-unlocked'}" data-game="${g.id}" data-level="${lvlNum}" title="Play Level ${lvlNum}" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;border:1.5px solid ${isCurrent ? '#059669' : '#cbd5e1'};background:${isCurrent ? '#ecfdf5' : '#ffffff'};color:${isCurrent ? '#065f46' : '#475569'};cursor:pointer;">Lvl ${lvlNum}${lvlNum < level ? ' ✓' : (isCurrent ? ' 🎯' : '')}</button>`;
+            return `<button class="lvl-chip ${isCurrent ? 'lvl-current' : 'lvl-unlocked'}" data-game="${g.id}" data-level="${lvlNum}" title="${lvlShort} ${lvlNum}" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;border:1.5px solid ${isCurrent ? '#059669' : '#cbd5e1'};background:${isCurrent ? '#ecfdf5' : '#ffffff'};color:${isCurrent ? '#065f46' : '#475569'};cursor:pointer;">${lvlShort} ${lvlNum}${lvlNum < level ? ' ✓' : (isCurrent ? ' 🎯' : '')}</button>`;
           } else {
-            return `<span class="lvl-chip-locked" title="Score 2+ stars to unlock Level ${lvlNum}" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:700;border:1px dashed #cbd5e1;background:#f8fafc;color:#94a3b8;display:inline-flex;align-items:center;gap:2px;">Lvl ${lvlNum} 🔒</span>`;
+            return `<span class="lvl-chip-locked" title="${lvlShort} ${lvlNum}" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:700;border:1px dashed #cbd5e1;background:#f8fafc;color:#94a3b8;display:inline-flex;align-items:center;gap:2px;">${lvlShort} ${lvlNum} 🔒</span>`;
           }
         }).join('');
 
@@ -279,14 +339,14 @@ export function renderGames(state, t) {
                 </div>
               </div>
               <h2 class="game-title" style="color: #083727;font-size:1.1rem;font-weight:800;margin:0 0 4px;">${displayTitle}</h2>
-              <div class="game-category" style="font-size:0.78rem;color:#059669;font-weight:700;margin-bottom:6px;">${g.domain}</div>
-              <p class="game-desc" style="color: #475569;font-size:0.85rem;margin:0 0 10px;line-height:1.4;">${g.desc}</p>
+              <div class="game-category" style="font-size:0.78rem;color:#059669;font-weight:700;margin-bottom:6px;">${gameDomain(g, lang)}</div>
+              <p class="game-desc" style="color: #475569;font-size:0.85rem;margin:0 0 10px;line-height:1.4;">${gameDesc(g, lang)}</p>
 
               <!-- Level Up Progression Selector -->
               <div class="level-progression-row" style="margin:8px 0 12px;padding:8px 10px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                   <span style="font-size:0.75rem;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">${pick(lang, { en: 'Select Level', as: 'স্তৰ নিৰ্বাচন', bn: 'স্তর নির্বাচন', hi: 'स्तर चुनें', pa: 'ਪੱਧਰ ਚੁਣੋ', ur: 'درجہ منتخب کریں', ne: 'तह छान्नुहोस्' })}</span>
-                  <span style="font-size:0.74rem;color:${level > 1 ? '#059669' : '#64748b'};font-weight:700;">${level > 1 ? `🎉 ${level}/5 Unlocked` : 'Level 1 of 5'}</span>
+                  <span style="font-size:0.74rem;color:${level > 1 ? '#059669' : '#64748b'};font-weight:700;">${level > 1 ? `🎉 ${level}/5` : `${level}/5`}</span>
                 </div>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;">
                   ${levelPills}
