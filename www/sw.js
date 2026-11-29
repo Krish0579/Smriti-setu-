@@ -1,4 +1,4 @@
-const CACHE='smritisetu-v4.6.6';
+const CACHE='smritisetu-v4.7.0';
 const CORE=['./','./index.html','./showcase.html','./app.css','./app.js','./manifest.webmanifest',
 './styles/smritisetu-new.css','./styles/header-enhancements.css','./styles/bulbuli-header-chat.css','./styles/language-modal.css','./styles/portals-games.css','./styles/games-memory.css','./styles/asha-clinical.css',
 './shared/react-ui.js','./shared/animation-engine.js',
