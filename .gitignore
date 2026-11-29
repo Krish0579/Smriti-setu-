@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing & temporary caches
+coverage/
+__pycache__/
+--pycache__/
+*.py[cod]
+
+# Build & tool caches
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS & logs
+.DS_Store
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Secrets & local session state (keep template)
+.env*
+!.env.example
+backend/.sessions/
+
+# Unused template scaffolding & local scratch/staging files
+apps/
+packages/
+tsconfig.json
+turbo.json
+.eslintrc.js
+.npmrc
+.prettierrc
+.prettierignore
+scratch/
+staging/
+brag/
+brag-output/
+www/brag.html
+replace_settings.py
+.superpowers/
+.agents/
+docs/superpowers/
+tests/*.legacy.cjs
+tests/*.manual.cjs
+scripts/capture_evidence.js
+scripts/generate_agents.py
+scripts/verify_account_name_screenshot.js
+scripts/verify_brag_and_leveling.js
+scripts/verify_organic_gameplay.js
+scripts/verify_standalone_brag.js

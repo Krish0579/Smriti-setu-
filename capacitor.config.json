@@ -1,0 +1,13 @@
+{
+  "appId": "care.smritisetu.app",
+  "appName": "SmritiSetu",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "cleartext": false },
+  "android": { "allowMixedContent": false, "captureInput": true },
+  "ios": { "contentInset": "automatic", "preferredContentMode": "mobile" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "backgroundColor": "#F4FBF6", "showSpinner": false },
+    "Keyboard": { "resize": "body" }
+  }
+}
