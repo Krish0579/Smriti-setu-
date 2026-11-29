@@ -178,21 +178,79 @@ function corsFor(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-session-id');
 }
 
-function offlineFallback(message, language = 'as-IN') {
+const CHAT_LANG_NAMES = {
+  en: 'English',
+  as: 'Assamese (অসমীয়া)',
+  bn: 'Bengali (বাংলা)',
+  hi: 'Hindi (हिन्दी)',
+  pa: 'Punjabi (ਪੰਜਾਬੀ)',
+  ur: 'Urdu (اردو)',
+  ne: 'Nepali (नेपाली)'
+};
+
+function normChatLang(language = 'en') {
+  const short = String(language || 'en').toLowerCase().split(/[-_]/)[0];
+  return CHAT_LANG_NAMES[short] ? short : 'en';
+}
+
+function offlineFallback(message, language = 'en') {
+  const lang = normChatLang(language);
   const msg = (message || '').toLowerCase();
-  if (msg.includes('চাহ') || msg.includes('tea') || msg.includes('ভোক') || msg.includes('food')) {
-    return 'আইতা, আপুনি একাপ গৰম ৰঙা চাহ খাব নেকি? গাটো জুৰ পৰি যাব। (Would you like a warm cup of Assam tea? It will bring you comfort.)';
+  const pickByLang = (tbl) => tbl[lang] || tbl.en;
+
+  if (/চাহ|চা|चाय|ਚਾਹ|چائے|चिया|tea|ভোক|খাবার|खाना|खाजा|भोक|food/.test(msg)) {
+    return pickByLang({
+      en: 'Would you like a warm cup of tea and a moment of quiet rest? We are right beside you.',
+      as: 'আইতা, আপুনি একাপ গৰম ৰঙা চাহ খাব নেকি? গাটো জুৰ পৰি যাব।',
+      bn: 'আপনি কি এক কাপ গরম চা নেবেন? মন ও শরীর অনেকটা প্রশান্ত লাগবে।',
+      hi: 'क्या आप एक कप गरम चाय लेना चाहेंगी? इससे मन को बहुत सुकून मिलेगा।',
+      pa: 'ਕੀ ਤੁਸੀਂ ਇੱਕ ਕੱਪ ਗਰਮ ਚਾਹ ਪੀਣਾ ਚਾਹੋਗੇ? ਇਸ ਨਾਲ ਮਨ ਨੂੰ ਬਹੁਤ ਸਕੂਨ ਮਿਲੇਗਾ।',
+      ur: 'کیا آپ ایک کپ گرم چائے پینا پسند کریں گے؟ اس سے دل کو بہت سکون ملے گا۔',
+      ne: 'के तपाईं एक कप तातो चिया पिउनुहुन्छ? यसले मनलाई धेरै शान्ति मिल्छ।'
+    });
   }
-  if (msg.includes('কেনে') || msg.includes('how are you') || msg.includes('ভাল') || msg.includes('hello') || msg.includes('নমস্কাৰ')) {
-    return 'নমস্কাৰ আইতা! মই বুলবুলি। আপোনাৰ কাষতে আছো। আজি আপোনাৰ মনটো কেনে লাগিছে?';
+  if (/কেনে|ভাল|কেমন|कैसे|ਕਿਵੇਂ|کیسے|कस्तो|hello|hi|namaskar|নমস্কাৰ|নমস্কার|नमस्ते|सत श्री अकाल|सलाम/.test(msg)) {
+    return pickByLang({
+      en: 'Warm greetings! I am Bulbuli, right here beside you. How is your heart feeling today?',
+      as: 'নমস্কাৰ! মই বুলবুলি। আপোনাৰ কাষতে আছো। আজি আপোনাৰ মনটো কেনে লাগিছে?',
+      bn: 'নমস্কার! আমি বুলবুলি, আপনার পাশেই আছি। আজ আপনার মন কেমন লাগছে?',
+      hi: 'नमस्ते! मैं बुलबुली हूँ, आपके पास ही हूँ। आज आपका मन कैसा लग रहा है?',
+      pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਬੁਲਬੁਲੀ ਹਾਂ, ਤੁਹਾਡੇ ਕੋਲ ਹੀ ਹਾਂ। ਅੱਜ ਤੁਹਾਡਾ ਮਨ ਕਿਵੇਂ ਹੈ?',
+      ur: 'آداب! میں بلبل ہوں، بالکل آپ کے ساتھ ہوں۔ آج آپ کا دل کیسا محسوس کر رہا ہے؟',
+      ne: 'नमस्ते! म बुलबुली हुँ, तपाईंको साथमै छु। आज तपाईंको मन कस्तो छ?'
+    });
   }
-  if (msg.includes('ঘৰ') || msg.includes('home') || msg.includes('মা') || msg.includes('দেউতা')) {
-    return 'আপুনি অতি সুৰক্ষিত আৰু মৰমৰ মাজত আছে আইতা। আমি সকলোৱে আপোনাৰ লগতে আছো। চিন্তা নকৰিব।';
+  if (/ঘৰ|বাড়ি|घर|ਘਰ|گھر|home|মা|দেউতা|বাবা|माँ|ਮਾਂ|امی|आमा|family/.test(msg)) {
+    return pickByLang({
+      en: 'You are safe, loved, and surrounded by warmth. Everything is peaceful right here.',
+      as: 'আপুনি অতি সুৰক্ষিত আৰু মৰমৰ মাজত আছে। আমি সকলোৱে আপোনাৰ লগতে আছো। চিন্তা নকৰিব।',
+      bn: 'আপনি সম্পূর্ণ নিরাপদ ও ভালোবাসার মাঝে আছেন। আমরা সবাই আপনার সাথেই আছি।',
+      hi: 'आप पूरी तरह सुरक्षित हैं और अपनों के प्यार के बीच हैं। चिंता की कोई बात नहीं है।',
+      pa: 'ਤੁਸੀਂ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸੁਰੱਖਿਅਤ ਹੋ ਅਤੇ ਪਿਆਰ ਭਰੇ ਪਰਿਵਾਰ ਦੇ ਨਾਲ ਹੋ। ਚਿੰਤਾ ਨਾ ਕਰੋ।',
+      ur: 'آپ بالکل محفوظ اور پیاروں کی محبت کے حصار میں ہیں۔ بالکل فکر نہ کریں۔',
+      ne: 'तपाईं पूर्ण रूपमा सुरक्षित र मायालु परिवारको साथमा हुनुहुन्छ। चिन्ता नगर्नुहोस्।'
+    });
   }
-  if (msg.includes('গান') || msg.includes('song') || msg.includes('বিহু') || msg.includes('music')) {
-    return "ব'হাগৰ বিহুৰ এটি সুৰ শুনো আহক... 'অতি চেনেহৰ মূগাৰে মহুৰা, তাতোকৈ চেনেহৰ মাকো...' মনটো আনন্দিত হৈ উঠিব।";
+  if (/গান|বিহু|সংগীত|গীত|गीत|गाना|ਗੀਤ|گیت|گیت|song|music|flute|dhol/.test(msg)) {
+    return pickByLang({
+      en: 'Music softly warms the heart. Would you like to hear a calming bamboo flute chime in Our Stories or Games?',
+      as: "ব'হাগৰ বিহুৰ এটি সুৰ মনত পেলাওঁ আহক... 'অতি চেনেহৰ মূগাৰে মহুৰা, তাতোকৈ চেনেহৰ মাকো...' মনটো আনন্দিত হৈ উঠিব।",
+      bn: 'মিষ্টি সুর মনকে শান্ত করে। আমাদের গল্প বা খেলায় বাঁশির শান্ত সুর শুনতে পারেন।',
+      hi: 'मधुर संगीत मन को शांति देता है। आइए, कहानियों या खेलों में मीठी बांसुरी की धुन सुनें।',
+      pa: 'ਮਿੱਠਾ ਸੰਗੀਤ ਮਨ ਨੂੰ ਸ਼ਾਂਤ ਕਰਦਾ ਹੈ। ਆਓ, ਕਹਾਣੀਆਂ ਜਾਂ ਖੇਡਾਂ ਵਿੱਚ ਮਧੁਰ ਬੰਸਰੀ ਦੀ ਧੁਨ ਸੁਣੀਏ।',
+      ur: 'پرسکون موسیقی دل کو راحت دیتی ہے۔ آئیں، کہانیوں یا کھیلوں میں بانسری کی میٹھی دھن سنیں۔',
+      ne: 'मधुर सङ्गीतले मनलाई शान्त बनाउँछ। आउनुहोस्, कथा वा खेलमा बाँसुरीको शान्त धुन सुनौं।'
+    });
   }
-  return 'মই আপোনাৰ কথা অতি মনোযোগেৰে শুনিছো আইতা। মই সদায় আপোনাৰ কাষতে আছো, মোক যিকোনো কথা ক\'ব পাৰে।';
+  return pickByLang({
+    en: 'I am listening closely and gently right beside you. Tell me anything on your mind, or we can look at your favorite memories together.',
+    as: 'মই আপোনাৰ কথা অতি মনোযোগেৰে শুনিছো। মই সদায় আপোনাৰ কাষতে আছো, মোক যিকোনো কথা ক\'ব পাৰে।',
+    bn: 'আমি খুব মনোযোগ দিয়ে আপনার কথা শুনছি। আমি সবসময় আপনার পাশেই আছি, যেকোনো কথা বলতে পারেন।',
+    hi: 'मैं बड़े ध्यान और स्नेह से आपकी बात सुन रही हूँ। मैं हमेशा आपके पास हूँ, आप कुछ भी कह सकती हैं।',
+    pa: 'ਮੈਂ ਬੜੇ ਧਿਆਨ ਅਤੇ ਪਿਆਰ ਨਾਲ ਤੁਹਾਡੀ ਗੱਲ ਸੁਣ ਰਹੀ ਹਾਂ। ਮੈਂ ਹਮੇਸ਼ਾ ਤੁਹਾਡੇ ਕੋਲ ਹਾਂ।',
+    ur: 'میں بہت توجہ اور محبت سے آپ کی بات سن رہی ہوں۔ میں ہمیشہ آپ کے ساتھ ہوں، آپ کچھ بھی کہہ سکتے ہیں۔',
+    ne: 'म ध्यानपूर्वक र स्नेहका साथ तपाईंको कुरा सुनिरहेकी छु। म सधैं तपाईंको साथमा छु।'
+  });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -264,7 +322,7 @@ const server = http.createServer(async (req, res) => {
             body: JSON.stringify({
               model: model,
               messages: [
-                { role: 'system', content: BULBULI_PROMPT },
+                { role: 'system', content: `${BULBULI_PROMPT}\nIMPORTANT: Always reply warmly and concisely in ${CHAT_LANG_NAMES[normChatLang(language)]} (script and natural phrasing for ${normChatLang(language)}). Never switch to another language unless the user explicitly asks.` },
                 { role: 'user', content: userMessage }
               ],
               temperature: 0.6,
@@ -439,8 +497,8 @@ const server = http.createServer(async (req, res) => {
 
       const env = ttsEnv();
       const provider = resolveTtsProvider(lang, { elevenlabsKey: env.elevenlabsKey });
-      if (!provider) {
-        console.warn(`[Server] /api/tts: no provider for "${lang}" (ElevenLabs key missing; Google has no Assamese voice).`);
+      if (!provider && lang !== 'as') {
+        console.warn(`[Server] /api/tts: no provider for "${lang}".`);
         return bad(502, 'No speech voice available for this language on the server.');
       }
       // Try the primary provider, then fall through: ElevenLabs failures
