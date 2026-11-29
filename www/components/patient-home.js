@@ -1,7 +1,7 @@
-import { patientFor, tasksFor } from '../services/care-records.js';
+import { patientFor, tasksFor, localizeTask } from '../services/care-records.js';
 import { normLang, pick } from '../services/language.js';
 import { renderSosCard } from './sos-card.js';
-import { GAMES, gameTitle, getActiveUnlockedGame } from './games-library.js';
+import { GAMES, gameTitle, gameDesc, getActiveUnlockedGame } from './games-library.js';
 
 function pickDailyRecommendedGame(state, circadian) {
   const stats = state?.gameStats || {};
@@ -69,7 +69,7 @@ export function renderPatientHome(state) {
 
   const patientId = state.profile?.id || state.selectedPatientId || 'elder_001';
   const patient = patientFor(state.careRecords, patientId) || { id: patientId, name: state.profile?.name || 'Aita', preferredName: state.profile?.name || 'Aita' };
-  const rawTasks = tasksFor(state.careRecords, patientId);
+  const rawTasks = tasksFor(state.careRecords, patientId).map(t => localizeTask(t, lang));
   const tasks = rawTasks.length ? rawTasks : [
     { id: 'task_tea', title: pick(lang, { en: 'Morning Assam Red Tea', as: 'ৰাতিপুৱাৰ লাল চাহ', bn: 'সকালের লাল চা', hi: 'सुबह की लाल चाय', pa: 'ਸਵੇਰ ਦੀ ਲਾਲ ਚਾਹ', ur: 'صبح کی لال چائے', ne: 'बिहानको रातो चिया' }), detail: pick(lang, { en: 'Warm comforting cup', as: 'গৰম ৰঙা চাহ', bn: 'গরম লাল চা', hi: 'गर्म सुकून भरा कप', pa: 'ਗਰਮ ਸਕੂਨ ਭਰਿਆ ਕੱਪ', ur: 'گرم سکون بخش پیالہ', ne: 'तातो सान्त्वनादायी कप' }), due: '08:30 AM', status: 'open' },
     { id: 'task_water', title: pick(lang, { en: 'Clean Water & Morning Dose', as: 'এচামচ পানী আৰু পুৱাৰ ঔষধি', bn: 'পরিষ্কার জল ও সকালের ওষুধ', hi: 'स्वच्छ पानी और सुबह की दवा', pa: 'ਸਾਫ਼ ਪਾਣੀ ਅਤੇ ਸਵੇਰ ਦੀ ਦਵਾਈ', ur: 'صاف پانی اور صبح کی دوا', ne: 'सफा पानी र बिहानको औषधि' }), detail: pick(lang, { en: 'Hydration & comfort', as: 'কুহুমীয়া পানী', bn: 'পর্যাপ্ত জল', hi: 'जल और आराम', pa: 'ਪਾਣੀ ਅਤੇ ਆਰਾਮ', ur: 'پانی اور آرام', ne: 'पानी र आराम' }), due: '09:00 AM', status: 'open' },
@@ -156,15 +156,15 @@ export function renderPatientHome(state) {
       <!-- 2. Bulbuli Gentle Voice Companion Card -->
       <div class="smriti-companion-card" style="background:#ffffff;border:1.5px solid #a7f3d0;border-radius:22px;padding:20px;margin-bottom:24px;box-shadow:0 3px 12px rgba(8,55,39,0.05);">
         <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;">
-          <div style="width:52px;height:52px;border-radius:50%;background:#e8f5ed;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:1.5px solid #86efac;">
-            🐦
+          <div class="bulbuli-avatar-badge" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ecfdf5 0%,#fef3c7 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid #86efac;box-shadow:0 4px 12px rgba(5,150,105,0.14);">
+            <img class="bulbuli-avatar-img bulbuli-avatar-img--lg" src="assets/bulbuli-icon.svg" alt="" width="44" height="44" aria-hidden="true">
           </div>
           <div style="flex:1;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
               <span style="font-weight:800;font-size:0.82rem;letter-spacing:0.06em;color:#059669;text-transform:uppercase;">
                 ${pick(lang, { en: 'Bulbuli Voice Companion', as: 'বুলবুলি সংগী', bn: 'বুলবুলি সঙ্গী', hi: 'बुलबुली साथी', pa: 'ਬੁਲਬੁਲੀ ਸਾਥੀ', ur: 'بلبل ساتھی', ne: 'बुलबुली साथी' })}
               </span>
-              <span class="bulbuli-soundwave-bars" aria-hidden="true" title="Voice active" style="color:#059669;">
+              <span class="bulbuli-soundwave-bars" aria-hidden="true" title="${pick(lang, { en: 'Voice active', as: 'কণ্ঠ সক্ৰিয়', bn: 'কণ্ঠ সক্রিয়', hi: 'वाणी सक्रिय', pa: 'ਆਵਾਜ਼ ਸਰਗਰਮ', ur: 'آواز فعال', ne: 'आवाज सक्रिय' })}" style="color:#059669;">
                 <span class="soundwave-bar"></span>
                 <span class="soundwave-bar"></span>
                 <span class="soundwave-bar"></span>
@@ -196,7 +196,7 @@ export function renderPatientHome(state) {
       </div>
 
       <!-- 2.5 Kopou Peace Blossom Bloom Tracker -->
-      <div class="kopou-bloom-tracker" role="status" aria-label="Peace Blossom Tracker">
+      <div class="kopou-bloom-tracker" role="status" aria-label="${pick(lang, { en: 'Kopou Peace Blossoms', as: 'কপৌ শান্তি পুষ্প', bn: 'কপৌ শান্তি পুষ্প', hi: 'कोपोउ शांति पुष्प', pa: 'ਕੋਪੋਉ ਸ਼ਾਂਤੀ ਫੁੱਲ', ur: 'کوپو امن پھول', ne: 'कोपोउ शान्ति पुष्प' })}">
         <div class="kopou-bloom-info">
           <span style="font-size:26px;">🌺</span>
           <div>
@@ -205,7 +205,7 @@ export function renderPatientHome(state) {
           </div>
         </div>
         <div class="kopou-petals-row" aria-hidden="true">
-          ${[1, 2, 3, 4, 5].map(i => `<div class="kopou-petal ${i <= bloomedCount ? 'kopou-petal--bloomed' : ''}" title="${i <= bloomedCount ? 'Bloomed' : 'Resting'}">${i <= bloomedCount ? '🌸' : '🌱'}</div>`).join('')}
+          ${[1, 2, 3, 4, 5].map(i => `<div class="kopou-petal ${i <= bloomedCount ? 'kopou-petal--bloomed' : ''}" title="${i <= bloomedCount ? pick(lang, { en: 'Bloomed', as: 'বিকশিত', bn: 'প্রস্ফুটিত', hi: 'खिला हुआ', pa: 'ਖਿੜਿਆ', ur: 'کھلا ہوا', ne: 'फुलेको' }) : pick(lang, { en: 'Resting', as: 'বিশ্ৰামত', bn: 'বিশ্রামে', hi: 'विश्राम में', pa: 'ਆਰਾਮ ਵਿੱਚ', ur: 'آرام میں', ne: 'विश्राममा' })}">${i <= bloomedCount ? '🌸' : '🌱'}</div>`).join('')}
         </div>
       </div>
 
@@ -214,6 +214,7 @@ export function renderPatientHome(state) {
         const rec = pickDailyRecommendedGame(state, currentCircadian);
         const recLevel = state?.gameStats?.[rec.id]?.level || 1;
         const recTitle = gameTitle(rec, lang);
+        const recDesc = gameDesc(rec, lang);
         const stats = state?.gameStats || {};
         const pillars = [
           { icon: '🖼️', active: !!(stats.memory_match?.sessions || stats.picture_match?.sessions || stats.remember_picture?.sessions), label: pick(lang, { en: 'Visual', as: 'দৃশ্য', bn: 'দৃশ্য', hi: 'दृश्य', pa: 'ਦ੍ਰਿਸ਼', ur: 'بصری', ne: 'दृश्य' }) },
@@ -235,7 +236,7 @@ export function renderPatientHome(state) {
                     <span>${pick(lang, { en: `Level ${recLevel}`, as: `স্তৰ ${recLevel}`, bn: `স্তর ${recLevel}`, hi: `स्तर ${recLevel}`, pa: `ਪੱਧਰ ${recLevel}`, ur: `درجہ ${recLevel}`, ne: `तह ${recLevel}` })}</span>
                   </div>
                   <h3 style="margin:0 0 3px;font-size:1.18rem;font-weight:800;color:#083727;">${rec.icon} ${recTitle}</h3>
-                  <p style="margin:0;font-size:0.86rem;color:#78350f;">${escape(rec.desc)}</p>
+                  <p style="margin:0;font-size:0.86rem;color:#78350f;">${escape(recDesc)}</p>
                 </div>
               </div>
               <button class="btn btn-primary btn-tactile" data-game="${rec.id}" data-level="${recLevel}" style="min-height:50px;padding:12px 20px;border-radius:14px;background:#083727;border:1.5px solid #083727;color:#ffffff;font-weight:800;font-size:0.94rem;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(8,55,39,0.2);">
@@ -344,7 +345,7 @@ export function renderPatientHome(state) {
             <span style="font-size:0.82rem;color:#64748b;">${pick(lang, { en: 'Take your time, one gentle step at a time', as: 'লাহে লাহে আগবাঢ়ক, কোনো খৰখেদা নাই', bn: 'ধীরে ধীরে এগোন, কোনো তাড়া নেই', hi: 'आराम से, एक समय में एक मृदु कदम', pa: 'ਆਰਾਮ ਨਾਲ, ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਕੋਮਲ ਕਦਮ', ur: 'آرام سے، ایک وقت میں ایک نرم قدم', ne: 'बिस्तारै, एक पटकमा एक कोमल पाइला' })}</span>
           </div>
           <span style="display:flex;align-items:center;gap:8px;">
-            <button data-action="open-reminders" title="${pick(lang, { en: 'Reminders', as: 'সোঁৱৰণি', bn: 'স্মরণ', hi: 'यादें', pa: 'ਯਾਦਾਂ', ur: 'یাদیں', ne: 'सम्झना' })}" aria-label="${pick(lang, { en: 'Open reminders', as: 'সোঁৱৰণি খোলক', bn: 'স্মরণ খুলুন', hi: 'यादें खोलें', pa: 'ਯਾਦਾਂ ਖੋਲ੍ਹੋ', ur: 'یادیں کھولیں', ne: 'सम्झना खोल्नुहोस्' })}" style="width:38px;height:38px;border-radius:50%;background:#ffffff;color:#065f46;border:1.5px solid #86efac;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;">🔔</button>
+            <button data-action="open-reminders" title="${pick(lang, { en: 'Reminders', as: 'সোঁৱৰণি', bn: 'স্মরণ', hi: 'यादें', pa: 'ਯਾਦਾਂ', ur: 'یادیں', ne: 'सम्झना' })}" aria-label="${pick(lang, { en: 'Open reminders', as: 'সোঁৱৰণি খোলক', bn: 'স্মরণ খুলুন', hi: 'यादें खोलें', pa: 'ਯਾਦਾਂ ਖੋਲ੍ਹੋ', ur: 'یادیں کھولیں', ne: 'सम्झना खोल्नुहोस्' })}" style="width:38px;height:38px;border-radius:50%;background:#ffffff;color:#065f46;border:1.5px solid #86efac;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;">🔔</button>
             <span style="background:${done > 0 ? '#dcfce7' : '#f1f5f9'};color:${done > 0 ? '#166534' : '#475569'};font-weight:800;font-size:0.82rem;padding:4px 12px;border-radius:999px;">
               ${done} / ${tasks.length} ${pick(lang, { en: 'Completed', as: 'সম্পূৰ্ণ', bn: 'সম্পন্ন', hi: 'पूर्ण', pa: 'ਪੂਰਾ', ur: 'مکمل', ne: 'पूरा' })}
             </span>
@@ -388,7 +389,12 @@ export function renderPatientHome(state) {
         </div>
       </div>
 
-      <!-- 5. Calming Reassurance Note -->
+      <!-- 5. Emergency SOS & Family Reach Card -->
+      <div style="margin-top:20px;">
+        ${renderSosCard(state)}
+      </div>
+
+      <!-- 6. Calming Reassurance Note -->
       <div style="margin-top:20px;text-align:center;padding:14px;background:#f8fafc;border-radius:16px;border:1px solid #e2e8f0;">
         <p style="margin:0;font-size:0.86rem;color:#64748b;">
           🌿 ${pick(lang, { en: 'No score to chase. Every small peaceful moment is celebrated.', as: 'কোনো দৌৰৰ প্ৰয়োজন নাই। প্ৰতিটো শান্ত মুহূৰ্ত অমূল্য।', bn: 'কোনো দৌড়ের প্রয়োজন নেই। প্রতিটি শান্ত মুহূর্ত অমূল্য।', hi: 'कोई अंक पाने की होड़ नहीं। हर छोटा शांत पल मनाया जाता है।', pa: 'ਕੋਈ ਅੰਕ ਹਾਸਲ ਕਰਨ ਦੀ ਦੌੜ ਨਹੀਂ। ਹਰ ਛੋਟਾ ਸ਼ਾਂਤ ਪਲ ਮਨਾਇਆ ਜਾਂਦਾ ਹੈ।', ur: 'کوئی نمبر حاصل کرنے کی دوڑ نہیں۔ ہر چھوٹا پرسکون لمحہ منایا جاتا ہے۔', ne: 'कुनै अङ्क पाउने होड छैन। हरेक सानो शान्त क्षण मनाइन्छ।' })}

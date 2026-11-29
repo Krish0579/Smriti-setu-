@@ -74,6 +74,9 @@ const i18n=createI18n(defaults.preferences.language);
 function persist(next){for(const key of ['profile','preferences','gameStats','history','xp','streak','reminders','chat','selectedPatientId','journeyProgress','blossoms','gamesView'])store.set(key,next[key]);saveCareRecords(store,next.careRecords);}
 function commit(updater,{save=true}={}){const next=typeof updater==='function'?updater(currentState):{...currentState,...updater};currentState=next;if(typeof window!=='undefined')window.currentState=next;if(save)persist(next);root.render(App);return next;}
 function toast(message){commit(s=>({...s,toast:message}),{save:false});setTimeout(()=>{if(currentState.toast===message)commit(s=>({...s,toast:''}),{save:false});},2800);}
+function appLang(){return normLang(currentState?.preferences?.language||'en');}
+function appMsg(map){return pick(appLang(),map);}
+function appSpeak(text,lang){const code=lang||ttsLang(appLang());return speak(text,code,{speed:currentState?.preferences?.voiceSpeed||'normal'});}
 function applyPreferences(p){const short=normLang(p.language);document.documentElement.dataset.theme=p.twilight?'twilight':'day';document.documentElement.dataset.textSize=p.textSize;document.documentElement.lang=short;document.documentElement.dir=isRtl(short)?'rtl':'ltr';i18n.setLanguage(p.language);try{if(typeof window!=='undefined'&&window.SmritiStorage&&window.SmritiStorage.setLanguage&&window.SmritiStorage.getLanguage&&window.SmritiStorage.getLanguage()!==short)window.SmritiStorage.setLanguage(short);}catch{}if(typeof window!=='undefined'&&window.SmritiI18n&&window.SmritiI18n.translateDom){window.SmritiI18n.translateDom();}document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p.twilight?'#fbf7ee':'#083727');}
 function pulse(){try{if(currentState.preferences.sound)playSoftPing();}catch{}try{if(currentState.preferences.haptics&&navigator.vibrate)navigator.vibrate(24);}catch{}}
 
@@ -196,14 +199,14 @@ function completeGame(game){
 
   if(currentState.preferences.sound){playCelebrationChord();}
   if(isLevelUp && newLevel > currentLevel){
-    announce(`Level Up! Wonderful focus. You earned ${stars} stars and reached Level ${newLevel}.`);
-    toast(`🎉 Level Up! Advanced to Level ${newLevel} (${'⭐'.repeat(stars)})`);
+    announce(appMsg({en:`Level Up! Wonderful focus. You earned ${stars} stars and reached Level ${newLevel}.`,as:`স্তৰ উন্নীত! ${stars} তৰা লাভ কৰি স্তৰ ${newLevel} ত উপনীত হ’ল।`,bn:`লেভেল আপ! ${stars} তারা পেয়ে স্তর ${newLevel}-এ পৌঁছেছেন।`,hi:`लेवल अप! ${stars} सितारे पाकर स्तर ${newLevel} पर पहुँचे।`,pa:`ਲੈਵਲ ਅੱਪ! ${stars} ਤਾਰੇ ਲੈ ਕੇ ਪੱਧਰ ${newLevel} ਤੇ ਪਹੁੰਚੇ।`,ur:`لیول اپ! ${stars} ستارے لے کر درجہ ${newLevel} پر پہنچے۔`,ne:`लेभल अप! ${stars} तारा प्राप्त गरी तह ${newLevel} मा पुग्नुभयो।`}));
+    toast(appMsg({en:`🎉 Level Up! Level ${newLevel} (${'⭐'.repeat(stars)})`,as:`🎉 স্তৰ ${newLevel} উন্নীত! (${'⭐'.repeat(stars)})`,bn:`🎉 লেভেল ${newLevel} উন্নীত! (${'⭐'.repeat(stars)})`,hi:`🎉 स्तर ${newLevel} उन्नत! (${'⭐'.repeat(stars)})`,pa:`🎉 ਪੱਧਰ ${newLevel} ਤਰੱਕੀ! (${'⭐'.repeat(stars)})`,ur:`🎉 درجہ ${newLevel} ترقی! (${'⭐'.repeat(stars)})`,ne:`🎉 तह ${newLevel} उन्नत! (${'⭐'.repeat(stars)})`}));
   } else {
-    announce('Game complete. Beautifully done.');
+    announce(appMsg({en:'Game complete. Beautifully done.',as:'খেল সম্পূৰ্ণ হ’ল। বৰ সুন্দৰকৈ খেলিলে।',bn:'খেলা সম্পূর্ণ। চমৎকার করেছেন।',hi:'खेल पूरा हुआ। बहुत सुंदर।',pa:'ਖੇਡ ਪੂਰੀ ਹੋਈ। ਬਹੁਤ ਸੋਹਣਾ।',ur:'کھیل مکمل ہوا۔ بہت خوب۔',ne:'खेल पूरा भयो। धेरै राम्रो।'}));
   }
 }
 if(typeof window!=='undefined'){window.completeGame=completeGame;window.updateGame=updateGame;}
-async function playCurrentSequence(){const snapshot=currentState.game;if(!snapshot||snapshot.id!=='sequence_recall')return;commit(s=>({...s,game:{...s.game,playing:true,feedback:''}}),{save:false});await playSequence(snapshot.notes,170,note=>{document.querySelectorAll('[data-note]').forEach(el=>el.classList.toggle('is-playing',el.dataset.note===note));setTimeout(()=>document.querySelector('[data-note="'+note+'"]')?.classList.remove('is-playing'),320);});if(currentState.game?.id==='sequence_recall')commit(s=>({...s,game:{...s.game,playing:false}}),{save:false});announce('Now repeat the melody.');}
+async function playCurrentSequence(){const snapshot=currentState.game;if(!snapshot||snapshot.id!=='sequence_recall')return;commit(s=>({...s,game:{...s.game,playing:true,feedback:''}}),{save:false});await playSequence(snapshot.notes,170,note=>{document.querySelectorAll('[data-note]').forEach(el=>el.classList.toggle('is-playing',el.dataset.note===note));setTimeout(()=>document.querySelector('[data-note="'+note+'"]')?.classList.remove('is-playing'),320);});if(currentState.game?.id==='sequence_recall')commit(s=>({...s,game:{...s.game,playing:false}}),{save:false});announce(appMsg({en:'Now repeat the melody.',as:'এতিয়া সুৰটো দোহাৰক।',bn:'এবার সুরটি পুনরায় বাজান।',hi:'अब धुन दोहराएँ।',pa:'ਹੁਣ ਧੁਨ ਦੁਹਰਾਓ।',ur:'اب دھن دہرائیں۔',ne:'अब धुन दोहोर्याउनुहोस्।'}));}
 function updateGame(action,value){
   const old=currentState.game;if(!old)return;
   let game=reduceGame(old,action,value);
@@ -235,24 +238,24 @@ function bulbuliSend(text){
     }catch(_){}
     if(!answer)answer=reply(message,language);
     commit(s=>({...s,bulbuliMessages:[...(s.bulbuliMessages||[]),{from:'ai',text:answer,timestamp:Date.now()}].slice(-30)}));
-    if(currentState.preferences?.sound!==false)speak(answer,ttsLang(language));
+    if(currentState.preferences?.sound!==false)appSpeak(answer,ttsLang(language));
   })();
 }
 async function startBulbuliVoice(){
   if(!currentState.bulbuliChatOpen)commit(s=>({...s,bulbuliChatOpen:true}),{save:false});
   const language=currentState.preferences?.language||'en';
-  toast('🎙️ Listening… Speak now.');
+  toast(appMsg({en:'🎙️ Listening… Speak now.',as:'🎙️ শুনি আছোঁ… এতিয়া কওক।',bn:'🎙️ শুনছি… এখন বলুন।',hi:'🎙️ सुन रहे हैं… अब बोलिए।',pa:'🎙️ ਸੁਣ ਰਹੇ ਹਾਂ… ਹੁਣ ਬੋਲੋ।',ur:'🎙️ سن رہے ہیں… اب بولیں۔',ne:'🎙️ सुन्दैछौं… अब बोल्नुहोस्।'}));
   try{
     const result=await recognize(sttLang(language));
     bulbuliSend(result.text);
   }catch(error){
-    toast(error&&error.message?error.message:'Could not hear clearly. Please type your question below.');
+    toast(error&&error.message?error.message:appMsg({en:'Could not hear clearly. Please type below.',as:'স্পষ্টকৈ শুনা নগ’ল। তলত লিখি জনাওক।',bn:'স্পষ্ট শোনা যায়নি। নিচে লিখে জানান।',hi:'साफ़ सुनाई नहीं दिया। कृपया नीचे लिखें।',pa:'ਸਾਫ਼ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ। ਕਿਰਪਾ ਕਰਕੇ ਹੇਠਾਂ ਲਿਖੋ।',ur:'صاف سنائی نہیں دیا۔ براہ کرم نیچے لکھیں۔',ne:'स्पष्ट सुनिएन। कृपया तल लेख्नुहोस्।'}));
   }
 }
-async function startVoiceAnswer(){try{const result=await recognize(sttLang(currentState.preferences.language));const target=currentState.game?.target;if(target&&(result.text.toLowerCase().includes(target[0])||result.text.toLowerCase().includes(target[1].toLowerCase())))updateGame('object-answer',target[0]);else toast(`Heard “${result.text}”. You can also choose a tile.`);}catch(error){toast(error.message);}}
-async function startVoiceChat(){try{toast('🎙️ Listening… Speak now.');const result=await recognize(sttLang(currentState.preferences.language));const language=currentState.preferences?.language||'en';let answer='';try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:result.text,sessionId:'default',language:ttsLang(language)})});if(res.ok){const d=await res.json();if(d&&d.reply)answer=d.reply;}}catch(_){}if(!answer)answer=reply(result.text,language);commit(s=>({...s,chat:[...s.chat,{from:'you',text:result.text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},{from:'bulbuli',text:answer,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}].slice(-16)}));if(currentState.preferences.sound)speak(answer,ttsLang(language));}catch(error){toast(error.message);}}
-function shareDigest(){const s=currentState.summary;const text=`Namaskar from SmritiSetu 🌿\n\n${currentState.profile.name} shared ${s.sessions||0} gentle wellness sessions recently. Peaceful focus is ${s.accuracy||'still taking shape'}${s.accuracy?'%':''}. No clinical conclusion is implied.\n\nSending warmth from home.`;const url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank','noopener,noreferrer');}
-function exportData(){const blob=new Blob([JSON.stringify({...store.exportAll(),exportedAt:new Date().toISOString(),notice:'Wellness data; not a diagnosis.'},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`smritisetu-export-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Local export prepared.');}
+async function startVoiceAnswer(){try{const result=await recognize(sttLang(currentState.preferences.language));const target=currentState.game?.target;if(target&&(result.text.toLowerCase().includes(target[0])||result.text.toLowerCase().includes(target[1].toLowerCase())))updateGame('object-answer',target[0]);else toast(appMsg({en:`Heard “${result.text}”. You can also choose a tile.`,as:`“${result.text}” শুনিলোঁ। আপুনি কাৰ্ডো বাছিব পাৰে।`,bn:`“${result.text}” শুনলাম। কার্ডও বেছে নিতে পারেন।`,hi:`“${result.text}” सुना। आप कार्ड भी चुन सकते हैं।`,pa:`“${result.text}” ਸੁਣਿਆ। ਤੁਸੀਂ ਕਾਰਡ ਵੀ ਚੁਣ ਸਕਦੇ ਹੋ।`,ur:`“${result.text}” سنا۔ آپ کارڈ بھی منتخب کر سکتے ہیں۔`,ne:`“${result.text}” सुनियो। कार्ड पनि छान्न सक्नुहुन्छ।`}));}catch(error){toast(error.message);}}
+async function startVoiceChat(){try{toast(appMsg({en:'🎙️ Listening… Speak now.',as:'🎙️ শুনি আছোঁ… এতিয়া কওক।',bn:'🎙️ শুনছি… এখন বলুন।',hi:'🎙️ सुन रहे हैं… अब बोलिए।',pa:'🎙️ ਸੁਣ ਰਹੇ ਹਾਂ… ਹੁਣ ਬੋਲੋ।',ur:'🎙️ سن رہے ہیں… اب بولیں۔',ne:'🎙️ सुन्दैछौं… अब बोल्नुहोस्।'}));const result=await recognize(sttLang(currentState.preferences.language));const language=currentState.preferences?.language||'en';let answer='';try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:result.text,sessionId:'default',language:ttsLang(language)})});if(res.ok){const d=await res.json();if(d&&d.reply)answer=d.reply;}}catch(_){}if(!answer)answer=reply(result.text,language);commit(s=>({...s,chat:[...s.chat,{from:'you',text:result.text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})},{from:'bulbuli',text:answer,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}].slice(-16)}));if(currentState.preferences.sound)appSpeak(answer,ttsLang(language));}catch(error){toast(error.message);}}
+function shareDigest(){const s=currentState.summary;const p=patientFor(currentState.careRecords,currentState.selectedPatientId)||currentState.careRecords?.patients?.[0];const who=p?.preferredName||p?.name||currentState.profile?.name||'Loved One';const acc=s.accuracy?`${s.accuracy}%`:appMsg({en:'taking shape',as:'গঢ় লৈ আছে',bn:'গড়ে উঠছে',hi:'बन रहा है',pa:'ਬਣ ਰਿਹਾ ਹੈ',ur:'بن رہا ہے',ne:'बन्दैछ'});const text=appMsg({en:`Namaskar from SmritiSetu 🌿\n\n${who} completed ${s.sessions||0} calm sessions recently (${acc}). Supportive wellness summary — not clinical.\n\nWarm regards from home.`,as:`নমস্কাৰ, স্মৃতিসেতু 🌿\n\n${who}-এ শেহতীয়াকৈ ${s.sessions||0} টা শান্ত অনুশীলন সম্পূৰ্ণ কৰিছে (${acc})। ই সহায়ক সুস্থতা বাৰ্তা।`,bn:`নমস্কার, স্মৃতিসেতু 🌿\n\n${who} সম্প্রতি ${s.sessions||0}টি শান্ত সেশন সম্পন্ন করেছেন (${acc})। সহায়ক সুস্থতা বার্তা।`,hi:`नमस्ते, स्मृतिसेतु 🌿\n\n${who} ने हाल में ${s.sessions||0} शांत सत्र पूरे किए (${acc})। यह सहायक कल्याण सारांश है।`,pa:`ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਸਮ੍ਰਿਤੀਸੇਤੂ 🌿\n\n${who} ਨੇ ਹਾਲ ਹੀ ਵਿੱਚ ${s.sessions||0} ਸ਼ਾਂਤ ਸੈਸ਼ਨ ਪੂਰੇ ਕੀਤੇ (${acc})। ਸਹਾਇਕ ਤੰਦਰੁਸਤੀ ਸਾਰ।`,ur:`آداب، سمرتی سیتو 🌿\n\n${who} نے حال میں ${s.sessions||0} پرسکون سیشن مکمل کیے (${acc})۔ امدادی خلاصہ۔`,ne:`नमस्ते, स्मृतिसेतु 🌿\n\n${who}ले हालै ${s.sessions||0} शान्त सत्र पूरा गर्नुभयो (${acc})। सहयोगी कल्याण सारांश।`});const url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank','noopener,noreferrer');}
+function exportData(){const blob=new Blob([JSON.stringify({...store.exportAll(),exportedAt:new Date().toISOString(),notice:'Wellness data; not a diagnosis.'},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`smritisetu-export-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast(appMsg({en:'Local export prepared.',as:'স্থানীয় ৰপ্তানি সাজু হ’ল।',bn:'স্থানীয় এক্সপোর্ট প্রস্তুত।',hi:'स्थानीय निर्यात तैयार है।',pa:'ਸਥਾਨਕ ਨਿਰਯਾਤ ਤਿਆਰ ਹੈ।',ur:'مقامی برآمد تیار ہے۔',ne:'स्थानीय निर्यात तयार भयो।'}));}
 async function exportEncryptedBackup(){
   const lang=normLang(currentState.preferences?.language||'en');
   const ask=pick(lang,{en:'Set a backup passphrase (4+ characters). Keep it safe — it cannot be recovered.',as:'বেকআপ পাছফ্ৰেইজ দিয়ক (৪+ আখৰ)। সযতনে ৰাখক — ঘূৰাই পোৱা নাযায়।',bn:'ব্যাকআপ পাসফ্রেজ দিন (৪+ অক্ষর)। যত্নে রাখুন — পুনরুদ্ধার হয় না।',hi:'बैकअप पासफ़्रेज़ रखें (4+ अक्षर)। संभालकर रखें — दोबारा नहीं मिलेगा।',pa:'ਬੈਕਅੱਪ ਪਾਸਫ੍ਰੇਜ਼ ਰੱਖੋ (4+ ਅੱਖਰ)। ਸੰਭਾਲ ਕੇ ਰੱਖੋ — ਮੁੜ ਨਹੀਂ ਮਿਲੇਗਾ।',ur:'بیک اپ پاس فریز رکھیں (4+ حروف)۔ سنبھال کر رکھیں — دوبارہ نہیں ملے گا۔',ne:'ब्याकअप पासफ्रेज राख्नुहोस् (४+ अक्षर)। जोगाएर राख्नुहोस् — फेरि पाइँदैन।'});
@@ -350,6 +353,10 @@ function handleClick(event){
     commit(s=>({...s,libraryFilterUnit:value||'all'}),{save:false});
     return;
   }
+  if(action==='filter-memory-category'){
+    commit(s=>({...s,memoryFilterCategory:value||'all'}),{save:false});
+    return;
+  }
   if(gameId){
     const explicitLevel = button.dataset.level || button.dataset.gameLevel;
     const isJourney = button.dataset.source === 'journey' || (button.closest && button.closest('#duo-journey-view') !== null);
@@ -366,14 +373,14 @@ function handleClick(event){
   }
   if(gameAction){
     if(gameAction==='voice-prompt'){
-      const prompt=getGameVoicePrompt(currentState.game)||'Take your time and choose gently.';
-      speak(prompt,ttsLang(currentState.preferences.language));
+      const prompt=getGameVoicePrompt(currentState.game)||appMsg({en:'Take your time and choose gently.',as:'কোনো খৰখেদা নাই, লাহে লাহে বাছক।',bn:'কোনো তাড়া নেই, ধীরে বেছে নিন।',hi:'कोई जल्दी नहीं, आराम से चुनें।',pa:'ਕੋਈ ਕਾਹਲੀ ਨਹੀਂ, ਆਰਾਮ ਨਾਲ ਚੁਣੋ।',ur:'کوئی جلدی نہیں، آرام سے منتخب کریں۔',ne:'कुनै हतार छैन, बिस्तारै छान्नुहोस्।'});
+      appSpeak(prompt,ttsLang(currentState.preferences.language));
       return;
     }
     if(gameAction==='game-hint'){
       const hint=getGameHint(currentState.game);
       updateGame('game-hint');
-      if(hint&&currentState.preferences?.sound!==false)speak(hint,ttsLang(currentState.preferences.language));
+      if(hint&&currentState.preferences?.sound!==false)appSpeak(hint,ttsLang(currentState.preferences.language));
       return;
     }
     if(gameAction==='play-sound-again'){
@@ -511,7 +518,7 @@ function handleClick(event){
   }
   if(action==='delete-account'){
     deleteAccount(value);
-    toast('Profile removed.');
+    toast(appMsg({en:'Profile removed.',as:'প্ৰফাইল মচা হ’ল।',bn:'প্রোফাইল মুছে ফেলা হয়েছে।',hi:'प्रोफ़ाइल हटाई गई।',pa:'ਪ੍ਰੋਫਾਈਲ ਹਟਾਇਆ ਗਿਆ।',ur:'پروفائل حذف ہو گیا۔',ne:'प्रोफाइल हटाइयो।'}));
     commit(s=>({...s,modal:'accounts'}),{save:false});
     return;
   }
@@ -542,20 +549,20 @@ function handleClick(event){
       ur:'زبان: اردو',
       ne:'भाषा: नेपाली'
     };
-    speak(greetings[lang]||greetings.en,ttsLang(lang));
+    appSpeak(greetings[lang]||greetings.en,ttsLang(lang));
     toast(toastMsgs[lang]||'Language: English');
     return;
   }
-  if(action==='cycle-text-size'){const cur=currentState.preferences.textSize||'normal';const next=cur==='normal'?'large':(cur==='large'?'xlarge':'normal');commit(s=>({...s,preferences:{...s.preferences,textSize:next}}));toast(`Text size: ${next.toUpperCase()}`);return;}
-  if(action==='toggle-twilight'){const cur=!currentState.preferences.twilight;commit(s=>({...s,preferences:{...s.preferences,twilight:cur}}));toast(cur?'🌅 Twilight: Warm Evening Amber':'☀️ Day: Fresh Morning Green');return;}
+  if(action==='cycle-text-size'){const cur=currentState.preferences.textSize||'normal';const next=cur==='normal'?'large':(cur==='large'?'xlarge':'normal');commit(s=>({...s,preferences:{...s.preferences,textSize:next}}));toast(appMsg({en:`Text size: ${next.toUpperCase()}`,as:`আখৰৰ আকাৰ: ${next.toUpperCase()}`,bn:`লেখার আকার: ${next.toUpperCase()}`,hi:`अक्षर आकार: ${next.toUpperCase()}`,pa:`ਅੱਖਰ ਆਕਾਰ: ${next.toUpperCase()}`,ur:`متن سائز: ${next.toUpperCase()}`,ne:`अक्षर आकार: ${next.toUpperCase()}`}));return;}
+  if(action==='toggle-twilight'){const cur=!currentState.preferences.twilight;commit(s=>({...s,preferences:{...s.preferences,twilight:cur}}));toast(cur?appMsg({en:'🌅 Twilight: Warm Evening Amber',as:'🌅 গধূলি: কোমল আম্বাৰ পোহৰ',bn:'🌅 গোধূলি: উষ্ণ অ্যাম্বার আলো',hi:'🌅 संध्या: गर्म एम्बर प्रकाश',pa:'🌅 ਸੰਧਿਆ: ਨਿੱਘੀ ਰੌਸ਼ਨੀ',ur:'🌅 شام: گرم امبر روشنی',ne:'🌅 साँझ: न्यानो प्रकाश'}):appMsg({en:'☀️ Day: Fresh Morning Green',as:'☀️ দিন: সতেজ সেউজীয়া পোহৰ',bn:'☀️ দিন: সতেজ সবুজ আলো',hi:'☀️ दिन: ताज़ा हरित प्रकाश',pa:'☀️ ਦਿਨ: ਤਾਜ਼ੀ ਹਰੀ ਰੌਸ਼ਨੀ',ur:'☀️ دن: تازہ سبز روشنی',ne:'☀️ दिन: ताजा हरियो प्रकाश'}));return;}
   if(action==='open-kiosk'){commit(s=>({...s,kiosk:true}),{save:false});return;}
   if(action==='exit-kiosk'){commit(s=>({...s,kiosk:false}),{save:false});return;}
   if(action==='toggle-lang-modal'){commit(s=>({...s,modal:'languages'}),{save:false});return;}
   if(action==='toggle-role-modal'){commit(s=>({...s,modal:'accounts'}),{save:false});return;}
-  if(action==='game-analytics'){toast('Adaptive Calibration: Calibrated at Level 1 (3 baseline sessions)');return;}
+  if(action==='game-analytics'){toast(appMsg({en:'Adaptive Calibration active at Level 1',as:'স্তৰ ১-ত অভিযোজন সক্ৰিয়',bn:'স্তর ১-এ অভিযোজন সক্রিয়',hi:'स्तर 1 पर अनुकूलन सक्रिय',pa:'ਪੱਧਰ 1 ਤੇ ਅਨੁਕੂਲਨ ਸਰਗਰਮ',ur:'درجہ 1 پر مطابقت فعال',ne:'तह १ मा अनुकूलन सक्रिय'}));return;}
   if(action==='choose-role'){const curName=document.getElementById('person-name')?.value;commit(s=>({...s,onboardingDraft:{...s.onboardingDraft,role:value,...(curName?{name:curName}:{})}}),{save:false});return;}
   if(action==='open-settings'){commit(s=>({...s,route:'settings'}),{save:false});return;}
-  if(action==='test-sound'){playSuccess();toast('🎵 392 Hz Chime (Sa Resonance)');return;}
+  if(action==='test-sound'){playSuccess();toast(appMsg({en:'🎵 392 Hz Chime (Sa Resonance)',as:'🎵 ৩৯২ Hz শান্ত বাঁহীৰ সুৰ',bn:'🎵 ৩৯২ Hz শান্ত বাঁশির সুর',hi:'🎵 392 Hz शांत बांसुरी स्वर',pa:'🎵 392 Hz ਸ਼ਾਂਤ ਬੰਸਰੀ ਸੁਰ',ur:'🎵 392 Hz پرسکون بانسری سر',ne:'🎵 ३९२ Hz शान्त बाँसुरी स्वर'}));return;}
   if(action==='narrate-today'){
     const lang=normLang(currentState.preferences?.language||'en');
     const name=(currentState.profile?.name||'friend').split(' ')[0];
@@ -571,7 +578,7 @@ function handleClick(event){
     const reading={
       en:'🔊 Reading aloud…',as:'🔊 পঢ়ি শুনোৱা হৈছে…',bn:'🔊 পড়ে শোনানো হচ্ছে…',hi:'🔊 पढ़कर सुना रहे हैं…',pa:'🔊 ਪੜ੍ਹ ਕੇ ਸੁਣਾ ਰਹੇ ਹਾਂ…',ur:'🔊 پڑھ کر سنا رہے ہیں…',ne:'🔊 पढेर सुनाउँदै छौं…'
     };
-    speak(texts[lang]||texts.en,ttsLang(lang));
+    appSpeak(texts[lang]||texts.en,ttsLang(lang));
     toast(reading[lang]||reading.en);
     return;
   }
@@ -584,7 +591,10 @@ function handleClick(event){
     const task=currentState.careRecords.tasks.find(item=>item.id===taskId);
     if(!task)return;
     const done=task.status!=='done';
-    updateCareRecords(records=>completeTask(records,taskId,done),{message:done?'Beautifully done.':'This routine item is ready whenever you are.',announcement:done?`${task.title} complete.`:`${task.title} reopened.`});
+    updateCareRecords(records=>completeTask(records,taskId,done),{
+      message:done?appMsg({en:'Beautifully done.',as:'বৰ সুন্দৰকৈ হ’ল।',bn:'খুব সুন্দর হয়েছে।',hi:'बहुत सुंदर हुआ।',pa:'ਬਹੁਤ ਸੋਹਣਾ ਹੋਇਆ।',ur:'بہت خوب ہوا۔',ne:'धेरै राम्रो भयो।'}):appMsg({en:'Ready whenever you are.',as:'আপুনি বিচৰা সময়ত সাজু।',bn:'আপনি চাইলে প্রস্তুত।',hi:'जब आप चाहें तैयार है।',pa:'ਜਦੋਂ ਤੁਸੀਂ ਚਾਹੋ ਤਿਆਰ ਹੈ।',ur:'جب آپ چاہیں تیار ہے۔',ne:'तपाईंले चाहेको बेला तयार छ।'}),
+      announcement:done?`${task.title} ✓`:`${task.title}`
+    });
     if(done){
       import('./services/activity-tracker.js').then(at=>{
         at.completeActivity({patientId:currentState.selectedPatientId||currentState.profile?.id||'default',activityType:'routine',title:task.title||'Routine task',durationSec:60,score:100});
@@ -624,7 +634,7 @@ function handleClick(event){
     import('./services/activity-tracker.js').then(at => {
       at.completeActivity('latest', { durationSec: 180, patientId: currentState.profile?.id || 'default' });
     }).catch(()=>{});
-    toast('Story remembered with joy ✓');
+    toast(appMsg({en:'Story remembered with joy ✓',as:'কাহিনী আনন্দেৰে মনত ৰখা হ’ল ✓',bn:'গল্প আনন্দে মনে রাখা হলো ✓',hi:'कहानी खुशी से सहेजी गई ✓',pa:'ਕਹਾਣੀ ਖੁਸ਼ੀ ਨਾਲ ਯਾਦ ਰੱਖੀ ✓',ur:'کہانی خوشی سے یاد رکھی ✓',ne:'कथा खुसीसाथ सम्झियो ✓'}));
     return;
   }
   // ASHA Clinical Event Handlers
@@ -779,7 +789,7 @@ function handleClick(event){
   if(button.dataset.settingToggle){const key=button.dataset.settingToggle,preferences={...currentState.preferences,[key]:!currentState.preferences[key]};commit(s=>({...s,preferences}));return;}
   if(action==='animation-speed'){commit(s=>({...s,preferences:{...s.preferences,animationSpeed:value}}));toast(`Animation: ${value}`);return;}
   if(action==='voice-speed'){commit(s=>({...s,preferences:{...s.preferences,voiceSpeed:value}}));toast(`Voice speed: ${value}`);return;}
-  if(action==='clear-cache'){try{if('caches' in window)caches.keys().then(keys=>Promise.all(keys.map(k=>caches.delete(k))));}catch(_){}toast('Local cache cleared.');return;}
+  if(action==='clear-cache'){try{if('caches' in window)caches.keys().then(keys=>Promise.all(keys.map(k=>caches.delete(k))));}catch(_){}toast(appMsg({en:'Local cache cleared.',as:'স্থানীয় কেছ মচা হ’ল।',bn:'স্থানীয় ক্যাশ পরিষ্কার হয়েছে।',hi:'स्थानीय कैश साफ़ हो गया।',pa:'ਸਥਾਨਕ ਕੈਸ਼ ਸਾਫ਼ ਹੋ ਗਿਆ।',ur:'مقامی کیش صاف ہو گیا۔',ne:'स्थानीय क्यास सफा भयो।'}));return;}
   if(action==='view-licenses'){commit(s=>({...s,modal:'licenses-modal'}),{save:false});return;}
   if(action==='view-privacy'){commit(s=>({...s,modal:'privacy-modal'}),{save:false});return;}
   if(action==='view-credits'){commit(s=>({...s,modal:'credits-modal'}),{save:false});return;}
@@ -805,13 +815,13 @@ function handleClick(event){
     });
     commit(s=>({...s,chat:[{from:'bulbuli',text:openingMsg,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}]}));
     toast(pick(ncLang, { en: 'Fresh conversation started', as: 'নতুন বাৰ্তালাপ আৰম্ভ হ’ল', bn: 'নতুন বার্তালাপ শুরু হলো', hi: 'नया वार्तालाप शुरू हुआ', pa: 'ਨਵੀਂ ਗੱਲਬਾਤ ਸ਼ੁਰੂ ਹੋਈ', ur: 'نئی بات چیت شروع ہوئی', ne: 'नयाँ कुराकानी सुरु भयो' }));
-    speak(openingMsg,ttsLang(ncLang));
+    appSpeak(openingMsg,ttsLang(ncLang));
     return;
   }
   if(action==='speak-msg'){
     const text=button.dataset.text||'';
     if(text){
-      speak(text,ttsLang(normLang(currentState.preferences?.language||'en')));
+      appSpeak(text,ttsLang(appLang()));
     }
     return;
   }
@@ -820,7 +830,7 @@ function handleClick(event){
     if(prompt){
       commit(s=>({...s,chat:[...s.chat,{from:'you',text:prompt,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}].slice(-16)}));
       (async()=>{
-        toast('Bulbuli is thinking...');
+        toast(appMsg({en:'Bulbuli is thinking…',as:'বুলবুলিয়ে ভাবিছে…',bn:'বুলবুলি ভাবছে…',hi:'बुलबुली सोच रही है…',pa:'ਬੁਲਬੁਲੀ ਸੋਚ ਰਹੀ ਹੈ…',ur:'بلبل سوچ رہی ہے…',ne:'बुलबुली सोच्दैछिन्…'}));
         let answer='';
         try{
           const res=await fetch('/api/chat',{
@@ -833,13 +843,13 @@ function handleClick(event){
         if(!answer)answer=reply(prompt,currentState.preferences.language);
         commit(s=>({...s,chat:[...s.chat,{from:'bulbuli',text:answer,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}].slice(-16)}));
         if(currentState.preferences.sound){
-          speak(answer,ttsLang(normLang(currentState.preferences?.language||'en')));
+          appSpeak(answer,ttsLang(appLang()));
         }
       })();
     }
     return;
   }
-  if(action==='memory-prompt'){const prompt=dailyPrompt(currentState.preferences.language);commit(s=>({...s,chat:[...s.chat,{from:'bulbuli',text:prompt}].slice(-12)}));speak(prompt,ttsLang(currentState.preferences.language));return;}
+  if(action==='memory-prompt'){const prompt=dailyPrompt(currentState.preferences.language);commit(s=>({...s,chat:[...s.chat,{from:'bulbuli',text:prompt}].slice(-12)}));appSpeak(prompt,ttsLang(currentState.preferences.language));return;}
   if(action==='start-voice-chat'){startVoiceChat();return;}
   if(action==='export-data'){exportData();return;}
   if(action==='export-encrypted'){exportEncryptedBackup();return;}
@@ -849,8 +859,21 @@ function handleClick(event){
     return;
   }
   if(action==='share-progress-whatsapp'){
-    const pName=currentState.profile?.name||'friend';
-    const text=`SmritiSetu 🌿 Daily Activity & Wellness Report\nPatient: ${pName}\nDate: ${new Date().toLocaleDateString()}\nDaily Adherence: 94% (5/5 routines completed)\n• Medicine: 100% taken on time\n• Hydration: 4/4 checks completed\n• Memory Play: 2 sessions (92% recall)\n• Verandah Walk: 20 mins completed\n• Evening Calmness: Steady & restful (Tremor < 0.12)\n\nCognitive Rhythm: Steady & calm. Shared with love from SmritiSetu.`;
+    const p=patientFor(currentState.careRecords,currentState.selectedPatientId)||currentState.careRecords?.patients?.[0];
+    const pName=p?.preferredName||p?.name||currentState.profile?.name||'friend';
+    const doneTasks=currentState.careRecords?.tasks?.filter(t=>t.patientId===(p?.id||'elder_001')&&t.status==='done').length||0;
+    const totTasks=currentState.careRecords?.tasks?.filter(t=>t.patientId===(p?.id||'elder_001')).length||0;
+    const pct=totTasks?Math.round((doneTasks/totTasks)*100):0;
+    const sessions=currentState.summary?.sessions||0;
+    const text=appMsg({
+      en:`SmritiSetu 🌿 Wellness Progress\nFor: ${pName}\nSessions: ${sessions} · Routine: ${doneTasks}/${totTasks} (${pct}%)\nSupportive update — not a clinical assessment.`,
+      as:`স্মৃতিসেতু 🌿 সুস্থতা অগ্ৰগতি\nনাম: ${pName}\nঅনুশীলন: ${sessions} · নিয়ম: ${doneTasks}/${totTasks} (${pct}%)\nই সহায়ক বাৰ্তা।`,
+      bn:`স্মৃতিসেতু 🌿 সুস্থতা অগ্রগতি\nনাম: ${pName}\nসেশন: ${sessions} · রুটিন: ${doneTasks}/${totTasks} (${pct}%)\nসহায়ক বার্তা।`,
+      hi:`स्मृतिसेतु 🌿 कल्याण प्रगति\nनाम: ${pName}\nसत्र: ${sessions} · दिनचर्या: ${doneTasks}/${totTasks} (${pct}%)\nसहायक अद्यतन।`,
+      pa:`ਸਮ੍ਰਿਤੀਸੇਤੂ 🌿 ਤੰਦਰੁਸਤੀ ਤਰੱਕੀ\nਨਾਂ: ${pName}\nਸੈਸ਼ਨ: ${sessions} · ਰੁਟੀਨ: ${doneTasks}/${totTasks} (${pct}%)\nਸਹਾਇਕ ਸਾਰ।`,
+      ur:`سمرتی سیتو 🌿 بہبود پیش رفت\nنام: ${pName}\nسیشن: ${sessions} · معمول: ${doneTasks}/${totTasks} (${pct}%)\nامدادی خلاصہ۔`,
+      ne:`स्मृतिसेतु 🌿 कल्याण प्रगति\nनाम: ${pName}\nसत्र: ${sessions} · दैनिकी: ${doneTasks}/${totTasks} (${pct}%)\nसहयोगी सारांश।`
+    });
     window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
     return;
   }
@@ -1004,16 +1027,17 @@ function handleSubmit(event){
       reminders: nextReminders,
       modal: null
     }), {save: true});
-    toast('Routine item saved in the patient app.');
-    announce('Routine item saved.');
+    toast(appMsg({en:'Routine item saved.',as:'নিত্যকৰ্ম সাঁচি ৰখা হ’ল।',bn:'রুটিন সংরক্ষিত হয়েছে।',hi:'दिनचर्या सहेजी गई।',pa:'ਰੁਟੀਨ ਸੰਭਾਲੀ ਗਈ।',ur:'معمول محفوظ ہو گیا۔',ne:'दिनचर्या सुरक्षित भयो।'}));
+    announce(appMsg({en:'Routine item saved.',as:'নিত্যকৰ্ম সংৰক্ষিত।',bn:'রুটিন সংরক্ষিত।',hi:'दिनचर्या सहेजी गई।',pa:'ਰੁਟੀਨ ਸੰਭਾਲੀ।',ur:'معمول محفوظ۔',ne:'दिनचर्या सुरक्षित।'}));
     return;
   }
   if(form.dataset.form==='memory-form'){
     const title=String(data.get('title')||'').trim();
-    if(!title){toast('Please add a title for this memory.');return;}
+    if(!title){toast(appMsg({en:'Please add a title for this memory.',as:'অনুগ্ৰহ কৰি স্মৃতিৰ শিৰোনাম দিয়ক।',bn:'স্মৃতির একটি শিরোনাম দিন।',hi:'कृपया याद का शीर्षक लिखें।',pa:'ਕਿਰਪਾ ਕਰਕੇ ਯਾਦ ਦਾ ਸਿਰਲੇਖ ਦਿਓ।',ur:'براہ کرم یاد کا عنوان درج کریں۔',ne:'कृपया सम्झनाको शीर्षक दिनुहोस्।'}));return;}
     const targetPatient = patientFor(currentState.careRecords, currentState.selectedPatientId) || currentState.careRecords?.patients?.[0];
     const patientId = targetPatient ? targetPatient.id : 'elder_001';
-    updateCareRecords(records=>addMemory(records,{patientId,title,person:String(data.get('person')||''),relationship:String(data.get('relationship')||''),place:String(data.get('place')||''),period:String(data.get('period')||''),story:String(data.get('story')||''),category:String(data.get('category')||''),image:String(data.get('image')||'')}),{message:'Memory saved and ready for the patient.',announcement:'Memory saved.'});
+    const memSavedMsg = appMsg({en:'Memory saved and ready.',as:'স্মৃতি সাঁচি ৰখা হ’ল।',bn:'স্মৃতি সংরক্ষিত হয়েছে।',hi:'याद सहेजी गई।',pa:'ਯਾਦ ਸੰਭਾਲੀ ਗਈ।',ur:'یاد محفوظ ہو گئی۔',ne:'सम्झना सुरक्षित भयो।'});
+    updateCareRecords(records=>addMemory(records,{patientId,title,person:String(data.get('person')||''),relationship:String(data.get('relationship')||''),place:String(data.get('place')||''),period:String(data.get('period')||''),story:String(data.get('story')||''),category:String(data.get('category')||''),image:String(data.get('image')||'')}),{message:memSavedMsg,announcement:memSavedMsg});
     commit(s=>({...s,modal:null,route:'companion'}),{save:false});
     return;
   }
@@ -1042,7 +1066,7 @@ function handleSubmit(event){
     const timeNow=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
     commit(s=>({...s,chat:[...s.chat,{from:'you',text:escapeHTML(message),time:timeNow}].slice(-16)}));
     (async()=>{
-      toast('Bulbuli is thinking...');
+      toast(appMsg({en:'Bulbuli is thinking…',as:'বুলবুলিয়ে ভাবিছে…',bn:'বুলবুলি ভাবছে…',hi:'बुलबुली सोच रही है…',pa:'ਬੁਲਬੁਲੀ ਸੋਚ ਰਹੀ ਹੈ…',ur:'بلبل سوچ رہی ہے…',ne:'बुलबुली सोच्दैछिन्…'}));
       let answer='';
       try{
         const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,sessionId:'default',language:ttsLang(currentState.preferences.language)})});
@@ -1052,7 +1076,7 @@ function handleSubmit(event){
       const timeReply=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
       commit(s=>({...s,chat:[...s.chat,{from:'bulbuli',text:answer,time:timeReply}].slice(-16)}));
       if(currentState.preferences.sound){
-        speak(answer,ttsLang(normLang(currentState.preferences?.language||'en')));
+        appSpeak(answer,ttsLang(appLang()));
       }
     })();
     return;
@@ -1193,7 +1217,7 @@ window.addEventListener('hashchange',()=>{
   }
 });
 if('serviceWorker'in navigator)window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js?v=4.6.1').catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=4.9.0').catch(()=>{});
 });
 // Modal focus management (upgrade #18): Escape closes, Tab stays trapped,
 // and freshly opened dialogs receive focus for screen-reader users.
