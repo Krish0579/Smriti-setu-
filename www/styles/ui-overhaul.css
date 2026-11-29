@@ -1,0 +1,486 @@
+/**
+ * SmritiSetu — Biophilic Heirloom Design Overhaul (v4.9.0)
+ * Assamese Bamboo-Sage Linen (Day) & Warm Muga Silk (Twilight) Architectural Theme.
+ * Respects 48px+ elder touch targets, WCAG AA+ contrast, RTL, and reduced motion.
+ */
+
+:root {
+  --smriti-canvas: #e4eee7;
+  --smriti-card-surface: #ffffff;
+  --smriti-card-border: rgba(6, 78, 59, 0.12);
+  --smriti-shadow-soft: 0 12px 30px -10px rgba(6, 78, 59, 0.12), 0 2px 6px rgba(6, 78, 59, 0.05);
+  --smriti-shadow-hover: 0 20px 42px -12px rgba(6, 78, 59, 0.18), 0 4px 12px rgba(6, 78, 59, 0.06);
+  --smriti-mint-soft: rgba(16, 185, 129, 0.11);
+  --smriti-radius-xl: 24px;
+  --smriti-radius-lg: 18px;
+}
+
+html[data-theme="twilight"] {
+  --smriti-canvas: #f2e5cb;
+  --smriti-card-surface: #fffdf7;
+  --smriti-card-border: rgba(180, 83, 9, 0.2);
+  --smriti-shadow-soft: 0 12px 30px -10px rgba(120, 53, 15, 0.13), 0 2px 6px rgba(120, 53, 15, 0.05);
+  --smriti-shadow-hover: 0 20px 42px -12px rgba(120, 53, 15, 0.19), 0 4px 12px rgba(120, 53, 15, 0.07);
+}
+
+/* ─── Layered Bamboo-Sage Canvas & Crisp Entrance ─────────────────────────── */
+body {
+  background-color: var(--smriti-canvas);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 12% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 90% 8%, rgba(245, 158, 11, 0.11) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(5, 150, 105, 0.07) 0%, transparent 65%);
+  background-attachment: fixed;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="twilight"] body {
+  background-color: #f2e5cb;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 15% 0%, rgba(245, 158, 11, 0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 88% 8%, rgba(180, 83, 9, 0.12) 0%, transparent 60%);
+}
+
+main.main-content {
+  padding-bottom: 128px !important;
+}
+
+.surface-page,
+.animate-fade {
+  animation: smritiSurfaceRise 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes smritiSurfaceRise {
+  from {
+    opacity: 0.94;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.display-title {
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--primary);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--smriti-card-surface);
+  border: 1.5px solid rgba(5, 150, 105, 0.24);
+  color: #065f46;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.06);
+}
+
+html[data-theme="twilight"] .eyebrow {
+  border-color: rgba(180, 83, 9, 0.3);
+  color: #92400e;
+}
+
+/* ─── Frosted Glass Header & Bespoke Bulbuli Songbird Avatar ──────────────── */
+.topbar,
+.smriti-header {
+  background: rgba(252, 254, 252, 0.9) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-bottom: 1px solid rgba(6, 78, 59, 0.11) !important;
+  box-shadow: 0 6px 24px rgba(6, 78, 59, 0.07);
+}
+
+html[data-theme="twilight"] .topbar,
+html[data-theme="twilight"] .smriti-header {
+  background: rgba(254, 249, 238, 0.92) !important;
+  border-bottom: 1px solid rgba(180, 83, 9, 0.2) !important;
+  box-shadow: 0 6px 24px rgba(120, 53, 15, 0.09);
+}
+
+.companion-pill {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: auto !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  white-space: nowrap !important;
+  background: linear-gradient(135deg, #f0fdf4 0%, #fffbeb 100%) !important;
+  border: 1.5px solid rgba(5, 150, 105, 0.28) !important;
+  padding: 4px 13px 4px 6px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 10px rgba(6, 78, 59, 0.1);
+}
+
+.companion-pill:hover {
+  border-color: #059669 !important;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.18);
+  transform: translateY(-1px);
+}
+
+.bulbuli-avatar-img {
+  display: block;
+  border-radius: 50%;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.companion-pill:hover .bulbuli-avatar-img--pill,
+.smriti-companion-card:hover .bulbuli-avatar-img--lg {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.bulbuli-chat__avatar,
+.bulbuli-message__avatar {
+  background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%) !important;
+  border: 1.5px solid #86efac !important;
+  padding: 2px !important;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Centered Floating Capsule Bottom Dock ──────────────────────────────── */
+.smriti-bottom-nav,
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1.5px solid rgba(6, 78, 59, 0.13) !important;
+  box-shadow: 0 18px 44px -8px rgba(6, 78, 59, 0.25), 0 2px 10px rgba(6, 78, 59, 0.08) !important;
+  padding: 6px !important;
+  gap: 6px !important;
+}
+
+@media (min-width: 520px) {
+  .smriti-bottom-nav,
+  .bottom-nav {
+    position: fixed !important;
+    bottom: 14px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(calc(100% - 28px), 620px) !important;
+    border-radius: 999px !important;
+  }
+}
+
+html[data-theme="twilight"] .smriti-bottom-nav,
+html[data-theme="twilight"] .bottom-nav {
+  background: rgba(255, 251, 241, 0.95) !important;
+  border-color: rgba(180, 83, 9, 0.22) !important;
+  box-shadow: 0 18px 44px -8px rgba(120, 53, 15, 0.22) !important;
+}
+
+.smriti-bottom-nav .nav-tab,
+.bottom-nav__item {
+  min-height: 50px;
+  border-radius: 999px !important;
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.smriti-bottom-nav .nav-tab.active,
+.smriti-bottom-nav .nav-tab[aria-current="page"],
+.bottom-nav__item[aria-current="page"] {
+  background: linear-gradient(135deg, #064e3b 0%, #0b724b 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.28);
+}
+
+.smriti-bottom-nav .nav-tab.active .nav-icon {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.smriti-bottom-nav .nav-tab.active .nav-label,
+.smriti-bottom-nav .nav-tab.active .nav-icon svg,
+.smriti-bottom-nav .nav-tab.active svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+html[data-theme="twilight"] .smriti-bottom-nav .nav-tab.active,
+html[data-theme="twilight"] .smriti-bottom-nav .nav-tab[aria-current="page"] {
+  background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(146, 64, 14, 0.28);
+}
+
+/* ─── Hero Cards & Elevated Surfaces Across Elder / Caregiver / ASHA ─────── */
+.patient-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #eaf6ee 58%, #fef8ea 100%) !important;
+  border: 1.5px solid rgba(5, 150, 105, 0.22) !important;
+  border-left: 5px solid #0b6b44 !important;
+  border-radius: 24px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+}
+
+.smriti-companion-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f4fbf7 100%) !important;
+  border: 1.5px solid rgba(5, 150, 105, 0.22) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+}
+
+.spotlight-card {
+  background: linear-gradient(135deg, #fffdf6 0%, #fef4d6 100%) !important;
+  border: 1.5px solid rgba(217, 119, 6, 0.34) !important;
+  border-radius: 24px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+}
+
+.card,
+.cg-card,
+.pi-trend-card,
+.domain-harmony-card,
+.asha-kpi-card,
+.asha-panel,
+.settings-card,
+.portal-card,
+.patient-routine,
+.activity-choice-card,
+.report-card {
+  background: var(--smriti-card-surface) !important;
+  border-color: var(--smriti-card-border) !important;
+  border-radius: var(--smriti-radius-xl) !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.activity-choice-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--smriti-shadow-hover) !important;
+}
+
+.welcome-space {
+  background: var(--smriti-card-surface);
+  border: 1.5px solid var(--smriti-card-border);
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: var(--smriti-shadow-soft);
+}
+
+/* ─── Crisp Tabular Metric Strips ─────────────────────────────────────────── */
+.metric-strip,
+.pi-metric-strip {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.metric-strip .metric,
+.pi-metric-strip .metric {
+  background: var(--smriti-card-surface) !important;
+  border: 1.5px solid var(--smriti-card-border) !important;
+  border-radius: var(--smriti-radius-lg) !important;
+  padding: 16px 14px;
+  box-shadow: var(--smriti-shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-strip .metric strong,
+.pi-metric-strip .metric strong {
+  font-size: 1.55rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.metric-strip .metric span,
+.pi-metric-strip .metric span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+/* ─── Storybook My Stories Gallery & Memory Cards ─────────────────────────── */
+.memory-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.memory-filter-pill {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(6, 78, 59, 0.16);
+  background: rgba(255, 255, 255, 0.96);
+  color: #14532d;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.memory-filter-pill.is-active {
+  background: linear-gradient(135deg, #064e3b, #0b6b44) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(6, 78, 59, 0.24);
+}
+
+.memory-space__grid {
+  gap: 20px !important;
+}
+
+.memory-animated-card {
+  border-radius: 24px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+}
+
+.memory-animated-card .btn-listen,
+.memory-animated-card .btn-view {
+  min-height: 48px !important;
+  border-radius: 14px !important;
+}
+
+/* ─── Games Hub & Play Surfaces ───────────────────────────────────────────── */
+.journey-banner {
+  border-radius: 24px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+}
+
+.game-card {
+  background: var(--smriti-card-surface) !important;
+  border: 1.5px solid var(--smriti-card-border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--smriti-shadow-soft) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(5, 150, 105, 0.4) !important;
+  box-shadow: var(--smriti-shadow-hover) !important;
+}
+
+.game-tile,
+.weave-cell,
+.choice-btn {
+  min-height: 52px;
+  border-radius: 16px !important;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.game-tile:active,
+.weave-cell:active,
+.choice-btn:active {
+  transform: scale(0.96);
+}
+
+/* ─── Tactile Elder-Grade Controls & Bulbuli Chat Drawer ───────────────────── */
+button,
+.primary-button,
+.secondary-button,
+.text-action {
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, filter 0.18s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.primary-button {
+  background: linear-gradient(135deg, #064e3b 0%, #0b6b44 100%);
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.24);
+  border-radius: 14px;
+  min-height: 48px;
+}
+
+.primary-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px rgba(6, 78, 59, 0.3);
+}
+
+.secondary-button {
+  border-radius: 14px;
+  min-height: 48px;
+}
+
+.bulbuli-header-chat {
+  background: #ffffff !important;
+  opacity: 1 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 56px -10px rgba(6, 78, 59, 0.28) !important;
+  border: 1.5px solid rgba(6, 78, 59, 0.18) !important;
+}
+
+.bulbuli-chat__header {
+  background: linear-gradient(135deg, #f0fdf4 0%, #fffbeb 100%) !important;
+  border-bottom: 1px solid rgba(6, 78, 59, 0.1) !important;
+}
+
+.bulbuli-chat__prompts,
+.bulbuli-chat__messages,
+.bulbuli-chat__input {
+  background: #ffffff !important;
+}
+
+.bulbuli-prompt {
+  background: #f4fbf6 !important;
+  border: 1px solid rgba(5, 150, 105, 0.2) !important;
+  color: #064e3b !important;
+}
+
+html[data-theme="twilight"] .bulbuli-header-chat,
+html[data-theme="twilight"] .bulbuli-chat__prompts,
+html[data-theme="twilight"] .bulbuli-chat__messages,
+html[data-theme="twilight"] .bulbuli-chat__input {
+  background: #fffdf7 !important;
+}
+
+.bulbuli-speak-chip {
+  min-height: 36px;
+  border-radius: 999px;
+}
+
+/* ─── Accessibility, Reduced Motion & Print Support ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .surface-page,
+  .animate-fade,
+  .card,
+  .cg-card,
+  .memory-animated-card,
+  .memory-animated-card img,
+  .game-card,
+  .bulbuli-avatar-img,
+  button {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .topbar,
+  .smriti-header,
+  .bottom-nav,
+  .smriti-bottom-nav,
+  .pi-action-row,
+  .ambient-leaf {
+    display: none !important;
+  }
+}

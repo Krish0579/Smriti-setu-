@@ -568,7 +568,73 @@
       max-height: 90vh;
       overflow-y: auto;
     }
+
+    /* Visual Overhaul Refinement */
+    :root {
+      --primary: #0b6b44;
+      --primary-dark: #064e3b;
+      --bg: #e5efe8;
+      --bg-card: #ffffff;
+    }
+    body {
+      background-color: #e5efe8;
+      background-image:
+        radial-gradient(ellipse 80% 55% at 15% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 90% 10%, rgba(245, 158, 11, 0.12) 0%, transparent 60%);
+      background-attachment: fixed;
+    }
+    .showcase-nav {
+      background: rgba(251, 253, 250, 0.9) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid rgba(6, 78, 59, 0.1) !important;
+      box-shadow: 0 6px 24px rgba(6, 78, 59, 0.06);
+    }
+    .hero-section {
+      padding: 36px 0 28px !important;
+    }
+    .hero-section > .container {
+      background: linear-gradient(140deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 248, 241, 0.96) 58%, rgba(254, 247, 231, 0.96) 100%);
+      border: 1.5px solid rgba(6, 78, 59, 0.12);
+      border-radius: 30px;
+      padding: 44px 36px 36px;
+      box-shadow: 0 24px 60px -15px rgba(6, 78, 59, 0.14), 0 4px 12px rgba(6, 78, 59, 0.05);
+    }
+    .hero-title span {
+      background: none !important;
+      color: #0b6b44 !important;
+      -webkit-text-fill-color: #0b6b44 !important;
+      text-decoration: underline;
+      text-decoration-color: rgba(217, 119, 6, 0.45);
+      text-decoration-thickness: 4px;
+      text-underline-offset: 6px;
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
+      border-color: #b45309 !important;
+      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.24);
+    }
+    .btn-cyan:hover {
+      background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
+    }
+    .metric-card,
+    .surface-card,
+    .feature-card {
+      background: #ffffff !important;
+      border-radius: 22px !important;
+      border: 1.5px solid rgba(6, 78, 59, 0.11) !important;
+      box-shadow: 0 12px 30px -8px rgba(6, 78, 59, 0.1), 0 2px 6px rgba(6, 78, 59, 0.04) !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+    }
+    .metric-card:hover,
+    .surface-card:hover,
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(5, 150, 105, 0.32) !important;
+      box-shadow: 0 20px 44px -10px rgba(6, 78, 59, 0.16) !important;
+    }
   </style>
+  <link rel="stylesheet" href="styles/ui-overhaul.css?v=4.9.0">
 </head>
 <body>
   <canvas id="kopou-canvas"></canvas>
@@ -710,8 +776,8 @@
         <div class="metric-card">
           <div class="metric-icon" style="background:#fef3c7;color:#d97706;">🗣️</div>
           <div>
-            <span class="metric-value">10 Regional Languages</span>
-            <span class="metric-label">Assamese, Bengali, Bodo, Mizo, Khasi, Hindi, Manipuri, Nepali, Garo, English</span>
+            <span class="metric-value">7 Multilingual Voice Packs</span>
+            <span class="metric-label">Assamese, Bengali, Hindi, Punjabi, Urdu, Nepali &amp; English</span>
           </div>
         </div>
         <div class="metric-card">
