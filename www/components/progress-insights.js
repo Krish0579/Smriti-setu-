@@ -726,6 +726,67 @@ export function renderProgress(state, t) {
         </div>
       </div>
 
+      <!-- COGNITIVE DOMAIN HARMONY SNAPSHOT -->
+      ${(() => {
+        const gs = state?.gameStats || {};
+        const countSessions = (ids) => ids.reduce((acc, id) => acc + (gs[id]?.sessions || 0), 0);
+        const domains = [
+          {
+            icon: '🖼️',
+            color: '#059669',
+            bg: '#ecfdf5',
+            title: pk({ en: 'Visual Memory & Focus', as: 'দৃশ্য স্মৃতি আৰু মনোযোগ', bn: 'দৃশ্য স্মৃতি ও মনোযোগ', hi: 'दृश्य स्मृति एवं ध्यान', pa: 'ਦ੍ਰਿਸ਼ ਯਾਦ ਅਤੇ ਧਿਆਨ', ur: 'بصری یاد اور توجہ', ne: 'दृश्य सम्झना र ध्यान' }),
+            count: countSessions(['memory_match', 'picture_match', 'find_object', 'remember_picture', 'find_difference', 'which_changed'])
+          },
+          {
+            icon: '🫖',
+            color: '#d97706',
+            bg: '#fffbeb',
+            title: pk({ en: 'Daily Routine & Reasoning', as: 'দৈনন্দিন ক্ৰম আৰু যুক্তি', bn: 'দৈনন্দিন ক্রম ও যুক্তি', hi: 'दैनिक क्रम एवं तर्क', pa: 'ਰੋਜ਼ਾਨਾ ਕ੍ਰਮ ਅਤੇ ਤਰਕ', ur: 'روزمرہ ترتیب اور استدلال', ne: 'दैनिक क्रम र तर्क' }),
+            count: countSessions(['routine_recall', 'sort_objects', 'everyday_choices', 'familiar_faces'])
+          },
+          {
+            icon: '🪈',
+            color: '#0284c7',
+            bg: '#f0f9ff',
+            title: pk({ en: 'Auditory & Musical Recall', as: 'শ্ৰৱণ আৰু সংগীত স্মৃতি', bn: 'শ্রবণ ও সংগীত স্মৃতি', hi: 'श्रवण एवं संगीत स्मृति', pa: 'ਸਰਵਣ ਅਤੇ ਸੰਗੀਤ ਯਾਦ', ur: 'سماعی اور موسیقی یاد', ne: 'श्रवण र सङ्गीत सम्झना' }),
+            count: countSessions(['sequence_recall', 'sound_recognition', 'music_memory'])
+          },
+          {
+            icon: '🧶',
+            color: '#7c3aed',
+            bg: '#faf5ff',
+            title: pk({ en: 'Cultural Language & Pattern', as: 'ঐতিহ্য ভাষা আৰু নক্সা', bn: 'ঐতিহ্য ভাষা ও নকশা', hi: 'सांस्कृतिक भाषा एवं पैटर्न', pa: 'ਸੱਭਿਆਚਾਰਕ ਭਾਸ਼ਾ ਅਤੇ ਨਮੂਨਾ', ur: 'ثقافتی زبان اور نمونہ', ne: 'सांस्कृतिक भाषा र बुट्टा' }),
+            count: countSessions(['smriti_path', 'object_naming', 'weavers_loom'])
+          }
+        ];
+        const maxCount = Math.max(3, ...domains.map(d => d.count));
+        return `
+          <div class="card card--padded domain-harmony-card" style="margin-top:24px;border-radius:18px;border:1.5px solid #e2e8f0;background:#ffffff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+              <h3 style="color:var(--primary);margin:0;">🌿 ${pk({ en: 'Cognitive Domains Exercised', as: 'অনুশীলন কৰা স্মৃতি ক্ষেত্ৰসমূহ', bn: 'অনুশীলিত স্মৃতি ক্ষেত্রসমূহ', hi: 'अभ्यास किए गए स्मृति क्षेत्र', pa: 'ਅਭਿਆਸ ਕੀਤੇ ਯਾਦ ਖੇਤਰ', ur: 'مشق کیے گئے ذہنی شعبے', ne: 'अभ्यास गरिएका स्मृति क्षेत्रहरू' })}</h3>
+              <span style="font-size:0.75rem;font-weight:800;background:#f0fdf4;color:#166534;padding:4px 10px;border-radius:999px;border:1px solid #bbf7d0;">${pk({ en: 'Balanced Wellness', as: 'সুষম সুস্থতা', bn: 'সুষম সুস্থতা', hi: 'संतुलित कल्याण', pa: 'ਸੰਤੁਲਿਤ ਤੰਦਰੁਸਤੀ', ur: 'متوازن بہبود', ne: 'सन्तुलित कल्याण' })}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              ${domains.map(d => {
+                const barW = d.count > 0 ? Math.min(100, Math.round((d.count / maxCount) * 100)) : 8;
+                return `
+                  <div style="background:${d.bg};border:1px solid #e2e8f0;border-radius:14px;padding:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <span style="font-weight:800;font-size:0.88rem;color:#0f172a;display:flex;align-items:center;gap:6px;"><span>${d.icon}</span><span>${d.title}</span></span>
+                      <span style="font-weight:900;font-size:0.84rem;color:${d.color};">${d.count}x</span>
+                    </div>
+                    <div style="height:8px;background:rgba(255,255,255,0.85);border-radius:999px;overflow:hidden;">
+                      <div style="height:100%;width:${barW}%;background:${d.color};border-radius:999px;transition:width 0.35s ease;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      })()}
+
       <!-- LONGITUDINAL COGNITIVE RHYTHM SVG CARD -->
       <div class="card card--padded" style="margin-top:24px;border-radius:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">

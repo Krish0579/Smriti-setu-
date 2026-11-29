@@ -72,19 +72,31 @@ export function renderGames(state, t) {
   const streak = state?.streak || 0;
   const blossoms = state?.blossoms || 5;
   const view = state?.gamesView || 'journey';
+  const filterUnit = state?.libraryFilterUnit || 'all';
+  const completedTotal = GAMES.filter(g => isNodeCompleted(g.id, state)).length;
+  const journeyPct = Math.round((completedTotal / GAMES.length) * 100);
 
   const duolingoBar = `
-    <div class="duolingo-topbar" style="max-width:480px;margin:0 auto 16px auto;display:flex;justify-content:space-around;padding:12px;background:#ffffff;border-radius:18px;border:1.5px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-      <div class="duo-stat" style="color: #c2410c;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">🔥</span> ${streak} ${pick(lang, { en: 'Day Streak', as: 'দিনীয়া ধাৰা', bn: 'দিনের ধারাবাহিকতা', hi: 'लगातार दिन', pa: 'ਲਗਾਤਾਰ ਦਿਨ', ur: 'مسلسل دن', ne: 'निरन्तर दिन' })}</div>
-      <div class="duo-stat" style="color: #0284c7;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">💎</span> ${xp} ${pick(lang, { en: 'Joy XP', as: 'পইণ্ট', bn: 'পয়েন্ট', hi: 'पॉइंट', pa: 'ਪੁਆਇੰਟ', ur: 'پوائنٹ', ne: 'पोइन्ट' })}</div>
-      <div class="duo-stat" style="color: #059669;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">🌺</span> ${blossoms}/5 ${pick(lang, { en: 'Peace', as: 'শান্তি', bn: 'শান্তি', hi: 'शांति', pa: 'ਸ਼ਾਂਤੀ', ur: 'سکون', ne: 'शान्ति' })}</div>
+    <div class="duolingo-topbar" style="max-width:520px;margin:0 auto 14px auto;padding:14px 16px;background:#ffffff;border-radius:20px;border:1.5px solid #e2e8f0;box-shadow:0 4px 14px rgba(8,55,39,0.05);">
+      <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div class="duo-stat" style="color: #c2410c;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">🔥</span> ${streak} ${pick(lang, { en: 'Day Streak', as: 'দিনীয়া ধাৰা', bn: 'দিনের ধারাবাহিকতা', hi: 'लगातार दिन', pa: 'ਲਗਾਤਾਰ ਦਿਨ', ur: 'مسلسل دن', ne: 'निरन्तर दिन' })}</div>
+        <div class="duo-stat" style="color: #0284c7;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">💎</span> ${xp} ${pick(lang, { en: 'Joy XP', as: 'পইণ্ট', bn: 'পয়েন্ট', hi: 'पॉइंट', pa: 'ਪੁਆਇੰਟ', ur: 'پوائنٹ', ne: 'पोइन्ट' })}</div>
+        <div class="duo-stat" style="color: #059669;font-weight:800;font-size:0.92rem;display:flex;align-items:center;gap:6px;"><span class="icon">🌺</span> ${blossoms}/5 ${pick(lang, { en: 'Peace', as: 'শান্তি', bn: 'শান্তি', hi: 'शांति', pa: 'ਸ਼ਾਂਤੀ', ur: 'سکون', ne: 'शान्ति' })}</div>
+      </div>
+      <div style="background:#f1f5f9;border-radius:999px;height:8px;overflow:hidden;position:relative;">
+        <div style="height:100%;width:${Math.max(4, journeyPct)}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px;transition:width 0.35s ease;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.75rem;font-weight:700;color:#64748b;">
+        <span>🌱 ${pick(lang, { en: 'Wellness Journey', as: 'স্মৃতি যাত্ৰা অগ্ৰগতি', bn: 'স্মৃতি যাত্রা অগ্রগতি', hi: 'स्मृति यात्रा प्रगति', pa: 'ਯਾਦ ਮਾਰਗ ਤਰੱਕੀ', ur: 'یاد سفر پیش رفت', ne: 'स्मृति यात्रा प्रगति' })}</span>
+        <span style="color:#065f46;font-weight:800;">${completedTotal} / ${GAMES.length} ${pick(lang, { en: 'explored', as: 'সম্পূৰ্ণ', bn: 'সম্পন্ন', hi: 'पूर्ण', pa: 'ਪੂਰੇ', ur: 'مکمل', ne: 'पूरा' })}</span>
+      </div>
     </div>
-    <div class="duo-view-toggles" style="display:flex; justify-content:center; gap: 10px; margin: 0 auto 20px auto; max-width: 480px;">
-      <button class="btn duo-toggle-btn ${view === 'library' ? 'active' : ''}" data-action="set-games-view" data-value="library" style="flex:1;min-height: 44px;border-radius:999px;font-weight:800;font-size:0.92rem;border:1.5px solid ${view === 'library' ? '#083727' : '#cbd5e1'};background:${view === 'library' ? '#083727' : '#ffffff'};color:${view === 'library' ? '#ffffff' : '#0f172a'};cursor:pointer;">
+    <div class="duo-view-toggles" style="display:flex; justify-content:center; gap: 10px; margin: 0 auto 20px auto; max-width: 520px;">
+      <button class="btn duo-toggle-btn ${view === 'library' ? 'active' : ''}" data-action="set-games-view" data-value="library" style="flex:1;min-height: 48px;border-radius:999px;font-weight:800;font-size:0.92rem;border:1.5px solid ${view === 'library' ? '#083727' : '#cbd5e1'};background:${view === 'library' ? '#083727' : '#ffffff'};color:${view === 'library' ? '#ffffff' : '#0f172a'};cursor:pointer;box-shadow:${view === 'library' ? '0 4px 12px rgba(8,55,39,0.18)' : 'none'};">
         🗂️ ${pick(lang, { en: 'All Games (Level Up)', as: 'সকলো খেল (স্তৰ বৃদ্ধি)', bn: 'সব খেলা (লেভেল আপ)', hi: 'सभी खेल (लेवल अप)', pa: 'ਸਾਰੀਆਂ ਖੇਡਾਂ (ਲੈਵਲ ਅੱਪ)', ur: 'تمام کھیل (لیول اپ)', ne: 'सबै खेल (लेभल अप)' })}
       </button>
-      <button class="btn duo-toggle-btn ${view === 'journey' ? 'active' : ''}" data-action="set-games-view" data-value="journey" style="flex:1;min-height: 44px;border-radius:999px;font-weight:800;font-size:0.92rem;border:1.5px solid ${view === 'journey' ? '#083727' : '#cbd5e1'};background:${view === 'journey' ? '#083727' : '#ffffff'};color:${view === 'journey' ? '#ffffff' : '#0f172a'};cursor:pointer;">
-        🗺️ ${pick(lang, { en: 'Journey Path', as: 'স্মৃতি যাত্ৰা', bn: 'স্মৃতি পথ', hi: 'स्मृति पथ', pa: 'ਯਾਦ ਮਾਰਗ', ur: 'یاد مارਗ', ne: 'स्मृति मार्ग' })}
+      <button class="btn duo-toggle-btn ${view === 'journey' ? 'active' : ''}" data-action="set-games-view" data-value="journey" style="flex:1;min-height: 48px;border-radius:999px;font-weight:800;font-size:0.92rem;border:1.5px solid ${view === 'journey' ? '#083727' : '#cbd5e1'};background:${view === 'journey' ? '#083727' : '#ffffff'};color:${view === 'journey' ? '#ffffff' : '#0f172a'};cursor:pointer;box-shadow:${view === 'journey' ? '0 4px 12px rgba(8,55,39,0.18)' : 'none'};">
+        🗺️ ${pick(lang, { en: 'Journey Path', as: 'স্মৃতি যাত্ৰা', bn: 'স্মৃতি পথ', hi: 'स्मृति पथ', pa: 'ਯਾਦ ਮਾਰਗ', ur: 'یاد مارگ', ne: 'स्मृति मार्ग' })}
       </button>
     </div>
   `;
@@ -193,10 +205,14 @@ export function renderGames(state, t) {
       </div>
     `;
 
+    const doneInUnit = unitGames.filter(g => isNodeCompleted(g.id, state)).length;
     return `
       <div class="duo-unit-section" style="width:100%;max-width:440px;margin-bottom:28px;">
         <div class="duo-unit-card" style="background:linear-gradient(135deg, #083727 0%, #064e3b 100%);color:#ffffff;border-radius:20px;padding:16px 20px;margin-bottom:20px;box-shadow:0 4px 14px rgba(8,55,39,0.15);">
-          <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#86efac;margin-bottom:4px;">${pick(lang, { en: 'Learning Path', as: 'স্মৃতি বিকাশ পথ', bn: 'স্মৃতি বিকাশ পথ', hi: 'स्मृति विकास पथ', pa: 'ਯਾਦ ਵਿਕਾਸ ਮਾਰਗ', ur: 'یاد ترقی مارگ', ne: 'स्मृति विकास मार्ग' })}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#86efac;">${pick(lang, { en: 'Learning Path', as: 'স্মৃতি বিকাশ পথ', bn: 'স্মৃতি বিকাশ পথ', hi: 'स्मृति विकास पथ', pa: 'ਯਾਦ ਵਿਕਾਸ ਮਾਰਗ', ur: 'یاد ترقی مارگ', ne: 'स्मृति विकास मार्ग' })}</span>
+            <span style="font-size:0.74rem;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#ecfdf5;">${doneInUnit}/${unitGames.length} ✓</span>
+          </div>
           <h3 style="margin:0 0 4px 0;font-size:1.1rem;font-weight:800;color:#ffffff;">${uTitle}</h3>
           <p style="margin:0;font-size:0.82rem;color:#d1fae5;opacity:0.9;">${u.desc}</p>
         </div>
@@ -211,14 +227,29 @@ export function renderGames(state, t) {
   }).join('');
 
   const journeyView = `
-    <div id="duo-journey-view" class="duo-journey-container" style="display: ${view === 'journey' ? 'flex' : 'none'}; flex-direction:column; align-items:center; width:100%; max-width:480px; margin:0 auto; padding: 20px 10px; background:#f8fafc; border-radius:24px; border:1.5px solid #e2e8f0;">
+    <div id="duo-journey-view" class="duo-journey-container" style="display: ${view === 'journey' ? 'flex' : 'none'}; flex-direction:column; align-items:center; width:100%; max-width:520px; margin:0 auto; padding: 22px 12px; background:#f8fafc; border-radius:24px; border:1.5px solid #e2e8f0;">
       ${unitsHtml}
     </div>
   `;
 
+  const filteredGames = filterUnit === 'all' ? GAMES : GAMES.filter(g => String(g.unit) === String(filterUnit));
+  const filterTabs = [
+    { id: 'all', label: pick(lang, { en: 'All 16', as: 'সকলো ১৬', bn: 'সব ১৬', hi: 'सभी 16', pa: 'ਸਾਰੇ 16', ur: 'تمام 16', ne: 'सबै १६' }) },
+    { id: '1', label: pick(lang, { en: 'Unit 1 • Sensory', as: '১ম খণ্ড', bn: '১ম খণ্ড', hi: 'इकाई 1', pa: 'ਇਕਾਈ 1', ur: 'اکائی 1', ne: 'एकाइ 1' }) },
+    { id: '2', label: pick(lang, { en: 'Unit 2 • Daily Life', as: '২য় খণ্ড', bn: '২য় খণ্ড', hi: 'इकाई 2', pa: 'ਇਕਾਈ 2', ur: 'اکائی 2', ne: 'एकाइ 2' }) },
+    { id: '3', label: pick(lang, { en: 'Unit 3 • Heritage', as: '৩য় খণ্ড', bn: '৩য় খণ্ড', hi: 'इकाई 3', pa: 'ਇਕਾਈ 3', ur: 'اکائی 3', ne: 'एकाइ 3' }) }
+  ];
+
   const libraryView = `
-    <div id="duo-library-view" class="games-grid" style="display: ${view === 'library' ? 'grid' : 'none'}; max-width:880px; margin:0 auto;">
-      ${GAMES.map((g) => {
+    <div id="duo-library-view" style="display: ${view === 'library' ? 'block' : 'none'}; max-width:920px; margin:0 auto;">
+      <div class="library-unit-filters" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px;">
+        ${filterTabs.map(ft => {
+          const active = String(filterUnit) === ft.id;
+          return `<button class="btn-unit-filter" data-action="filter-library-unit" data-value="${ft.id}" style="min-height:40px;padding:6px 14px;border-radius:999px;font-size:0.82rem;font-weight:800;cursor:pointer;border:1.5px solid ${active ? '#059669' : '#cbd5e1'};background:${active ? '#ecfdf5' : '#ffffff'};color:${active ? '#065f46' : '#475569'};">${ft.label}</button>`;
+        }).join('')}
+      </div>
+      <div class="games-grid">
+      ${filteredGames.map((g) => {
         const stats = state?.gameStats?.[g.id] || {};
         const level = stats.level || 1;
         const sessions = stats.sessions || 0;
@@ -238,11 +269,14 @@ export function renderGames(state, t) {
         }).join('');
 
         return `
-          <div class="game-select-card game-card" data-game="${g.id}" data-level="${level}" tabindex="0" role="button" aria-label="${displayTitle}" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:18px;padding:16px;box-shadow:0 3px 10px rgba(0,0,0,0.04);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.15s ease,box-shadow 0.15s ease;">
+          <div class="game-select-card game-card" data-game="${g.id}" data-level="${level}" tabindex="0" role="button" aria-label="${displayTitle}" style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:20px;padding:18px;box-shadow:0 4px 12px rgba(8,55,39,0.05);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.2s ease,box-shadow 0.2s ease,border-color 0.2s ease;">
             <div>
               <div class="game-card-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span class="game-icon" style="font-size:2rem;">${g.icon}</span>
-                <span class="game-level-chip" style="background:${completed ? '#fef3c7' : '#ecfdf5'};color:${completed ? '#b45309' : '#047857'};padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;border:1px solid ${completed ? '#fde68a' : '#a7f3d0'};">${completed ? '⭐ ' : ''}${levelChip}</span>
+                <span class="game-icon" style="width:46px;height:46px;border-radius:14px;background:#f0fdf4;border:1px solid #bbf7d0;display:inline-flex;align-items:center;justify-content:center;font-size:1.75rem;">${g.icon}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${sessions > 0 ? `<span style="font-size:0.72rem;font-weight:700;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:999px;">${sessions}x</span>` : ''}
+                  <span class="game-level-chip" style="background:${completed ? '#fef3c7' : '#ecfdf5'};color:${completed ? '#b45309' : '#047857'};padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;border:1px solid ${completed ? '#fde68a' : '#a7f3d0'};">${completed ? '⭐ ' : ''}${levelChip}</span>
+                </div>
               </div>
               <h2 class="game-title" style="color: #083727;font-size:1.1rem;font-weight:800;margin:0 0 4px;">${displayTitle}</h2>
               <div class="game-category" style="font-size:0.78rem;color:#059669;font-weight:700;margin-bottom:6px;">${g.domain}</div>
@@ -260,13 +294,30 @@ export function renderGames(state, t) {
               </div>
             </div>
             <div class="game-action-footer" style="margin-top:auto;">
-              <button class="btn-game-play" data-game="${g.id}" data-level="${level}" style="width:100%;padding:10px;border-radius:12px;background:#059669;color:#fff;border:none;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+              <button class="btn-game-play" data-game="${g.id}" data-level="${level}" style="width:100%;padding:11px;border-radius:12px;background:#059669;color:#fff;border:none;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
                 <span>▶</span> <span>${playLabel}</span>
               </button>
             </div>
           </div>
         `;
       }).join('')}
+      </div>
+    </div>
+  `;
+
+  const bloomSanctuaryBanner = `
+    <div class="bloom-sanctuary-card" style="max-width:520px;margin:24px auto 0;background:linear-gradient(135deg,#ecfdf5 0%,#dcfce7 100%);border:1.5px solid #86efac;border-radius:22px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(16,185,129,0.1);">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:210px;">
+        <div style="width:50px;height:50px;border-radius:16px;background:#ffffff;border:1.5px solid #86efac;display:grid;place-items:center;font-size:1.9rem;flex-shrink:0;">🪷</div>
+        <div>
+          <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#059669;">${pick(lang, { en: 'Free Sensory Sanctuary', as: 'মুক্ত ইন্দ্ৰিয় শান্তি', bn: 'মুক্ত সংবেদী প্রশান্তি', hi: 'मुक्त इंद्रिय शांति', pa: 'ਮੁਕਤ ਸੰਵੇਦੀ ਸ਼ਾਂਤੀ', ur: 'آزاد حسی سکون', ne: 'मुक्त इन्द्रिय शान्ति' })}</div>
+          <div style="font-size:1.05rem;font-weight:800;color:#083727;">${pick(lang, { en: 'Calm Bloom Musical Garden', as: 'প্ৰশান্তি সংগীত ফুলনি', bn: 'প্রশান্তি সংগীত বাগান', hi: 'शांत संगीत बगीचा', pa: 'ਸ਼ਾਂਤ ਸੰਗੀਤ ਬਗੀਚਾ', ur: 'پرسکون সংگیت باغ', ne: 'शान्त सङ्गीत बगैंचा' })}</div>
+          <div style="font-size:0.82rem;color:#166534;">${pick(lang, { en: 'Touch morning leaves & lotus pads to play peaceful classical swaras.', as: 'শান্ত স্বৰ বজাবলৈ পদুম আৰু চাহপাত স্পৰ্শ কৰক।', bn: 'শান্ত স্বর বাজাতে পদ্ম ও চা পাতা স্পর্শ করুন।', hi: 'शांत स्वर बजाने के लिए कमल और पत्तियाँ छुएँ।', pa: 'ਸ਼ਾਂਤ ਸੁਰ ਵਜਾਉਣ ਲਈ ਕਮਲ ਅਤੇ ਪੱਤੀਆਂ ਛੂਹੋ।', ur: 'پرسکون سر بجانے کے لیے کنول اور پتے چھوئیں।', ne: 'शान्त स्वर बजाउन कमल र पात छुनुहोस्।' })}</div>
+        </div>
+      </div>
+      <button class="btn-game-play" data-action="open-bloom-garden" style="padding:10px 18px;border-radius:14px;background:#083727;color:#ffffff;border:none;font-weight:800;font-size:0.88rem;cursor:pointer;white-space:nowrap;">
+        🌸 ${pick(lang, { en: 'Enter Garden ➔', as: 'ফুলনিলৈ যাওক ➔', bn: 'বাগানে যান ➔', hi: 'बगीचे में जाएँ ➔', pa: 'ਬਗੀਚੇ ਵਿੱਚ ਜਾਓ ➔', ur: 'باغ میں جائیں ➔', ne: 'बगैंचामा जानुहोस् ➔' })}
+      </button>
     </div>
   `;
 
@@ -321,6 +372,7 @@ export function renderGames(state, t) {
       ${duolingoBar}
       ${journeyView}
       ${libraryView}
+      ${bloomSanctuaryBanner}
     </section>
   `;
 }

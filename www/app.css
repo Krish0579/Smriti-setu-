@@ -2276,3 +2276,177 @@ html[data-theme="twilight"] .lang-card.is-selected .lang-status {
   padding: 12px 16px;
 }
 
+/* ==========================================================================
+   Advanced Interactive Game UX, Tactile Physics & Twilight Harmony
+   ========================================================================== */
+.game-choice-tile {
+  background: var(--surface-solid, #ffffff);
+  border: 2px solid #cbd5e1;
+  color: var(--primary, #083727);
+  box-shadow: 0 3px 0 #cbd5e1, 0 6px 16px rgba(8, 55, 39, 0.05);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.game-choice-tile:hover:not(:disabled) {
+  border-color: #10b981;
+  background: #f7fdf9;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #86efac, 0 10px 22px rgba(5, 150, 105, 0.12);
+}
+.game-choice-tile:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+  box-shadow: 0 1px 0 #86efac, 0 2px 6px rgba(5, 150, 105, 0.08);
+}
+
+.btn-tactile {
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+}
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.memory-card.is-matched {
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 8px 20px rgba(22, 163, 74, 0.16) !important;
+}
+
+.feedback {
+  max-width: 560px;
+  margin: 12px auto 0;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-align: center;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  animation: feedbackPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feedback--good {
+  background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+  border-color: #4ade80;
+  color: #065f46;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+}
+.feedback--rest {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fcd34d;
+  color: #92400e;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+}
+
+@keyframes feedbackPop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Pure CSS Biophilic Celebration Petals */
+.celebration-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.celebration-stage > *:not(.celebration-confetti) {
+  position: relative;
+  z-index: 1;
+}
+.confetti-petal {
+  position: absolute;
+  top: -12%;
+  font-size: 1.45rem;
+  opacity: 0;
+  animation: petalDrift 3.6s ease-in-out infinite;
+}
+.confetti-petal--1 { left: 8%; animation-delay: 0.05s; }
+.confetti-petal--2 { left: 20%; animation-delay: 0.45s; }
+.confetti-petal--3 { left: 34%; animation-delay: 0.85s; }
+.confetti-petal--4 { left: 48%; animation-delay: 0.25s; }
+.confetti-petal--5 { left: 62%; animation-delay: 0.65s; }
+.confetti-petal--6 { left: 76%; animation-delay: 1.05s; }
+.confetti-petal--7 { left: 88%; animation-delay: 0.35s; }
+.confetti-petal--8 { left: 94%; animation-delay: 0.95s; }
+
+@keyframes petalDrift {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); }
+  20% { opacity: 0.85; }
+  80% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate3d(14px, 320px, 0) rotate(48deg) scale(1.08); }
+}
+
+.daily-recommended-card,
+.bloom-sanctuary-card,
+.activity-choice-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.daily-recommended-card:hover,
+.bloom-sanctuary-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Twilight Sundown Comfort Overrides for Game & Engagement Surfaces */
+html[data-theme="twilight"] .game-choice-tile,
+html[data-theme="twilight"] .routine-choice-card,
+html[data-theme="twilight"] .tray-card,
+html[data-theme="twilight"] .path-learn-card {
+  background: #fefdfa !important;
+  border-color: #e7cfa8 !important;
+  color: #3f2715 !important;
+  box-shadow: 0 3px 0 #e7cfa8, 0 6px 14px rgba(120, 53, 15, 0.08) !important;
+}
+html[data-theme="twilight"] .game-choice-tile:hover:not(:disabled) {
+  background: #fbf2df !important;
+  border-color: #b45309 !important;
+}
+html[data-theme="twilight"] .daily-recommended-card,
+html[data-theme="twilight"] .bloom-sanctuary-card,
+html[data-theme="twilight"] .domain-harmony-card {
+  background: linear-gradient(135deg, #fefdfa 0%, #faedd6 100%) !important;
+  border-color: #eedbc2 !important;
+}
+html[data-theme="twilight"] .game-lvl-pill {
+  background: #fbf2df !important;
+  border-color: #e7cfa8 !important;
+  color: #78350f !important;
+}
+
+@media (max-width: 580px) {
+  .smriti-header {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
+    flex-wrap: wrap;
+  }
+  .smriti-header .header-actions {
+    gap: 5px !important;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .smriti-header .companion-pill,
+  .smriti-header .role-pill {
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+  }
+  .game-sub-nav .btn-subnav {
+    padding: 6px 10px !important;
+    font-size: 0.8rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-petal,
+  .feedback,
+  .game-choice-tile,
+  .btn-tactile,
+  .daily-recommended-card,
+  .bloom-sanctuary-card {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+

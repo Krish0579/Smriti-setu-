@@ -1,6 +1,15 @@
 import { patientFor, tasksFor } from '../services/care-records.js';
 import { normLang, pick } from '../services/language.js';
 import { renderSosCard } from './sos-card.js';
+import { GAMES, gameTitle, getActiveUnlockedGame } from './games-library.js';
+
+function pickDailyRecommendedGame(state, circadian) {
+  const stats = state?.gameStats || {};
+  const preferredUnit = circadian === 'morning' ? 1 : (circadian === 'afternoon' ? 2 : 3);
+  const unitPool = GAMES.filter(g => g.unit === preferredUnit);
+  const leastPlayed = [...unitPool].sort((a, b) => (stats[a.id]?.sessions || 0) - (stats[b.id]?.sessions || 0))[0];
+  return leastPlayed || getActiveUnlockedGame(state) || GAMES[0];
+}
 
 const escape = value => String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
 
@@ -199,6 +208,49 @@ export function renderPatientHome(state) {
           ${[1, 2, 3, 4, 5].map(i => `<div class="kopou-petal ${i <= bloomedCount ? 'kopou-petal--bloomed' : ''}" title="${i <= bloomedCount ? 'Bloomed' : 'Resting'}">${i <= bloomedCount ? '🌸' : '🌱'}</div>`).join('')}
         </div>
       </div>
+
+      <!-- 2.8 Today's Recommended Activity Spotlight -->
+      ${(() => {
+        const rec = pickDailyRecommendedGame(state, currentCircadian);
+        const recLevel = state?.gameStats?.[rec.id]?.level || 1;
+        const recTitle = gameTitle(rec, lang);
+        const stats = state?.gameStats || {};
+        const pillars = [
+          { icon: '🖼️', active: !!(stats.memory_match?.sessions || stats.picture_match?.sessions || stats.remember_picture?.sessions), label: pick(lang, { en: 'Visual', as: 'দৃশ্য', bn: 'দৃশ্য', hi: 'दृश्य', pa: 'ਦ੍ਰਿਸ਼', ur: 'بصری', ne: 'दृश्य' }) },
+          { icon: '🫖', active: !!(stats.routine_recall?.sessions || stats.everyday_choices?.sessions || stats.sort_objects?.sessions), label: pick(lang, { en: 'Routine', as: 'দৈনন্দিন', bn: 'দৈনন্দিন', hi: 'दिनचर्या', pa: 'ਰੁਟੀਨ', ur: 'معمول', ne: 'दैनिकी' }) },
+          { icon: '🪈', active: !!(stats.sequence_recall?.sessions || stats.sound_recognition?.sessions || stats.music_memory?.sessions), label: pick(lang, { en: 'Melody', as: 'সুৰ', bn: 'সুর', hi: 'धुन', pa: 'ਧੁਨ', ur: 'دھن', ne: 'धुन' }) },
+          { icon: '🌸', active: !!(stats.object_naming?.sessions || stats.weavers_loom?.sessions || stats.smriti_path?.sessions), label: pick(lang, { en: 'Heritage', as: 'ঐতিহ্য', bn: 'ঐতিহ্য', hi: 'विरासत', pa: 'ਵਿਰਾਸਤ', ur: 'ورثہ', ne: 'सम्पदा' }) }
+        ];
+        return `
+          <div class="daily-recommended-card" style="background:linear-gradient(135deg,#fffcf5 0%,#fef3c7 100%);border:1.5px solid #fde68a;border-radius:22px;padding:18px 20px;margin:18px 0 24px;box-shadow:0 4px 16px rgba(180,83,9,0.08);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:220px;">
+                <div style="width:60px;height:60px;border-radius:18px;background:#ffffff;border:1.5px solid #fde68a;display:grid;place-items:center;padding:8px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                  <img src="assets/${rec.asset || 'xorai.svg'}" alt="" width="44" height="44" style="object-fit:contain;">
+                </div>
+                <div>
+                  <div style="display:inline-flex;align-items:center;gap:6px;font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#b45309;margin-bottom:3px;">
+                    <span>✨ ${pick(lang, { en: "Today's Gentle Spotlight", as: 'আজিৰ বিশেষ মৃদু খেল', bn: 'আজকের বিশেষ মৃদু খেলা', hi: 'आज की विशेष शांत गतिविधि', pa: 'ਅੱਜ ਦੀ ਵਿਸ਼ੇਸ਼ ਕੋਮਲ ਖੇਡ', ur: 'آج کا خاص پرسکون کھیل', ne: 'आजको विशेष कोमल खेल' })}</span>
+                    <span>•</span>
+                    <span>${pick(lang, { en: `Level ${recLevel}`, as: `স্তৰ ${recLevel}`, bn: `স্তর ${recLevel}`, hi: `स्तर ${recLevel}`, pa: `ਪੱਧਰ ${recLevel}`, ur: `درجہ ${recLevel}`, ne: `तह ${recLevel}` })}</span>
+                  </div>
+                  <h3 style="margin:0 0 3px;font-size:1.18rem;font-weight:800;color:#083727;">${rec.icon} ${recTitle}</h3>
+                  <p style="margin:0;font-size:0.86rem;color:#78350f;">${escape(rec.desc)}</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-tactile" data-game="${rec.id}" data-level="${recLevel}" style="min-height:50px;padding:12px 20px;border-radius:14px;background:#083727;border:1.5px solid #083727;color:#ffffff;font-weight:800;font-size:0.94rem;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(8,55,39,0.2);">
+                ▶ ${pick(lang, { en: 'Play Today’s Pick', as: 'এতিয়া খেলক', bn: 'এখন খেলুন', hi: 'अभी खेलें', pa: 'ਹੁਣੇ ਖੇਡੋ', ur: 'ابھی کھیلیں', ne: 'अहिले खेल्नुहोस्' })} ➔
+              </button>
+            </div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #fcd34d;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.78rem;font-weight:800;color:#92400e;">🌿 ${pick(lang, { en: 'Mindful Harmony:', as: 'মনৰ সুষমা:', bn: 'মনের সুষমা:', hi: 'मन का संतुलन:', pa: 'ਮਨ ਦਾ ਸੰਤੁਲਨ:', ur: 'ذہنی توازن:', ne: 'मनको सन्तुलन:' })}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${pillars.map(p => `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:0.76rem;font-weight:800;background:${p.active ? '#dcfce7' : 'rgba(255,255,255,0.75)'};color:${p.active ? '#166534' : '#78716c'};border:1px solid ${p.active ? '#86efac' : '#e7e5e4'};">${p.icon} ${p.label}${p.active ? ' ✓' : ''}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      })()}
 
       <!-- 3. Today's Meaningful Peaceful Choices (4 Accessible, Rounded Cards) -->
       <div class="daily-activities-section" style="margin-bottom:24px;">
