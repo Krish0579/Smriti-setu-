@@ -166,7 +166,7 @@ export function renderHome(state, t) {
       <!-- 2. Bulbuli Gentle Voice Companion -->
       <div class="smriti-companion-card" style="margin-bottom:24px;">
         <div style="display:flex;align-items:flex-start;gap:14px;">
-          <div class="companion-avatar-icon">🐦</div>
+          <div class="companion-avatar-icon"><img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="42" height="42" aria-hidden="true"></div>
           <div style="flex:1;">
             <div style="font-weight:800;font-size:0.88rem;letter-spacing:0.05em;color:#0b6b44;text-transform:uppercase;margin-bottom:4px;">
               ${bulbuliCompanionTitle}
@@ -404,8 +404,8 @@ export function renderHome(state, t) {
     return (
       '<div class="smriti-companion-card animate-fade" style="background:#ffffff;border-radius:24px;padding:22px;border:1px solid rgba(8,55,39,0.08);box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:16px;">' +
       '  <div style="display:flex;align-items:flex-start;gap:14px;">' +
-      '    <div style="width:54px;height:54px;border-radius:50%;background:#083727;color:#ffffff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(8,55,39,0.2);font-size:28px;">' +
-      '      🐦' +
+      '    <div style="width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#ecfdf5,#fef3c7);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(8,55,39,0.2);border:1.5px solid #86efac;">' +
+      '      <img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="42" height="42" aria-hidden="true">' +
       '    </div>' +
       '    <div style="flex:1;">' +
       '      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +

@@ -26,39 +26,50 @@ export function renderTopbar(state, t) {
     caregiver: pick(lang, { en: "Caregiver", as: "যত্নকৰ্তা", bn: "সেবাদানকারী", hi: "देखभालकर्ता", pa: "ਦੇਖਭਾਲਕਰਤਾ", ur: "نگہداشت کار", ne: "हेरचाहकर्ता" }),
     asha: "ASHA"
   };
-  const roleLabel = roleLabels[currentRole] || "Elder";
+  const roleLabel = roleLabels[currentRole] || pick(lang, { en: "Elder", as: "জ্যেষ্ঠ", bn: "প্রবীণ", hi: "बुज़ुर्ग", pa: "ਬਜ਼ੁਰਗ", ur: "بزرگ", ne: "ज्येष्ठ" });
   const displayName = profile.name || (currentRole === 'elder' ? 'Arunun' : (currentRole === 'asha' ? 'Mina Saikia' : 'Pranab Barua'));
   const firstName = displayName.split(' ')[0];
   const avatarLetter = (displayName && displayName.trim() ? displayName.trim().charAt(0).toUpperCase() : "A");
 
+  const ui = {
+    goHome: pick(lang, { en: "Go to Home", as: "মূল পৃষ্ঠালৈ যাওক", bn: "হোমে যান", hi: "होम पर जाएँ", pa: "ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ", ur: "ہوم پر جائیں", ne: "गृहपृष्ठमा जानुहोस्" }),
+    brandSub: pick(lang, { en: "Cognitive Care", as: "স্মৃতি যতন", bn: "স্মৃতি যত্ন", hi: "स्मृति देखभाल", pa: "ਯਾਦ ਸੰਭਾਲ", ur: "یادداشت کی دیکھ بھال", ne: "स्मृति हेरचाह" }),
+    bulbuliLabel: pick(lang, { en: "Bulbuli", as: "বুলবুলি", bn: "বুলবুলি", hi: "बुलबुली", pa: "ਬੁਲਬੁਲੀ", ur: "بلبل", ne: "बुलबुली" }),
+    openBulbuli: pick(lang, { en: "Open Bulbuli Companion", as: "বুলবুলি সংগী খোলক", bn: "বুলবুলি সঙ্গী খুলুন", hi: "बुलबुली साथी खोलें", pa: "ਬੁਲਬੁਲੀ ਸਾਥੀ ਖੋਲ੍ਹੋ", ur: "بلبل ساتھی کھولیں", ne: "बुलबुली साथी खोल्नुहोस्" }),
+    langLabel: pick(lang, { en: "Language", as: "ভাষা", bn: "ভাষা", hi: "भाषा", pa: "ਭਾਸ਼ਾ", ur: "زبان", ne: "भाषा" }),
+    textLabel: pick(lang, { en: "Text Size", as: "আখৰৰ আকাৰ", bn: "লেখার আকার", hi: "अक्षर का आकार", pa: "ਅੱਖਰ ਦਾ ਆਕਾਰ", ur: "متن کا سائز", ne: "अक्षरको आकार" }),
+    twilightLabel: pick(lang, { en: "Twilight Mode", as: "গধূলি পোহৰ", bn: "গোধূলি মোড", hi: "संध्या मोड", pa: "ਸੰਧਿਆ ਮੋਡ", ur: "شام کا موڈ", ne: "साँझको मोड" }),
+    settingsLabel: pick(lang, { en: "Settings", as: "ছেটিংছ", bn: "সেটিংস", hi: "सेटिंग्स", pa: "ਸੈਟਿੰਗਾਂ", ur: "ترتیبات", ne: "सेटिङहरू" })
+  };
+
   return `
     <header class="smriti-header" role="banner">
-      <div class="smriti-brand" data-route="home" role="button" tabindex="0" aria-label="Go to Home" style="cursor:pointer;">
+      <div class="smriti-brand" data-route="home" role="button" tabindex="0" aria-label="${ui.goHome}">
         <div class="brand-icon">🌿</div>
         <div class="brand-text">
           <div class="brand-title">SmritiSetu</div>
-          <div class="brand-sub">Cognitive Care</div>
+          <div class="brand-sub">${ui.brandSub}</div>
         </div>
       </div>
-      <div class="header-actions" style="display:flex;align-items:center;gap:8px;">
-        <button class="header-pill companion-pill" id="bulbuli-companion-header-btn" data-action="toggle-bulbuli" title="Bulbuli AI" aria-label="Open Bulbuli AI Chatbot" style="background:#ecfdf5;color:#065f46;border:1.5px solid #a7f3d0;display:inline-flex;align-items:center;gap:6px;font-weight:800;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:38px;box-shadow:0 1px 4px rgba(16,185,129,0.18);transition:all 0.2s ease;">
-          <span style="font-size:16px;">🐦</span>
-          <span>Bulbuli AI</span>
+      <div class="header-actions">
+        <button class="header-pill companion-pill" id="bulbuli-companion-header-btn" data-action="toggle-bulbuli" title="${ui.openBulbuli}" aria-label="${ui.openBulbuli}">
+          <img class="bulbuli-avatar-img bulbuli-avatar-img--pill" src="assets/bulbuli-icon.svg" alt="" width="24" height="24" aria-hidden="true">
+          <span>${ui.bulbuliLabel}</span>
         </button>
-        <button class="header-pill role-pill" id="role-switcher-btn" data-action="open-accounts" aria-label="${displayName} (${roleLabel})" style="display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:999px;font-size:0.85rem;font-weight:700;background:#083727;color:#ffffff;border:1px solid #064e3b;cursor:pointer;min-height:38px;box-shadow:0 1px 4px rgba(8,55,39,0.15);transition:all 0.2s ease;">
-          <span class="avatar-chip" style="width:28px;height:28px;border-radius:50%;background:#10b981;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:0.85rem;">${avatarLetter}</span>
+        <button class="header-pill role-pill" id="role-switcher-btn" data-action="open-accounts" aria-label="${displayName} (${roleLabel})">
+          <span class="avatar-chip">${avatarLetter}</span>
           <span>${roleLabel}: ${firstName}</span>
         </button>
-        <button class="header-icon-btn" id="lang-switcher-btn" data-action="open-languages" aria-label="Select Language & Dialect" title="Select Language" style="width:38px;height:38px;min-height:38px;border-radius:50%;background:#ffffff;border:1.5px solid #cad9d0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#083727;font-weight:700;">
-          <span style="font-size:15px;font-weight:800;">文A</span>
+        <button class="header-icon-btn" id="lang-switcher-btn" data-action="open-languages" aria-label="${ui.langLabel}" title="${ui.langLabel}">
+          <span class="icon-lang-glyph">文A</span>
         </button>
-        <button class="header-icon-btn" id="quick-access-btn" data-action="cycle-text-size" aria-label="Text Size" title="Text Size" style="width:38px;height:38px;min-height:38px;border-radius:50%;background:#ffffff;border:1.5px solid #cad9d0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#083727;">
-          <span style="font-size:15px;font-weight:900;">Tᴛ</span>
+        <button class="header-icon-btn" id="quick-access-btn" data-action="cycle-text-size" aria-label="${ui.textLabel}" title="${ui.textLabel}">
+          <span class="icon-text-glyph">Tᴛ</span>
         </button>
-        <button class="header-icon-btn" id="sundown-toggle-btn" data-action="toggle-twilight" title="Twilight Mode" aria-label="Toggle Sundown Twilight Mode" style="width:38px;height:38px;min-height:38px;border-radius:50%;background:#ffffff;border:1.5px solid #cad9d0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#083727;">
+        <button class="header-icon-btn" id="sundown-toggle-btn" data-action="toggle-twilight" title="${ui.twilightLabel}" aria-label="${ui.twilightLabel}">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
         </button>
-        <button class="header-icon-btn" id="header-settings-btn" data-action="open-settings" aria-label="Settings & Governance" title="Settings" style="width:38px;height:38px;min-height:38px;border-radius:50%;background:#ffffff;border:1.5px solid #cad9d0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#083727;">
+        <button class="header-icon-btn" id="header-settings-btn" data-action="open-settings" aria-label="${ui.settingsLabel}" title="${ui.settingsLabel}">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>

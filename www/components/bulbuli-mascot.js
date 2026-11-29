@@ -59,7 +59,7 @@ export function renderBulbuli(route){
       return (
         '<div class="bulbuli-mascot-card animate-fade" id="bulbuli-mascot-card">' +
         '  <div class="bulbuli-avatar-wrap" id="bulbuli-tap-trigger" title="বুলবুলিক স্পৰ্শ কৰক • Tap Bulbuli to open AI Chatbot" role="button" tabindex="0">' +
-        '    <span class="bulbuli-icon">🐦</span>' +
+        '    <img class="bulbuli-icon bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="44" height="44" aria-hidden="true">' +
         (hasJapi ? '<span style="position:absolute;top:-4px;right:-4px;font-size:1.3rem;">👑</span>' : '') +
         '  </div>' +
         '  <div class="bulbuli-speech-bubble">' +
@@ -135,7 +135,7 @@ export function renderBulbuli(route){
         '<div class="smriti-modal-sheet bulbuli-chat-sheet animate-pop" style="max-width:540px;width:100%;height:80vh;max-height:680px;display:flex;flex-direction:column;padding:20px;border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3);background:#ffffff;">' +
         '  <div class="bulbuli-chat-header" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1.5px solid #e2e8f0;">' +
         '    <div style="display:flex;align-items:center;gap:12px;">' +
-        '      <div style="width:44px;height:44px;border-radius:50%;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid #7dd3fc;">🐦</div>' +
+        '      <div style="width:44px;height:44px;border-radius:50%;background:#ecfdf5;display:flex;align-items:center;justify-content:center;border:2px solid #86efac;"><img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="34" height="34" aria-hidden="true"></div>' +
         '      <div>' +
         '        <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:#0b6b44;">' + t("companion_chat_title", "বুলবুলি AI সহচৰী") + '</h3>' +
         '        <span style="font-size:0.75rem;color:#059669;font-weight:700;display:flex;align-items:center;gap:4px;">● ' + t("companion_chat_sub", "সদায় আপোনাৰ লগত আছে") + '</span>' +
@@ -145,7 +145,7 @@ export function renderBulbuli(route){
         '  </div>' +
         '  <div class="bulbuli-messages-container" id="bulbuli-msg-list" style="flex:1;overflow-y:auto;padding:16px 4px;display:flex;flex-direction:column;gap:12px;">' +
         '    <div class="msg-row bot-msg" style="display:flex;gap:10px;align-items:flex-start;">' +
-        '      <div style="font-size:22px;">🐦</div>' +
+        '      <div style="width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;"><img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="28" height="28" aria-hidden="true"></div>' +
         '      <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px 16px;border-radius:16px 16px 16px 4px;max-width:82%;font-size:0.95rem;line-height:1.5;">' +
         '        ' + getGreeting() + '<br><br>মই আপোনাৰ বুলবুলি। আপোনাৰ মনৰ কথা কওক, মই শুনিবলৈ সাজু আছোঁ।' +
         '      </div>' +
@@ -195,7 +195,7 @@ export function renderBulbuli(route){
             '<div style="font-size:20px;">🧓🏽</div>';
         } else {
           row.innerHTML =
-            '<div style="font-size:22px;">🐦</div>' +
+            '<div style="width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;"><img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="28" height="28" aria-hidden="true"></div>' +
             '<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px 16px;border-radius:16px 16px 16px 4px;max-width:82%;font-size:0.95rem;line-height:1.5;">' +
             text +
             '</div>';
@@ -218,7 +218,7 @@ export function renderBulbuli(route){
         typingRow.style.gap = "10px";
         typingRow.style.alignItems = "center";
         typingRow.innerHTML =
-          '<div style="font-size:22px;">🐦</div>' +
+          '<div style="width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;"><img class="bulbuli-avatar-img" src="assets/bulbuli-icon.svg" alt="" width="28" height="28" aria-hidden="true"></div>' +
           '<div style="background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;padding:8px 14px;border-radius:999px;font-size:0.85rem;font-style:italic;">' +
           'বুলবুলিয়ে চিন্তা কৰি আছে... • Thinking...' +
           '</div>';
