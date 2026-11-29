@@ -130,8 +130,8 @@
         '  <span class="mute-wave-dot" style="width:6px;height:12px;background:#34d399;border-radius:3px;animation:wave-bar 0.8s infinite ease-in-out 0.4s;"></span>' +
         '</div>' +
         '<span id="smriti-mute-label" style="letter-spacing:0.02em;">' + speakingTxt + '</span>' +
-        '<button id="smriti-floating-mute-btn" type="button" style="background:#ef4444;color:#ffffff;border:none;border-radius:999px;padding:4px 12px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;gap:4px;">' +
-        '  <span class="material-symbols-outlined" style="font-size:16px;">volume_off</span>' +
+        '<button id="smriti-floating-mute-btn" type="button" style="background:#ef4444;color:#ffffff;border:none;border-radius:999px;padding:5px 12px;font-weight:800;font-size:0.82rem;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;">' +
+        '  <span aria-hidden="true" style="font-size:14px;">🔇</span>' +
         '  <span>' + muteTxt + '</span>' +
         '</button>';
 

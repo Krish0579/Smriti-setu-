@@ -24,6 +24,122 @@ export const stopAllAudio = () => { for (const node of active) try { node.stop()
 export const getSwaras = () => ({...SWARAS});
 export async function playSequence(notes, gap=180, onNote=()=>{}) { for (const note of notes) { onNote(note); await playSwara(note,.32); await new Promise(r=>setTimeout(r,gap)); } return true; }
 
+/**
+ * Offline Web Audio synthesizer for Sound Recognition nature & heritage cues.
+ */
+export async function playSoundscape(soundId = 'rain') {
+  const ctx = getContext();
+  if (!ctx) return false;
+  const now = ctx.currentTime;
+
+  if (soundId === 'rain') {
+    try {
+      const bufferSize = Math.floor(ctx.sampleRate * 1.1);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.92 * b0 + 0.08 * white;
+        data[i] = b0 * 0.45;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(850, now);
+      filter.Q.setValueAtTime(0.8, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.08);
+      noise.connect(filter).connect(gain).connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 1.1);
+    } catch (_) {}
+    await playTone(523.25, 0.12, 0.04, 'sine');
+    await new Promise(r => setTimeout(r, 140));
+    await playTone(659.25, 0.12, 0.035, 'sine');
+    return true;
+  }
+
+  if (soundId === 'cuckoo') {
+    for (let k = 0; k < 2; k++) {
+      await playTone(587.33, 0.16, 0.085, 'sine');
+      await new Promise(r => setTimeout(r, 60));
+      await playTone(739.99, 0.28, 0.095, 'sine');
+      if (k === 0) await new Promise(r => setTimeout(r, 220));
+    }
+    return true;
+  }
+
+  if (soundId === 'dhol') {
+    const beats = [
+      { freq: 112, end: 54, dur: 0.19, vol: 0.16, gap: 150 },
+      { freq: 185, end: 95, dur: 0.13, vol: 0.11, gap: 110 },
+      { freq: 118, end: 52, dur: 0.24, vol: 0.17, gap: 80 }
+    ];
+    for (const b of beats) {
+      const c = getContext();
+      if (c) {
+        const t = c.currentTime;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(b.freq, t);
+        osc.frequency.exponentialRampToValueAtTime(b.end, t + b.dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(b.vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + b.dur);
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + b.dur + 0.02);
+      }
+      await new Promise(r => setTimeout(r, b.gap));
+    }
+    return true;
+  }
+
+  if (soundId === 'bell') {
+    playTone(523.25, 0.85, 0.09, 'triangle');
+    playTone(1046.5, 0.65, 0.045, 'sine');
+    await new Promise(r => setTimeout(r, 340));
+    playTone(659.25, 0.75, 0.07, 'triangle');
+    return true;
+  }
+
+  // Default flute motif
+  await playSequence(['sa', 're', 'ga', 'pa'], 110);
+  return true;
+}
+
+/**
+ * Offline Web Audio folk melodies for Music Memory.
+ */
+export async function playFolkMotif(motifId = 'bihu') {
+  const motifs = {
+    bihu: { notes: [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 261.63], dur: 0.17, gap: 60, type: 'triangle', vol: 0.085 },
+    lullaby: { notes: [329.63, 293.66, 261.63, 293.66, 329.63, 349.23, 329.63, 293.66, 261.63], dur: 0.30, gap: 90, type: 'sine', vol: 0.075 },
+    evening: { notes: [261.63, 329.63, 349.23, 392.00, 349.23, 329.63, 293.66, 261.63], dur: 0.26, gap: 80, type: 'triangle', vol: 0.08 },
+    harvest: { notes: [392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66, 261.63], dur: 0.19, gap: 65, type: 'sine', vol: 0.085 }
+  };
+  const m = motifs[motifId] || motifs.bihu;
+  for (const f of m.notes) {
+    await playTone(f, m.dur, m.vol, m.type);
+    await new Promise(r => setTimeout(r, m.gap));
+  }
+  return true;
+}
+
+export async function playCelebrationChord() {
+  const notes = [261.63, 329.63, 392.00, 523.25];
+  for (const n of notes) {
+    playTone(n, 0.55, 0.07, 'triangle');
+    await new Promise(r => setTimeout(r, 95));
+  }
+  return true;
+}
+
 
 /**
  * SmritiSetu — Audio Service & Synthesizer (audio-service.js)

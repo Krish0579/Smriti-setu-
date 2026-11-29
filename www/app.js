@@ -3,7 +3,7 @@ import {createStorage,listAccounts,getActiveAccount,switchAccount,addAccount,del
 import {loadCareRecords,saveCareRecords,completeTask,addTask,addMemory,addPatient,patientFor} from './services/care-records.js';
 import {createI18n} from './services/i18n.js';
 import {normLang, ttsLang, sttLang, isRtl, pick} from './services/language.js';
-import {playSoftPing,playSuccess,playSwara,playSequence,playTone} from './services/audio-service.js';
+import {playSoftPing,playSuccess,playSwara,playSequence,playTone,playSoundscape,playFolkMotif,playCelebrationChord} from './services/audio-service.js';
 import {speak,recognize,stopSpeaking} from './services/voice-service.js';
 import {reply,dailyPrompt} from './services/assistant-engine.js';
 import {checkDueReminders, ensureReminderPermission, notifyReminder} from './services/reminders.js';
@@ -15,7 +15,7 @@ import {encryptBackup,decryptBackup,looksLikeBackup} from './services/backup.js'
 import {renderTopbar,renderBottomNav} from './components/navigation.js';
 import {renderWelcome} from './components/welcome-setup.js';
 import {GAMES, getActiveUnlockedGame, gameTitle} from './components/games-library.js';
-import {createGame,renderGame,reduceGame} from './components/games-engine.js';
+import {createGame,renderGame,reduceGame,getGameVoicePrompt,getGameHint} from './components/games-engine.js';
 import {renderBulbuliHeaderChat} from './components/bulbuli-header-chat.js';
 import {renderKiosk} from './components/ambient-kiosk.js';
 // Split from this file (upgrade #3): route table + all modals live in components/.
@@ -194,7 +194,7 @@ function completeGame(game){
     });
   }).catch(()=>{});
 
-  if(currentState.preferences.sound)playSuccess();
+  if(currentState.preferences.sound){playCelebrationChord();}
   if(isLevelUp && newLevel > currentLevel){
     announce(`Level Up! Wonderful focus. You earned ${stars} stars and reached Level ${newLevel}.`);
     toast(`🎉 Level Up! Advanced to Level ${newLevel} (${'⭐'.repeat(stars)})`);
@@ -204,7 +204,23 @@ function completeGame(game){
 }
 if(typeof window!=='undefined'){window.completeGame=completeGame;window.updateGame=updateGame;}
 async function playCurrentSequence(){const snapshot=currentState.game;if(!snapshot||snapshot.id!=='sequence_recall')return;commit(s=>({...s,game:{...s.game,playing:true,feedback:''}}),{save:false});await playSequence(snapshot.notes,170,note=>{document.querySelectorAll('[data-note]').forEach(el=>el.classList.toggle('is-playing',el.dataset.note===note));setTimeout(()=>document.querySelector('[data-note="'+note+'"]')?.classList.remove('is-playing'),320);});if(currentState.game?.id==='sequence_recall')commit(s=>({...s,game:{...s.game,playing:false}}),{save:false});announce('Now repeat the melody.');}
-function updateGame(action,value){const old=currentState.game;if(!old)return;let game=reduceGame(old,action,value);commit(s=>({...s,game}),{save:false});if(game.pending&&!old.pending)setTimeout(()=>updateGame('memory-resolve'),950);if(game.complete&&!old.complete)completeGame(game);}
+function updateGame(action,value){
+  const old=currentState.game;if(!old)return;
+  let game=reduceGame(old,action,value);
+  commit(s=>({...s,game}),{save:false});
+  if(game.pending&&!old.pending)setTimeout(()=>updateGame('memory-resolve'),950);
+  if(game.complete&&!old.complete){
+    completeGame(game);
+    return;
+  }
+  if(currentState.preferences?.sound!==false){
+    if(game.correct>old.correct&&action!=='sequence-tap'&&action!=='bloom-touch')playSuccess();
+    else if(game.attempts>old.attempts&&game.feedbackType==='rest'&&action!=='game-hint')playSoftPing();
+    if(game.id==='sound_recognition'&&game.soundId&&game.soundId!==old.soundId){
+      setTimeout(()=>playSoundscape(game.soundId),280);
+    }
+  }
+}
 async function generatePassport(){try{toast('Encrypting passport on this device…');const pin=(typeof window!=='undefined'&&window.prompt)?String(window.prompt('Set a private PIN (4+ digits) to protect this health passport. Only someone with this PIN can open it.','')||'').trim():'';if(!pin){toast('Passport not created — a private PIN is required.');return;}const s=currentState.summary;const payload=await encryptPassport(compactPassportSummary({sessions:s.sessions,accuracy:s.accuracy,agility:s.joyfulAgility,days:30}),pin);const svg=qrSvg(payload);commit(st=>({...st,passportSvg:svg}),{save:false});toast('Offline passport ready · protected by your PIN');announce('Encrypted QR passport generated.');}catch(error){toast(`Passport could not be generated: ${error.message}`);}}
 
 function bulbuliSend(text){
@@ -322,6 +338,18 @@ function handleClick(event){
     }
     return;
   }
+  if(action==='open-bloom-garden'){
+    kinematics.reset();
+    window.scrollTo(0,0);
+    const g=createGame('bloom_garden',1);
+    g.mode='library';
+    commit(s=>({...s,route:'game',modal:null,game:g}),{save:false});
+    return;
+  }
+  if(action==='filter-library-unit'){
+    commit(s=>({...s,libraryFilterUnit:value||'all'}),{save:false});
+    return;
+  }
   if(gameId){
     const explicitLevel = button.dataset.level || button.dataset.gameLevel;
     const isJourney = button.dataset.source === 'journey' || (button.closest && button.closest('#duo-journey-view') !== null);
@@ -331,17 +359,35 @@ function handleClick(event){
     const g = createGame(gameId, level);
     g.mode = isJourney ? 'journey' : 'library';
     commit(s=>({...s,route:'game',modal:null,game:g}),{save:false});
+    if(gameId==='sound_recognition'&&currentState.preferences?.sound!==false){
+      setTimeout(()=>playSoundscape(g.soundId||'rain'),320);
+    }
     return;
   }
   if(gameAction){
-    if(gameAction==='voice-prompt'){const prompt=currentState.game?.targetPrompt||'Follow the steps in order.';speak(prompt,ttsLang(currentState.preferences.language));return;}
+    if(gameAction==='voice-prompt'){
+      const prompt=getGameVoicePrompt(currentState.game)||'Take your time and choose gently.';
+      speak(prompt,ttsLang(currentState.preferences.language));
+      return;
+    }
+    if(gameAction==='game-hint'){
+      const hint=getGameHint(currentState.game);
+      updateGame('game-hint');
+      if(hint&&currentState.preferences?.sound!==false)speak(hint,ttsLang(currentState.preferences.language));
+      return;
+    }
+    if(gameAction==='play-sound-again'){
+      playSoundscape(button.dataset.sound||currentState.game?.soundId||'rain');
+      return;
+    }
     if(gameAction==='routine-choose'){updateGame('routine-choose',value);return;}
     if(gameAction==='play-sequence'){playCurrentSequence();return;}
     if(gameAction==='voice-answer'){startVoiceAnswer();return;}
-    if(gameAction==='play-music'){playTone(196,.18,.08,'triangle').then(()=>playTone(261.63,.18,.08,'triangle')).then(()=>playTone(392,.3,.08,'triangle'));return;}
+    if(gameAction==='play-music'){playFolkMotif(button.dataset.motif||currentState.game?.motifId||'bihu');return;}
     if(gameAction==='sequence-tap')playSwara(value,.25);
     if(gameAction==='difference-tap'){
-      if(value==='flower')playSuccess();
+      const targets=currentState.game?.diffTargets||['flower'];
+      if(targets.includes(value))playSuccess();
       else playSoftPing();
       updateGame(gameAction,value);
       return;

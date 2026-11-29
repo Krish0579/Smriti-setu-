@@ -4,7 +4,8 @@ import { gstr } from '../services/game-strings.js';
 
 // Active UI language for game chrome (completion screen, buttons, metrics).
 // Single source of truth: <html lang> is set on every app render.
-function gameLang() {
+function gameLang(g) {
+  if (g && g.lang) return normLang(g.lang);
   try {
     if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
       return normLang(document.documentElement.lang);
@@ -38,173 +39,575 @@ function domainT(domain, lang) {
   if (!m) return domain;
   return pick(lang, { en: domain, ...m });
 }
-const OBJECTS=[['xorai','Xorai','Sacred brass offering tray'],['japi','Japi','Woven cane sunhat'],['gamosa','Gamosa','Handwoven cloth of respect'],['dhol','Dhol','Bihu double-ended drum'],['khuang','Khuang','Traditional Mizo drum'],['knup','Knup','Khasi rain shield']];
+const OBJECTS=[
+  ['xorai','Xorai','Sacred brass offering tray'],
+  ['japi','Japi','Woven cane sunhat'],
+  ['gamosa','Gamosa','Handwoven cloth of respect'],
+  ['dhol','Dhol','Bihu double-ended drum'],
+  ['khuang','Khuang','Traditional Mizo drum'],
+  ['knup','Knup','Khasi rain shield'],
+  ['flute','Flute','Bamboo flute of peaceful river melodies'],
+  ['shankha','Shankha','Sacred auspicious prayer conch shell']
+];
 const SWARAS=[['sa','সা'],['re','ৰে'],['ga','গা'],['ma','মা'],['pa','পা'],['dha','ধা'],['ni','নি']];
 const ROUTINE=['Boil clean water','Add fresh Assam tea leaves','Pour fresh milk, if desired','Stir gently and serve'];
 const LOOM_TARGET=[1,0,1,0,1,0,1,1,1,0,1,1,0,1,1,0,1,1,1,0,1,0,1,0,1];
+const LOOM_PATTERNS={
+  1:LOOM_TARGET,
+  2:[0,0,1,0,0,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,0,1,0,0],
+  3:[0,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,0],
+  4:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],
+  5:[1,1,1,1,1,1,0,1,0,1,0,1,1,1,0,1,0,1,0,1,1,1,1,1,1]
+};
 const shuffle=(items)=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
+
+function buildPictureMatchRound(roundIdx, level, glang) {
+  const pool = [
+    { id: 'tea_cup', icon: '☕', svg: 'tea-cup.svg', nameKey: 'pm_n_tea', promptKey: 'pm_prompt' },
+    { id: 'japi', icon: '👒', svg: 'japi.svg', nameKey: 'pm_n_japi', promptKey: 'pm_prompt_generic' },
+    { id: 'lamp', icon: '🪔', svg: '', nameKey: 'pm_n_lamp', promptKey: 'pm_prompt_generic' },
+    { id: 'flute', icon: '🪈', svg: 'flute.svg', nameKey: 'pm_n_flute', promptKey: 'pm_prompt_generic' },
+    { id: 'lotus', icon: '🪷', svg: '', nameKey: 'pm_n_lotus', promptKey: 'pm_prompt_generic' }
+  ];
+  const distractorPool = [
+    { id: 'clay_pot', icon: '🏺', nameKey: 'pm_n_pot' },
+    { id: 'bamboo_fan', icon: '🪭', nameKey: 'pm_n_fan' },
+    { id: 'spindle', icon: '🧵', nameKey: 'pm_n_spindle' },
+    { id: 'bell', icon: '🔔', nameKey: 'pm_n_bell' },
+    ...pool
+  ];
+  const rawTarget = pool[roundIdx % pool.length];
+  const target = { id: rawTarget.id, icon: rawTarget.icon, svg: rawTarget.svg || '', name: gstr(glang, rawTarget.nameKey) };
+  const distCount = Math.min(4, Math.max(1, level));
+  const distractors = shuffle(distractorPool.filter(d => d.id !== target.id))
+    .slice(0, distCount)
+    .map(d => ({ id: d.id, icon: d.icon, name: gstr(glang, d.nameKey) }));
+  return {
+    target,
+    choices: shuffle([target, ...distractors]),
+    prompt: gstr(glang, rawTarget.promptKey)
+  };
+}
+
+function buildFindObjectRound(roundIdx, level, glang) {
+  const pool = [
+    { id: 'marigold', icon: '🌼', nameKey: 'fo_n_marigold', promptKey: 'fo_prompt' },
+    { id: 'lamp', icon: '🪔', nameKey: 'fo_n_lamp', promptKey: 'fo_prompt_lamp' },
+    { id: 'spoon', icon: '🥄', nameKey: 'fo_n_spoon', promptKey: 'fo_prompt_spoon' },
+    { id: 'bowl', icon: '🥣', nameKey: 'fo_n_bowl', promptKey: 'fo_prompt_bowl' },
+    { id: 'leaf', icon: '🍃', nameKey: 'fo_n_leaf', promptKey: 'fo_prompt_leaf' }
+  ];
+  const extraPool = [
+    { id: 'pebble', icon: '🪨', nameKey: 'fo_n_pebble' },
+    ...pool
+  ];
+  const raw = pool[roundIdx % pool.length];
+  const target = { id: raw.id, icon: raw.icon, name: gstr(glang, raw.nameKey) };
+  const distCount = Math.min(5, Math.max(2, level + 1));
+  const distractors = shuffle(extraPool.filter(o => o.id !== target.id))
+    .slice(0, distCount)
+    .map(o => ({ id: o.id, icon: o.icon, name: gstr(glang, o.nameKey) }));
+  return {
+    target,
+    options: shuffle([target, ...distractors]),
+    prompt: gstr(glang, raw.promptKey)
+  };
+}
+
+function buildRememberRound(roundIdx, level, glang) {
+  const pool = [
+    { id: 'feather', icon: '🪶', nameKey: 'rp_n_feather' },
+    { id: 'lotus', icon: '🪷', nameKey: 'rp_n_lotus' },
+    { id: 'flute', icon: '🪈', nameKey: 'rp_n_flute' },
+    { id: 'kettle', icon: '🫖', nameKey: 'rp_n_kettle' },
+    { id: 'mango', icon: '🥭', nameKey: 'rp_n_mango' }
+  ];
+  const extraPool = [
+    { id: 'lamp', icon: '🪔', nameKey: 'rp_n_lamp' },
+    { id: 'bell', icon: '🔔', nameKey: 'rp_n_bell' },
+    { id: 'silk', icon: '🧶', nameKey: 'rp_n_silk' },
+    ...pool
+  ];
+  const raw = pool[roundIdx % pool.length];
+  const target = { id: raw.id, icon: raw.icon, name: gstr(glang, raw.nameKey) };
+  const distCount = Math.min(4, Math.max(1, level));
+  const distractors = shuffle(extraPool.filter(o => o.id !== target.id))
+    .slice(0, distCount)
+    .map(o => ({ id: o.id, icon: o.icon, name: gstr(glang, o.nameKey) }));
+  return {
+    target,
+    choices: shuffle([target, ...distractors]),
+    prompt: gstr(glang, 'rp_prompt'),
+    phase: 'study'
+  };
+}
+
+function buildSortRound(roundIdx, level, glang) {
+  const categories = [
+    {
+      category: 'kitchen',
+      icon: '🧺',
+      promptKey: 'so_prompt',
+      goodKey: 'so_good',
+      retryKey: 'so_retry',
+      targets: [
+        { id: 'banana', icon: '🍌', nameKey: 'so_n_banana', category: 'kitchen' },
+        { id: 'guava', icon: '🍈', nameKey: 'so_n_guava', category: 'kitchen' },
+        { id: 'kettle', icon: '🫖', nameKey: 'so_n_kettle', category: 'kitchen' }
+      ],
+      distractors: [
+        { id: 'shawl', icon: '🧣', nameKey: 'so_n_shawl', category: 'wardrobe' },
+        { id: 'kurta', icon: '👕', nameKey: 'so_n_kurta', category: 'wardrobe' },
+        { id: 'marigold', icon: '🌼', nameKey: 'so_n_marigold', category: 'garden' }
+      ]
+    },
+    {
+      category: 'garden',
+      icon: '🌿',
+      promptKey: 'so_prompt_garden',
+      goodKey: 'so_good_garden',
+      retryKey: 'so_retry_garden',
+      targets: [
+        { id: 'marigold', icon: '🌼', nameKey: 'so_n_marigold', category: 'garden' },
+        { id: 'tulsi', icon: '🌿', nameKey: 'so_n_tulsi', category: 'garden' },
+        { id: 'diya', icon: '🪔', nameKey: 'so_n_diya', category: 'garden' }
+      ],
+      distractors: [
+        { id: 'shawl', icon: '🧣', nameKey: 'so_n_shawl', category: 'wardrobe' },
+        { id: 'banana', icon: '🍌', nameKey: 'so_n_banana', category: 'kitchen' },
+        { id: 'kurta', icon: '👕', nameKey: 'so_n_kurta', category: 'wardrobe' }
+      ]
+    },
+    {
+      category: 'wardrobe',
+      icon: '🧣',
+      promptKey: 'so_prompt_wardrobe',
+      goodKey: 'so_good_wardrobe',
+      retryKey: 'so_retry_wardrobe',
+      targets: [
+        { id: 'shawl', icon: '🧣', nameKey: 'so_n_shawl', category: 'wardrobe' },
+        { id: 'gamosa', icon: '🌸', nameKey: 'so_n_gamosa', category: 'wardrobe' },
+        { id: 'kurta', icon: '👕', nameKey: 'so_n_kurta', category: 'wardrobe' }
+      ],
+      distractors: [
+        { id: 'banana', icon: '🍌', nameKey: 'so_n_banana', category: 'kitchen' },
+        { id: 'kettle', icon: '🫖', nameKey: 'so_n_kettle', category: 'kitchen' },
+        { id: 'tulsi', icon: '🌿', nameKey: 'so_n_tulsi', category: 'garden' }
+      ]
+    }
+  ];
+  const cfg = categories[roundIdx % categories.length];
+  const neededCount = level >= 3 ? 3 : 2;
+  const distCount = Math.min(3, Math.max(1, level));
+  const chosenTargets = cfg.targets.slice(0, neededCount).map(i => ({ ...i, name: gstr(glang, i.nameKey) }));
+  const chosenDist = cfg.distractors.slice(0, distCount).map(i => ({ ...i, name: gstr(glang, i.nameKey) }));
+  return {
+    targetCategory: cfg.category,
+    basketIcon: cfg.icon,
+    prompt: gstr(glang, cfg.promptKey),
+    goodKey: cfg.goodKey,
+    retryKey: cfg.retryKey,
+    neededCount,
+    items: shuffle([...chosenTargets, ...chosenDist]),
+    selected: []
+  };
+}
+
+function buildFacesRound(roundIdx, level, glang) {
+  const people = [
+    { id: 'priya', icon: '👧', nameKey: 'ff_n_priya', relKey: 'ff_r_granddaughter', promptKey: 'ff_prompt', retryKey: 'ff_retry' },
+    { id: 'arjun', icon: '👦', nameKey: 'ff_n_arjun', relKey: 'ff_r_grandson', promptKey: 'ff_prompt_arjun', retryKey: 'ff_retry_arjun' },
+    { id: 'meera', icon: '👩', nameKey: 'ff_n_meera', relKey: 'ff_r_daughter', promptKey: 'ff_prompt_meera', retryKey: 'ff_retry_meera' },
+    { id: 'doctor', icon: '👨‍⚕️', nameKey: 'ff_n_doctor', relKey: 'ff_r_doctor', promptKey: 'ff_prompt_doctor', retryKey: 'ff_retry_doctor' }
+  ];
+  const extra = [
+    { id: 'neighbor', icon: '👨', nameKey: 'ff_n_neighbor', relKey: 'ff_r_neighbor' },
+    { id: 'postman', icon: '📮', nameKey: 'ff_n_postman', relKey: 'ff_r_postman' },
+    ...people
+  ];
+  const raw = people[roundIdx % people.length];
+  const target = { id: raw.id, icon: raw.icon, name: gstr(glang, raw.nameKey), relation: gstr(glang, raw.relKey) };
+  const distCount = Math.min(3, Math.max(1, level));
+  const distractors = shuffle(extra.filter(p => p.id !== target.id))
+    .slice(0, distCount)
+    .map(p => ({ id: p.id, icon: p.icon, name: gstr(glang, p.nameKey), relation: gstr(glang, p.relKey) }));
+  return {
+    target,
+    choices: shuffle([target, ...distractors]),
+    prompt: gstr(glang, raw.promptKey),
+    retryKey: raw.retryKey
+  };
+}
+
+function buildWhichChangedRound(roundIdx, level, glang) {
+  const scenarios = [
+    {
+      before: level >= 3 ? ['🫖', '☕', '🌸', '🥟'] : ['🫖', '☕', '🌸'],
+      after: level >= 3 ? ['🫖', '🍵', '🌸', '🥟'] : ['🫖', '🍵', '🌸'],
+      changedIdx: 1,
+      correctId: 'cup_changed',
+      choices: [
+        { id: 'cup_changed', nameKey: 'wc_c_cup', correct: true },
+        { id: 'flower_changed', nameKey: 'wc_c_flower', correct: false },
+        { id: 'kettle_same', nameKey: 'wc_c_kettle_same', correct: false }
+      ]
+    },
+    {
+      before: level >= 3 ? ['🪔', '🌼', '🪈', '🧣'] : ['🪔', '🌼', '🪈'],
+      after: level >= 3 ? ['🪔', '🪷', '🪈', '🧣'] : ['🪔', '🪷', '🪈'],
+      changedIdx: 1,
+      correctId: 'lotus_changed',
+      choices: [
+        { id: 'lotus_changed', nameKey: 'wc_c_lotus', correct: true },
+        { id: 'bell_same', nameKey: 'wc_c_bell_same', correct: false },
+        { id: 'flower_changed', nameKey: 'wc_c_flower', correct: false }
+      ]
+    },
+    {
+      before: level >= 3 ? ['🥣', '🍌', '🧣', '🔔'] : ['🥣', '🍌', '🧣'],
+      after: level >= 3 ? ['🪔', '🍌', '🧣', '🔔'] : ['🪔', '🍌', '🧣'],
+      changedIdx: 0,
+      correctId: 'lamp_changed',
+      choices: [
+        { id: 'lamp_changed', nameKey: 'wc_c_lamp_lit', correct: true },
+        { id: 'banana_same', nameKey: 'wc_c_banana_same', correct: false },
+        { id: 'kettle_same', nameKey: 'wc_c_kettle_same', correct: false }
+      ]
+    },
+    {
+      before: level >= 3 ? ['🫖', '🍈', '🔔', '🌸'] : ['🫖', '🍈', '🔔'],
+      after: level >= 3 ? ['🫖', '🥭', '🔔', '🌸'] : ['🫖', '🥭', '🔔'],
+      changedIdx: 1,
+      correctId: 'mango_changed',
+      choices: [
+        { id: 'mango_changed', nameKey: 'wc_c_mango', correct: true },
+        { id: 'banana_same', nameKey: 'wc_c_banana_same', correct: false },
+        { id: 'flower_changed', nameKey: 'wc_c_flower', correct: false }
+      ]
+    }
+  ];
+  const sc = scenarios[roundIdx % scenarios.length];
+  const choiceCount = level >= 2 ? 3 : 2;
+  const picked = sc.choices.slice(0, choiceCount).map(c => ({ id: c.id, name: gstr(glang, c.nameKey), correct: c.correct }));
+  return {
+    before: sc.before,
+    after: sc.after,
+    changedIdx: sc.changedIdx,
+    correctId: sc.correctId,
+    choices: roundIdx === 0 && level === 1 ? picked : shuffle(picked),
+    prompt: gstr(glang, 'wc_prompt')
+  };
+}
+
+function buildEverydayRound(roundIdx, level, glang) {
+  const scenarios = [
+    {
+      promptKey: 'ec_prompt',
+      retryKey: 'ec_retry',
+      correctId: 'cup',
+      options: [
+        { id: 'cup', icon: '☕', nameKey: 'ec_c_cup', correct: true },
+        { id: 'shoe', icon: '👞', nameKey: 'ec_c_shoe', correct: false },
+        { id: 'stone', icon: '🪨', nameKey: 'ec_c_stone', correct: false }
+      ]
+    },
+    {
+      promptKey: 'ec_p_rain',
+      retryKey: 'ec_retry_rain',
+      correctId: 'umbrella',
+      options: [
+        { id: 'umbrella', icon: '☂️', nameKey: 'ec_c_umbrella', correct: true },
+        { id: 'book', icon: '📖', nameKey: 'ec_c_book', correct: false },
+        { id: 'spoon', icon: '🥄', nameKey: 'ec_c_spoon', correct: false }
+      ]
+    },
+    {
+      promptKey: 'ec_p_evening',
+      retryKey: 'ec_retry_evening',
+      correctId: 'lamp',
+      options: [
+        { id: 'lamp', icon: '🪔', nameKey: 'ec_c_lamp', correct: true },
+        { id: 'comb', icon: '🪮', nameKey: 'ec_c_comb', correct: false },
+        { id: 'leaf', icon: '🍂', nameKey: 'ec_c_leaf', correct: false }
+      ]
+    },
+    {
+      promptKey: 'ec_p_guest',
+      retryKey: 'ec_retry_guest',
+      correctId: 'gamosa',
+      options: [
+        { id: 'gamosa', icon: '🌸', nameKey: 'ec_c_gamosa', correct: true },
+        { id: 'broom', icon: '🧹', nameKey: 'ec_c_broom', correct: false },
+        { id: 'shoe', icon: '👞', nameKey: 'ec_c_shoe', correct: false }
+      ]
+    },
+    {
+      promptKey: 'ec_p_warm',
+      retryKey: 'ec_retry_warm',
+      correctId: 'fan',
+      options: [
+        { id: 'fan', icon: '🪭', nameKey: 'ec_c_fan', correct: true },
+        { id: 'coat', icon: '🧥', nameKey: 'ec_c_coat', correct: false },
+        { id: 'stone', icon: '🪨', nameKey: 'ec_c_stone', correct: false }
+      ]
+    }
+  ];
+  const sc = scenarios[roundIdx % scenarios.length];
+  const count = level >= 2 ? 3 : 2;
+  const opts = sc.options.slice(0, count).map(o => ({ id: o.id, icon: o.icon, name: gstr(glang, o.nameKey), correct: o.correct }));
+  return {
+    prompt: gstr(glang, sc.promptKey),
+    retryKey: sc.retryKey,
+    correctId: sc.correctId,
+    choices: roundIdx === 0 && level === 1 ? opts : shuffle(opts)
+  };
+}
+
+function buildSoundRound(roundIdx, level, glang) {
+  const sounds = [
+    { id: 'rain', icon: '🌧️', nameKey: 'sr_name_rain', choiceKey: 'sr_c_rain', goodKey: 'sr_good', retryKey: 'sr_retry' },
+    { id: 'cuckoo', icon: '🐦', nameKey: 'sr_name_cuckoo', choiceKey: 'sr_c_cuckoo', goodKey: 'sr_good_cuckoo', retryKey: 'sr_retry_cuckoo' },
+    { id: 'dhol', icon: '🥁', nameKey: 'sr_name_dhol', choiceKey: 'sr_c_dhol', goodKey: 'sr_good_dhol', retryKey: 'sr_retry_dhol' },
+    { id: 'bell', icon: '🔔', nameKey: 'sr_name_bell', choiceKey: 'sr_c_bell', goodKey: 'sr_good_bell', retryKey: 'sr_retry_bell' }
+  ];
+  const noisePool = [
+    { id: 'horn', icon: '🚗', choiceKey: 'sr_c_horn' },
+    { id: 'whistle', icon: '📢', choiceKey: 'sr_c_whistle' },
+    { id: 'train', icon: '🚂', choiceKey: 'sr_c_train' },
+    ...sounds
+  ];
+  const s = sounds[roundIdx % sounds.length];
+  const distCount = Math.min(3, Math.max(1, level));
+  const distractors = shuffle(noisePool.filter(d => d.id !== s.id))
+    .slice(0, distCount)
+    .map(d => ({ id: d.id, icon: d.icon, name: gstr(glang, d.choiceKey), correct: false }));
+  return {
+    soundId: s.id,
+    soundName: gstr(glang, s.nameKey),
+    soundIcon: s.icon,
+    goodKey: s.goodKey,
+    retryKey: s.retryKey,
+    prompt: gstr(glang, 'sr_prompt'),
+    choices: shuffle([
+      { id: s.id, icon: s.icon, name: gstr(glang, s.choiceKey), correct: true },
+      ...distractors
+    ])
+  };
+}
+
+function buildMusicRound(roundIdx, level, glang) {
+  const rounds = [
+    { motifId: 'bihu', icon: '🪘', targetKey: 'mu_o_bihu', instrKey: 'mu_instr', hintKey: 'mu_hint' },
+    { motifId: 'lullaby', icon: '🪈', targetKey: 'mu_o_lullaby', instrKey: 'mu_instr_lullaby', hintKey: 'mu_hint_lullaby' },
+    { motifId: 'evening', icon: '🪔', targetKey: 'mu_o_evening', instrKey: 'mu_instr_evening', hintKey: 'mu_hint_evening' }
+  ];
+  const allKeys = ['mu_o_bihu', 'mu_o_evening', 'mu_o_harvest', 'mu_o_lullaby'];
+  const r = rounds[roundIdx % rounds.length];
+  const optCount = Math.min(4, Math.max(2, level + 1));
+  const targetVal = gstr(glang, r.targetKey);
+  const others = shuffle(allKeys.filter(k => k !== r.targetKey)).slice(0, optCount - 1).map(k => gstr(glang, k));
+  return {
+    motifId: r.motifId,
+    musicIcon: r.icon,
+    target: targetVal,
+    prompt: gstr(glang, r.instrKey),
+    hintKey: r.hintKey,
+    options: shuffle([targetVal, ...others])
+  };
+}
+
 export function createGame(id,level=1){
-  const base={id,level,startAt:performance.now(),attempts:0,correct:0,errorStreak:0,turnLatencies:[],turnStart:performance.now(),feedback:'',complete:false};
+  const safeLevel=Math.max(1,Math.min(5,Number(level)||1));
+  const base={id,level:safeLevel,startAt:performance.now(),attempts:0,correct:0,errorStreak:0,turnLatencies:[],turnStart:performance.now(),feedback:'',complete:false};
   const glang = gameLang();
   if(id==='smriti_path'){
-    // Duolingo-style gentle lesson: a short path of warm, no-pressure steps.
-    // Each step teaches one familiar thing and asks the elder to recognize it.
-    const lessons=Math.min(6,3+level);
+    const lessons=Math.min(5,2+safeLevel);
     const steps=[
       {kind:'learn',icon:'☕',asset:'tea-cup',title:gstr(glang,'sp_title_tea'),text:gstr(glang,'sp_text_tea'),assamese:gstr(glang,'sp_word_tea')},
       {kind:'quiz',icon:'☕',asset:'tea-cup',question:gstr(glang,'sp_q_tea'),options:shuffle([{name:gstr(glang,'sp_n_teacup'),icon:'☕',ok:true},{name:gstr(glang,'sp_n_claypot'),icon:'🏺',ok:false},{name:gstr(glang,'sp_n_sandal'),icon:'🩴',ok:false}])},
       {kind:'learn',icon:'🌸',asset:'gamosa',title:gstr(glang,'sp_title_gamosa'),text:gstr(glang,'sp_text_gamosa'),assamese:gstr(glang,'sp_word_gamosa')},
       {kind:'quiz',icon:'🌸',asset:'gamosa',question:gstr(glang,'sp_q_gamosa'),options:shuffle([{name:gstr(glang,'sp_n_gamosa'),icon:'🌸',ok:true},{name:gstr(glang,'sp_n_waterpot'),icon:'🍶',ok:false},{name:gstr(glang,'sp_n_lamp'),icon:'🪔',ok:false}])},
       {kind:'learn',icon:'🎶',asset:'dhol',title:gstr(glang,'sp_title_dhol'),text:gstr(glang,'sp_text_dhol'),assamese:gstr(glang,'sp_word_dhol')},
-      {kind:'quiz',icon:'🎶',asset:'dhol',question:gstr(glang,'sp_q_dhol'),options:shuffle([{name:gstr(glang,'sp_n_dhol'),icon:'🎶',ok:true},{name:gstr(glang,'sp_n_basket'),icon:'🧺',ok:false},{name:gstr(glang,'sp_n_book'),icon:'📖',ok:false}])}
-    ].slice(0,lessons*2); // learn+quiz pairs
+      {kind:'quiz',icon:'🎶',asset:'dhol',question:gstr(glang,'sp_q_dhol'),options:shuffle([{name:gstr(glang,'sp_n_dhol'),icon:'🎶',ok:true},{name:gstr(glang,'sp_n_basket'),icon:'🧺',ok:false},{name:gstr(glang,'sp_n_book'),icon:'📖',ok:false}])},
+      {kind:'learn',icon:'🪷',asset:'xorai',title:gstr(glang,'sp_title_xorai'),text:gstr(glang,'sp_text_xorai'),assamese:gstr(glang,'sp_word_xorai')},
+      {kind:'quiz',icon:'🪷',asset:'xorai',question:gstr(glang,'sp_q_xorai'),options:shuffle([{name:gstr(glang,'sp_n_xorai'),icon:'🪷',ok:true},{name:gstr(glang,'sp_n_basket'),icon:'🧺',ok:false},{name:gstr(glang,'sp_n_sandal'),icon:'🩴',ok:false}])},
+      {kind:'learn',icon:'👒',asset:'japi',title:gstr(glang,'sp_title_japi'),text:gstr(glang,'sp_text_japi'),assamese:gstr(glang,'sp_word_japi')},
+      {kind:'quiz',icon:'👒',asset:'japi',question:gstr(glang,'sp_q_japi'),options:shuffle([{name:gstr(glang,'sp_n_japi'),icon:'👒',ok:true},{name:gstr(glang,'sp_n_claypot'),icon:'🏺',ok:false},{name:gstr(glang,'sp_n_book'),icon:'📖',ok:false}])}
+    ].slice(0,lessons*2);
     return{...base,pathSteps:steps,pathIndex:0,hearts:3,totalLessons:steps.filter(s=>s.kind==='quiz').length,stars:0,step:1,totalSteps:steps.length};
   }
   if(id==='memory_match'){
-    const pairs=Math.min(6,Math.max(2,level+1));
+    const pairs=Math.min(6,Math.max(2,safeLevel+1));
     const allAssets=['xorai','gamosa','japi','dhol','khuang','knup'];
     const assets=allAssets.slice(0,pairs);
-    return{...base,cards:shuffle(assets.flatMap((asset,i)=>[{id:`${i}a`,asset},{id:`${i}b`,asset}])),open:[],matched:[],pending:false};
+    return{...base,cards:shuffle(assets.flatMap((asset,i)=>[{id:`${i}a`,asset},{id:`${i}b`,asset}])),open:[],matched:[],pending:false,step:1,totalSteps:pairs};
   }
   if(id==='sequence_recall'){
-    const length=Math.min(6,Math.max(2,level+1));
+    const length=Math.min(6,Math.max(2,safeLevel+1));
     const notes=Array.from({length},()=>SWARAS[Math.floor(Math.random()*SWARAS.length)][0]);
-    return{...base,notes,input:[],playing:false};
+    return{...base,notes,input:[],playing:false,step:1,totalSteps:length};
   }
   if(id==='object_naming'){
-    const target=OBJECTS[Math.floor(Math.random()*OBJECTS.length)];
-    const distCount=Math.min(OBJECTS.length-1,Math.max(1,level+1));
-    return{...base,target,options:shuffle([target,...shuffle(OBJECTS.filter(o=>o[0]!==target[0])).slice(0,distCount)])};
+    const totalRounds=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const queue=shuffle(OBJECTS).slice(0,totalRounds);
+    const target=queue[0];
+    const distCount=Math.min(OBJECTS.length-1,Math.max(1,safeLevel+1));
+    const options=shuffle([target,...shuffle(OBJECTS.filter(o=>o[0]!==target[0])).slice(0,distCount)]);
+    return{...base,roundIdx:0,step:1,totalSteps:totalRounds,queue,target,options};
   }
   if(id==='routine_recall'){
+    const hasStep4=safeLevel>=3;
+    const totalSteps=hasStep4?4:3;
+    const slots=[
+      {id:1,title:gstr(glang,'rt_slot_1'),text:gstr(glang,'rt_slot_empty'),filled:false},
+      {id:2,title:gstr(glang,'rt_slot_2'),text:gstr(glang,'rt_slot_empty'),filled:false},
+      {id:3,title:gstr(glang,'rt_slot_3'),text:gstr(glang,'rt_slot_empty'),filled:false},
+      ...(hasStep4?[{id:4,title:gstr(glang,'rt_slot_4'),text:gstr(glang,'rt_slot_empty'),filled:false}]:[])
+    ];
+    const choices=safeLevel>=2
+      ? shuffle([
+          {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2},
+          {id:'boil_water',icon:'🫖',text:gstr(glang,'rt_c_boil'),order:1},
+          {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3}
+        ])
+      : [
+          {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2},
+          {id:'boil_water',icon:'🫖',text:gstr(glang,'rt_c_boil'),order:1}
+        ];
     return{
       ...base,
       step:1,
-      totalSteps:3,
+      totalSteps,
+      hasStep4,
       targetPrompt:gstr(glang,'rt_target_1'),
-      slots:[
-        {id:1,title:gstr(glang,'rt_slot_1'),text:gstr(glang,'rt_slot_empty'),filled:false},
-        {id:2,title:gstr(glang,'rt_slot_2'),text:gstr(glang,'rt_slot_empty'),filled:false},
-        {id:3,title:gstr(glang,'rt_slot_3'),text:gstr(glang,'rt_slot_empty'),filled:false}
-      ],
-      choices:[
-        {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2},
-        {id:'boil_water',icon:'🫖',text:gstr(glang,'rt_c_boil'),order:1}
-      ],
+      slots,
+      choices,
       order:shuffle(ROUTINE)
     };
   }
   if(id==='picture_match'){
-    const target={name:gstr(glang,'pm_n_tea'),icon:'☕',id:'tea_cup'};
-    const distractors=[
-      {name:gstr(glang,'pm_n_pot'),icon:'🏺',id:'clay_pot'},
-      {name:gstr(glang,'pm_n_fan'),icon:'🪭',id:'bamboo_fan'},
-      {name:gstr(glang,'pm_n_spindle'),icon:'🧵',id:'spindle'},
-      {name:gstr(glang,'pm_n_bell'),icon:'🔔',id:'bell'}
-    ].slice(0,Math.min(4,Math.max(1,level)));
-    const choices=shuffle([target,...distractors]);
-    return{...base,target,choices,prompt:gstr(glang,'pm_prompt')};
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildPictureMatchRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='find_object'){
-    const target={name:gstr(glang,'fo_n_marigold'),icon:'🌼',id:'marigold'};
-    const extraPool=[
-      {name:gstr(glang,'fo_n_pebble'),icon:'🪨',id:'pebble'},
-      {name:gstr(glang,'fo_n_leaf'),icon:'🍃',id:'leaf'},
-      {name:gstr(glang,'fo_n_spoon'),icon:'🥄',id:'spoon'},
-      {name:gstr(glang,'fo_n_bowl'),icon:'🥣',id:'bowl'},
-      {name:gstr(glang,'fo_n_lamp'),icon:'🪔',id:'lamp'}
-    ];
-    const options=shuffle([target,...extraPool.slice(0,Math.min(5,Math.max(2,level+1)))]);
-    return{...base,target,options,prompt:gstr(glang,'fo_prompt')};
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildFindObjectRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='remember_picture'){
-    const target={name:gstr(glang,'rp_n_feather'),icon:'🪶',id:'feather'};
-    const extraPool=[
-      {name:gstr(glang,'rp_n_lamp'),icon:'🪔',id:'lamp'},
-      {name:gstr(glang,'rp_n_bell'),icon:'🔔',id:'bell'},
-      {name:gstr(glang,'rp_n_flute'),icon:'🪈',id:'flute'},
-      {name:gstr(glang,'rp_n_silk'),icon:'🧶',id:'silk'}
-    ];
-    const choices=shuffle([target,...extraPool.slice(0,Math.min(4,Math.max(1,level)))]);
-    return{...base,target,choices,prompt:gstr(glang,'rp_prompt')};
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildRememberRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='sort_objects'){
-    const items=[
-      {name:gstr(glang,'so_n_banana'),icon:'🍌',id:'banana',category:'kitchen'},
-      {name:gstr(glang,'so_n_shawl'),icon:'🧣',id:'shawl',category:'wardrobe'},
-      {name:gstr(glang,'so_n_guava'),icon:'🍈',id:'guava',category:'kitchen'}
-    ];
-    return{...base,targetCategory:'kitchen',prompt:gstr(glang,'so_prompt'),items,selected:[]};
+    const totalSteps=safeLevel>=4?3:(safeLevel>=2?2:1);
+    const round=buildSortRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='familiar_faces'){
-    const target={name:gstr(glang,'ff_n_priya'),relation:gstr(glang,'ff_r_granddaughter'),icon:'👧',id:'priya'};
-    const extraPool=[
-      {name:gstr(glang,'ff_n_doctor'),relation:gstr(glang,'ff_r_doctor'),icon:'👨‍⚕️',id:'doctor'},
-      {name:gstr(glang,'ff_n_neighbor'),relation:gstr(glang,'ff_r_neighbor'),icon:'👨',id:'neighbor'},
-      {name:gstr(glang,'ff_n_postman'),relation:gstr(glang,'ff_r_postman'),icon:'📮',id:'postman'}
-    ];
-    const choices=shuffle([target,...extraPool.slice(0,Math.min(3,Math.max(1,level)))]);
-    return{...base,target,choices,prompt:gstr(glang,'ff_prompt')};
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildFacesRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='which_changed'){
-    const itemsBefore=['🫖','☕','🌸'];
-    const itemsAfter=['🫖','🍵','🌸'];
-    const choices=[
-      {name:gstr(glang,'wc_c_cup'),id:'cup_changed',correct:true},
-      {name:gstr(glang,'wc_c_flower'),id:'flower_changed',correct:false}
-    ];
-    return{...base,before:itemsBefore,after:itemsAfter,choices,prompt:gstr(glang,'wc_prompt')};
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildWhichChangedRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='everyday_choices'){
-    return{
-      ...base,
-      prompt:gstr(glang,'ec_prompt'),
-      choices:[
-        {name:gstr(glang,'ec_c_cup'),icon:'☕',id:'cup',correct:true},
-        {name:gstr(glang,'ec_c_shoe'),icon:'👞',id:'shoe',correct:false}
-      ]
-    };
+    const totalSteps=Math.min(5,2+safeLevel);
+    const round=buildEverydayRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
   if(id==='sound_recognition'){
-    const distractors=[
-      {name:gstr(glang,'sr_c_horn'),icon:'🚗',id:'horn',correct:false},
-      {name:gstr(glang,'sr_c_whistle'),icon:'📢',id:'whistle',correct:false},
-      {name:gstr(glang,'sr_c_train'),icon:'🚂',id:'train',correct:false}
-    ].slice(0,Math.min(3,Math.max(1,level)));
-    return{
-      ...base,
-      prompt:gstr(glang,'sr_prompt'),
-      soundName:gstr(glang,'sr_name_rain'),
-      soundIcon:'🌧️',
-      choices:shuffle([
-        {name:gstr(glang,'sr_c_rain'),icon:'🌧️',id:'rain',correct:true},
-        ...distractors
-      ])
-    };
+    const totalSteps=Math.min(4,1+Math.ceil(safeLevel/1.5));
+    const round=buildSoundRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
   }
-  if(id==='music_memory')return{...base,target:gstr(glang,'mu_target'),options:shuffle([gstr(glang,'mu_o_bihu'),gstr(glang,'mu_o_evening'),gstr(glang,'mu_o_harvest'),gstr(glang,'mu_o_lullaby')])};
-  if(id==='weavers_loom')return{...base,cells:Array(25).fill(0),target:LOOM_TARGET};
-  if(id==='find_difference')return{...base,differencesFound:[],targetPrompt:gstr(glang,'fd_target')};
-  if(id==='bloom_garden')return{...base,blossoms:[],targetPrompt:gstr(glang,'bg_target')};
+  if(id==='music_memory'){
+    const totalSteps=safeLevel>=3?3:2;
+    const round=buildMusicRound(0,safeLevel,glang);
+    return{...base,roundIdx:0,step:1,totalSteps,...round};
+  }
+  if(id==='weavers_loom'){
+    const target=LOOM_PATTERNS[safeLevel]||LOOM_TARGET;
+    return{...base,cells:Array(25).fill(0),target,hintCells:[],step:1,totalSteps:1};
+  }
+  if(id==='find_difference'){
+    const diffTargets=safeLevel>=4?['flower','lamp','mango']:(safeLevel>=2?['flower','lamp']:['flower']);
+    const targetPrompt=diffTargets.length>1?gstr(glang,'fd_instr_multi').replace('{count}',diffTargets.length):gstr(glang,'fd_target');
+    return{...base,differencesFound:[],diffTargets,targetPrompt,step:1,totalSteps:diffTargets.length};
+  }
+  if(id==='bloom_garden'){
+    return{...base,blossoms:[],targetPrompt:gstr(glang,'bg_target'),step:1,totalSteps:5};
+  }
   return base;
+}
+
+export function getGameVoicePrompt(g){
+  if(!g)return '';
+  const glang=gameLang(g);
+  if(g.id==='smriti_path'){
+    const s=(g.pathSteps||[])[g.pathIndex];
+    return s?(s.kind==='learn'?`${s.title}. ${s.text}`:s.question):'';
+  }
+  if(g.id==='memory_match')return gstr(glang,'mm_instr');
+  if(g.id==='sequence_recall')return gstr(glang,'sq_instr');
+  if(g.id==='object_naming')return gstr(glang,'ob_instr');
+  if(g.id==='weavers_loom')return gstr(glang,'wm_instr');
+  if(g.id==='remember_picture'&&g.phase==='study')return gstr(glang,'rp_study_prompt');
+  return g.targetPrompt||g.prompt||gstr(glang,'hint_generic');
+}
+
+export function getGameHint(g){
+  if(!g)return '';
+  const glang=gameLang(g);
+  if(g.id==='memory_match')return gstr(glang,'mm_hint');
+  if(g.id==='object_naming'){
+    const descKey='ob_desc_'+(g.target?.[0]||'xorai');
+    return gstr(glang,descKey)||gstr(glang,'ob_hint');
+  }
+  if(g.id==='routine_recall')return g.targetPrompt||gstr(glang,'rt_fb_almost');
+  if(g.id==='music_memory')return gstr(glang,g.hintKey||'mu_hint');
+  if(g.id==='find_difference')return gstr(glang,'df_hint');
+  if(g.id==='weavers_loom')return gstr(glang,'wm_hint_peek');
+  if(g.id==='familiar_faces')return gstr(glang,g.retryKey||'ff_retry');
+  if(g.id==='everyday_choices')return gstr(glang,g.retryKey||'ec_retry');
+  if(g.id==='sound_recognition')return gstr(glang,g.retryKey||'sr_retry');
+  return gstr(glang,'hint_generic');
 }
 
 export function renderGame(game,t){
   const meta=GAMES.find(g=>g.id===game.id)||GAMES[0];
   if(game.complete)return renderComplete(game,meta,t);
-  const glang = gameLang();
+  const glang = gameLang(game);
   const step=game.step||1;
-  const totalSteps=game.totalSteps||3;
+  const totalSteps=game.totalSteps||1;
+  const pct=Math.min(100,Math.max(8,Math.round(((step-1)/Math.max(1,totalSteps))*100)+(game.matched?.length?Math.round((game.matched.length/Math.max(2,game.cards?.length||4))*100):0)));
+  const titleText=gameTitle(meta,glang);
+  const lvlBadge=gstr(glang,'chrome_level_badge').replace('{level}',game.level||1);
   return `
     <section class="game-shell surface-page animate-fade" aria-labelledby="game-title">
-      <div class="game-sub-nav">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="btn-subnav btn-subnav-home" data-action="leave-game" aria-label="${gstr(glang,'chrome_home_aria')}">${gstr(glang,'chrome_home')}</button>
-          <button class="btn-subnav btn-subnav-lib" data-action="leave-game" aria-label="${gstr(glang,'chrome_lib_aria')}">${gstr(glang,'chrome_lib')}</button>
+      <div class="game-sub-nav" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;">
+        <button class="btn-subnav btn-subnav-home" data-action="leave-game" aria-label="${gstr(glang,'chrome_home_aria')}" style="white-space:nowrap;">${gstr(glang,'chrome_home')}</button>
+        <div class="subnav-step-indicator" style="white-space:nowrap;font-size:0.84rem;">${gstr(glang,'chrome_round').replace('{step}',Math.min(step,totalSteps)).replace('{total}',totalSteps)} • ${lvlBadge}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button class="btn-subnav btn-subnav-hint" data-game-action="game-hint" aria-label="${gstr(glang,'chrome_hint_aria')}" style="background:#fffbeb;border:1.5px solid #fde68a;color:#92400e;white-space:nowrap;">${gstr(glang,'chrome_hint')}</button>
+          <button class="btn-subnav btn-subnav-listen" data-game-action="voice-prompt" aria-label="${gstr(glang,'chrome_listen_aria')}" style="white-space:nowrap;">${gstr(glang,'chrome_listen')}</button>
         </div>
-        <div class="subnav-step-indicator">${gstr(glang,'chrome_step').replace('{step}',step).replace('{total}',totalSteps)}</div>
-        <button class="btn-subnav btn-subnav-listen" data-game-action="voice-prompt" aria-label="${gstr(glang,'chrome_listen_aria')}">${gstr(glang,'chrome_listen')}</button>
       </div>
+      <div style="text-align:center;margin:6px 0 4px;">
+        <span class="game-lvl-pill" style="display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#ecfdf5;border:1.5px solid #a7f3d0;color:#065f46;font-size:0.82rem;font-weight:800;">
+          <span>${meta.icon||'🌿'}</span>
+          <span id="game-title">${titleText}</span>
+        </span>
+      </div>
+      ${game.id!=='smriti_path'?`
+        <div class="game-progress-rail" aria-hidden="true" style="max-width:680px;width:100%;margin:4px auto 8px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+          <div class="game-progress-rail__fill" style="height:100%;width:${Math.min(100,Math.max(12,pct))}%;background:linear-gradient(90deg,#10b981,#059669);border-radius:999px;transition:width 0.35s ease;"></div>
+        </div>
+      `:''}
       <div class="game-stage">
         ${renderStage(game)}
         ${game.feedback?`<div class="feedback ${game.feedbackType==='good'?'feedback--good':game.feedbackType==='rest'?'feedback--rest':''}" role="status">${game.feedback}</div>`:''}
@@ -215,7 +618,7 @@ export function renderGame(game,t){
 }
 
 function renderStage(g){
-  const glang = gameLang();
+  const glang = gameLang(g);
   if(g.id==='smriti_path'){
     const step=g.pathSteps[g.pathIndex];
     const progress=Math.round(((g.pathIndex)/g.pathSteps.length)*100);
@@ -224,20 +627,20 @@ function renderStage(g){
       return `
         <div class="path-progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="${gstr(glang,'sp_progress_aria')}"><div class="path-progress__fill" style="width:${progress}%"></div></div>
         <div class="path-hearts" aria-label="${gstr(glang,'sp_hearts').replace('{hearts}',g.hearts)}">${hearts}</div>
-        <div class="path-learn-card">
-          <img class="hero-art" src="assets/${step.asset}.svg" alt="${step.title}" style="max-height:150px;width:auto;">
-          <h2 class="path-learn-title">${step.title}</h2>
-          <p class="path-learn-assamese">${step.assamese}</p>
-          <p class="path-learn-text">${step.text}</p>
+        <div class="path-learn-card" style="background:linear-gradient(180deg,#ffffff 0%,#f7fdf9 100%);border:2px solid #a7f3d0;border-radius:24px;padding:24px;max-width:480px;margin:0 auto 14px;text-align:center;box-shadow:0 8px 24px rgba(8,55,39,0.07);">
+          <img class="hero-art" src="assets/${step.asset}.svg" alt="${step.title}" style="max-height:148px;width:auto;background:#fffcf5;border-color:#e2e8f0;">
+          <h2 class="path-learn-title" style="margin:14px 0 6px;color:#083727;font-size:1.4rem;">${step.title}</h2>
+          <div class="path-learn-assamese" style="display:inline-block;padding:4px 14px;border-radius:999px;background:#ecfdf5;color:#065f46;font-weight:800;font-size:1.05rem;margin-bottom:10px;">${step.assamese}</div>
+          <p class="path-learn-text" style="margin:0;color:#334155;font-size:1rem;line-height:1.55;">${step.text}</p>
         </div>
-        <button class="primary-button" data-game-action="path-continue" style="margin:0 auto;display:flex;align-items:center;gap:8px;">${gstr(glang,'sp_continue')}</button>
+        <button class="primary-button btn-tactile" data-game-action="path-continue" style="margin:0 auto;display:flex;align-items:center;gap:8px;padding:14px 28px;border-radius:16px;font-size:1rem;font-weight:800;">${gstr(glang,'sp_continue')}</button>
       `;
     }
     return `
       <div class="path-progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="${gstr(glang,'sp_progress_aria')}"><div class="path-progress__fill" style="width:${progress}%"></div></div>
       <div class="path-hearts" aria-label="${gstr(glang,'sp_hearts').replace('{hearts}',g.hearts)}">${hearts}</div>
-      <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:700;">${step.question}</p>
-      <div class="answer-grid">${step.options.map(o=>`<button class="answer-button path-quiz-option" data-game-action="path-answer" data-value="${o.name}"><span style="font-size:1.6rem;">${o.icon}</span><span>${o.name}</span></button>`).join('')}</div>
+      <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:800;font-size:1.15rem;color:#083727;">${step.question}</p>
+      <div class="answer-grid" style="max-width:520px;margin:0 auto;">${step.options.map(o=>`<button class="answer-button path-quiz-option game-choice-tile" data-game-action="path-answer" data-value="${o.name}" style="display:flex;align-items:center;gap:12px;justify-content:center;min-height:82px;border-radius:18px;"><span style="font-size:2rem;">${o.icon}</span><span>${o.name}</span></button>`).join('')}</div>
     `;
   }
   if(g.id==='memory_match'){
@@ -249,8 +652,15 @@ function renderStage(g){
       khuang:gstr(glang,'mm_name_khuang'),
       knup:gstr(glang,'mm_name_knup')
     };
+    const totalPairs = Math.floor(g.cards.length / 2);
+    const donePairs = Math.floor(g.matched.length / 2);
     return `
-      <p class="game-instruction" style="text-align:center;margin-bottom:14px;font-weight:700;">${gstr(glang,'mm_instr')}</p>
+      <div style="text-align:center;margin-bottom:12px;">
+        <p class="game-instruction" style="font-weight:800;font-size:1.08rem;color:#083727;margin-bottom:8px;">${gstr(glang,'mm_instr')}</p>
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#f0fdf4;border:1px solid #86efac;color:#166534;font-size:0.82rem;font-weight:800;">
+          ✨ ${gstr(glang,'mm_pairs_progress').replace('{done}',donePairs).replace('{total}',totalPairs)}
+        </span>
+      </div>
       <div class="memory-grid" data-count="${g.cards.length}">${g.cards.map((c, idx)=>{
         const shown=g.open.includes(c.id)||g.matched.includes(c.id);
         const obj=OBJECTS.find(o=>o[0]===c.asset);
@@ -259,17 +669,37 @@ function renderStage(g){
       }).join('')}</div>
     `;
   }
-  if(g.id==='sequence_recall')return `
-    <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:700;">${gstr(glang,'sq_instr')}</p>
-    <button class="primary-button" data-game-action="play-sequence" ${g.playing?'disabled':''} style="margin:0 auto 18px;display:flex;align-items:center;gap:8px;">${g.playing?gstr(glang,'sq_listening'):gstr(glang,'sq_play')}</button>
-    <div class="note-grid">${SWARAS.map(([id,label])=>`<button class="note-button" data-note="${id}" data-game-action="sequence-tap" data-value="${id}" ${g.playing?'disabled':''}><strong>${label}</strong><br><small>${id.toUpperCase()}</small></button>`).join('')}</div>
-    <p class="game-instruction" style="text-align:center;margin-top:14px;">${gstr(glang,'sq_progress').replace('{done}',g.input.length).replace('{total}',g.notes.length)}</p>
-  `;
-  if(g.id==='object_naming')return `
-    <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:700;">${gstr(glang,'ob_instr')}</p>
-    <div style="text-align:center;margin-bottom:16px;"><img class="hero-art" src="assets/${g.target[0]}.svg" alt="${gstr(glang,'ob_alt')}" style="max-height:160px;width:auto;"></div>
-    <div class="answer-grid">${g.options.map(o=>`<button class="answer-button" data-game-action="object-answer" data-value="${o[0]}">${o[1]}</button>`).join('')}</div>
-  `;
+  if(g.id==='sequence_recall'){
+    const orbs = g.notes.map((_, idx) => {
+      const done = idx < g.input.length;
+      return `<span class="swara-orb ${done ? 'is-filled' : ''}" style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:800;background:${done ? '#059669' : '#f1f5f9'};color:${done ? '#ffffff' : '#64748b'};border:2px solid ${done ? '#059669' : '#cbd5e1'};transition:transform 0.2s ease;">${done ? '♪' : idx + 1}</span>`;
+    }).join('');
+    return `
+      <div style="max-width:560px;margin:0 auto;text-align:center;">
+        <p class="game-instruction" style="margin-bottom:14px;font-weight:800;font-size:1.1rem;color:#083727;">${gstr(glang,'sq_instr')}</p>
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:16px;" aria-hidden="true">${orbs}</div>
+        <button class="primary-button btn-tactile" data-game-action="play-sequence" ${g.playing?'disabled':''} style="margin:0 auto 20px;display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:800;">
+          <span>🪈</span> <span>${g.playing?gstr(glang,'sq_listening'):gstr(glang,'sq_play')}</span>
+        </button>
+        <div class="note-grid">${SWARAS.map(([id,label])=>`<button class="note-button game-choice-tile" data-note="${id}" data-game-action="sequence-tap" data-value="${id}" ${g.playing?'disabled':''}><strong style="font-size:1.35rem;">${label}</strong><br><small style="opacity:0.8;letter-spacing:0.04em;">${id.toUpperCase()}</small></button>`).join('')}</div>
+        <p class="game-instruction" style="text-align:center;margin-top:14px;font-weight:700;color:#065f46;">${gstr(glang,'sq_progress').replace('{done}',g.input.length).replace('{total}',g.notes.length)}</p>
+      </div>
+    `;
+  }
+  if(g.id==='object_naming'){
+    return `
+      <div style="max-width:540px;margin:0 auto;text-align:center;">
+        <p class="game-instruction" style="margin-bottom:16px;font-weight:800;font-size:1.12rem;color:#083727;">${gstr(glang,'ob_instr')}</p>
+        <div class="heritage-showcase-frame" style="background:linear-gradient(145deg,#fffcf5,#fef3c7);border:2px solid #fde68a;border-radius:24px;padding:20px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;box-shadow:0 6px 18px rgba(180,83,9,0.08);">
+          <img class="hero-art" src="assets/${g.target[0]}.svg" alt="${gstr(glang,'ob_alt')}" style="max-height:150px;width:auto;margin:0;background:#ffffff;border-radius:18px;">
+        </div>
+        <div class="answer-grid">${g.options.map(o=>{
+          const desc=gstr(glang,'ob_desc_'+o[0])||o[2];
+          return `<button class="answer-button game-choice-tile" data-game-action="object-answer" data-value="${o[0]}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px;border-radius:18px;"><span style="font-size:1.1rem;font-weight:800;">${o[1]}</span><small style="font-size:0.74rem;font-weight:600;color:var(--muted);">${desc}</small></button>`;
+        }).join('')}</div>
+      </div>
+    `;
+  }
   if(g.id==='routine_recall'){
     const step=g.step||1;
     const slots=g.slots||[
@@ -282,37 +712,45 @@ function renderStage(g){
       {id:'boil_water',icon:'🫖',text:gstr(glang,'rt_c_boil')}
     ];
     return `
-      <div class="routine-target-box">
-        <h3>${g.targetPrompt||gstr(glang,'rt_target_1')}</h3>
-      </div>
-      <div class="routine-slots-grid">
-        ${slots.map((s,i)=>`
-          <div class="routine-slot ${step===(i+1)?'active':''} ${s.filled?'filled':'inactive'}">
-            <div class="slot-title">${s.title}</div>
-            <div class="slot-status">${s.text}</div>
-          </div>
-        `).join('')}
-      </div>
-      <h3 class="choose-step-heading">${gstr(glang,'rt_choose')}</h3>
-      <div class="routine-choices-grid">
-        ${choices.map(c=>`
-          <button class="routine-choice-card" data-game-action="routine-choose" data-value="${c.id}">
-            <span class="choice-icon-wrap">${c.icon}</span>
-            <span class="choice-text">${c.text}</span>
-          </button>
-        `).join('')}
+      <div style="max-width:640px;margin:0 auto;width:100%;">
+        <div class="routine-target-box" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #fed7aa;border-radius:20px;padding:16px 20px;margin-bottom:16px;text-align:center;">
+          <h3 style="margin:0;color:#7c2d12;font-size:1.08rem;">🫖 ${g.targetPrompt||gstr(glang,'rt_target_1')}</h3>
+        </div>
+        <div class="routine-slots-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;">
+          ${slots.map((s,i)=>`
+            <div class="routine-slot ${step===(i+1)?'active':''} ${s.filled?'filled':'inactive'}" style="padding:12px;border-radius:16px;border:2px solid ${s.filled?'#22c55e':(step===(i+1)?'#f59e0b':'#e2e8f0')};background:${s.filled?'#f0fdf4':(step===(i+1)?'#fffbeb':'#f8fafc')};text-align:center;">
+              <div class="slot-title" style="font-size:0.76rem;font-weight:800;text-transform:uppercase;color:${s.filled?'#166534':'#64748b'};margin-bottom:4px;">${s.filled?'✓ ':''}${s.title}</div>
+              <div class="slot-status" style="font-size:0.88rem;font-weight:700;color:#0f172a;">${s.text}</div>
+            </div>
+          `).join('')}
+        </div>
+        <h3 class="choose-step-heading" style="text-align:center;font-size:0.95rem;color:var(--muted);margin:0 0 12px;">${gstr(glang,'rt_choose')}</h3>
+        <div class="routine-choices-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+          ${choices.map(c=>`
+            <button class="routine-choice-card game-choice-tile" data-game-action="routine-choose" data-value="${c.id}" style="min-height:90px;padding:16px;border-radius:18px;border:2px solid #cbd5e1;background:#ffffff;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:800;color:#083727;text-align:left;">
+              <span class="choice-icon-wrap" style="font-size:2.2rem;flex-shrink:0;">${c.icon}</span>
+              <span class="choice-text" style="font-size:0.98rem;line-height:1.3;">${c.text}</span>
+            </button>
+          `).join('')}
+        </div>
       </div>
     `;
   }
-  if(g.id==='music_memory')return `
-    <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:700;">${gstr(glang,'mu_instr')}</p>
-    <div class="hero-art" style="display:grid;place-items:center;font-size:5rem;margin-bottom:16px;">🪘</div>
-    <button class="primary-button" data-game-action="play-music" style="margin:0 auto 18px;display:flex;align-items:center;gap:8px;">${gstr(glang,'mu_play')}</button>
-    <div class="answer-grid">${g.options.map(o=>`<button class="answer-button" data-game-action="music-answer" data-value="${o}">${o}</button>`).join('')}</div>
-  `;
+  if(g.id==='music_memory'){
+    return `
+      <div style="max-width:540px;margin:0 auto;text-align:center;">
+        <p class="game-instruction" style="margin-bottom:16px;font-weight:800;font-size:1.1rem;color:#083727;">${g.prompt||gstr(glang,'mu_instr')}</p>
+        <div class="music-stage-disc" style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fef3c7 0%,#fde68a 70%,#f59e0b 100%);border:4px solid #ffffff;box-shadow:0 8px 24px rgba(245,158,11,0.25);display:grid;place-items:center;font-size:3.6rem;margin:0 auto 16px;">${g.musicIcon||'🪘'}</div>
+        <button class="primary-button btn-tactile" data-game-action="play-music" data-motif="${g.motifId||'bihu'}" style="margin:0 auto 20px;display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;font-weight:800;">${gstr(glang,'mu_play')}</button>
+        <div class="answer-grid">${g.options.map(o=>`<button class="answer-button game-choice-tile" data-game-action="music-answer" data-value="${o}" style="min-height:74px;border-radius:18px;">🎵 ${o}</button>`).join('')}</div>
+      </div>
+    `;
+  }
   if(g.id==='weavers_loom'){
     const matched = g.cells.reduce((acc, v, i) => acc + (v === g.target[i] ? 1 : 0), 0);
     const isCompleteMatch = matched === 25;
+    const motifLabel = gstr(glang, 'wm_pattern_' + (g.level || 1));
+    const hints = g.hintCells || [];
     return `
       <div class="loom-game-container" style="max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px;">
         <!-- Top Pattern Guide Panel -->
@@ -322,8 +760,9 @@ function renderStage(g){
               ${g.target.map(v => `<span style="width:13px;height:13px;border-radius:2px;background:${v ? '#b7362f' : '#fff8e8'};display:block;${v ? 'box-shadow:inset 0 0 0 1px #efbf63;' : ''}"></span>`).join('')}
             </div>
             <div>
-              <div style="font-size:0.88rem;font-weight:800;color:#083727;display:flex;align-items:center;gap:4px;">
+              <div style="font-size:0.88rem;font-weight:800;color:#083727;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span>${gstr(glang,'wm_guide')}</span>
+                ${motifLabel ? `<span style="font-size:0.7rem;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">${motifLabel}</span>` : ''}
               </div>
               <p style="margin:2px 0 0 0;font-size:0.75rem;color:#64748b;line-height:1.2;">
                 ${gstr(glang,'wm_hint')}
@@ -344,7 +783,7 @@ function renderStage(g){
         <!-- Compact Loom Grid -->
         <div class="loom-grid" aria-label="${gstr(glang,'wm_grid_aria')}">
           ${g.cells.map((v,i)=>`
-            <button class="loom-cell" data-game-action="loom-toggle" data-value="${i}" aria-pressed="${!!v}" aria-label="${gstr(glang,'wm_cell').replace('{r}',Math.floor(i/5)+1).replace('{c}',(i%5)+1)}">
+            <button class="loom-cell ${hints.includes(i)?'loom-cell--hint':''}" data-game-action="loom-toggle" data-value="${i}" aria-pressed="${!!v}" aria-label="${gstr(glang,'wm_cell').replace('{r}',Math.floor(i/5)+1).replace('{c}',(i%5)+1)}" style="${hints.includes(i)?'box-shadow:0 0 0 3px #f59e0b;border-color:#d97706;':''}">
               ${v ? '<span class="loom-thread-sparkle">✦</span>' : ''}
             </button>
           `).join('')}
@@ -363,53 +802,68 @@ function renderStage(g){
     `;
   }
   if(g.id==='find_difference'){
-    const isFound = g.differencesFound && g.differencesFound.includes('flower');
+    const found = g.differencesFound || [];
+    const targets = g.diffTargets || ['flower'];
+    const useSix = targets.length > 1;
+    const trayAItems = [
+      { id: 'kettle', icon: '🫖', label: gstr(glang, 'fd_kettle') },
+      { id: 'tea', icon: '☕', label: gstr(glang, 'fd_tea') },
+      { id: 'pitha', icon: '🥟', label: gstr(glang, 'fd_pitha') },
+      { id: 'gamosa', icon: '🧣', label: gstr(glang, 'fd_gamosa') },
+      ...(useSix ? [
+        { id: 'bell', icon: '🔔', label: gstr(glang, 'fd_bell') },
+        { id: 'banana', icon: '🍌', label: gstr(glang, 'fd_banana') }
+      ] : [])
+    ];
+    const trayBItems = [
+      targets.includes('lamp')
+        ? { id: 'lamp', icon: '🪔', label: gstr(glang, 'fd_lamp'), isDiff: true }
+        : { id: 'kettle', icon: '🫖', label: gstr(glang, 'fd_kettle'), isDiff: false },
+      { id: 'flower', icon: '🌸', label: gstr(glang, 'fd_flower'), isDiff: true },
+      targets.includes('mango')
+        ? { id: 'mango', icon: '🥭', label: gstr(glang, 'fd_mango'), isDiff: true }
+        : { id: 'pitha', icon: '🥟', label: gstr(glang, 'fd_pitha'), isDiff: false },
+      { id: 'gamosa', icon: '🧣', label: gstr(glang, 'fd_gamosa'), isDiff: false },
+      ...(useSix ? [
+        { id: 'bell', icon: '🔔', label: gstr(glang, 'fd_bell'), isDiff: false },
+        { id: 'banana', icon: '🍌', label: gstr(glang, 'fd_banana'), isDiff: false }
+      ] : [])
+    ];
+    const instrText = targets.length > 1
+      ? gstr(glang, 'fd_instr_multi').replace('{count}', targets.length)
+      : gstr(glang, 'fd_instr');
     return `
-      <p class="game-instruction" style="text-align:center;margin-bottom:16px;font-weight:700;">
-        ${gstr(glang,'fd_instr')}
-      </p>
-      <div class="difference-split-view" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:760px;margin:0 auto 16px;">
-        <div class="tray-card" style="background:#fcfbf7;border:2px solid #deb887;border-radius:18px;padding:20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
-          <div style="font-size:0.85rem;font-weight:700;color:#8b4513;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">${gstr(glang,'fd_tray_a')}</div>
-          <div class="tray-items-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:10px;">
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="kettle" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🫖</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_kettle')}</span>
-            </button>
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="tea" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">☕</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_tea')}</span>
-            </button>
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="pitha" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🥟</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_pitha')}</span>
-            </button>
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="gamosa" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🧣</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_gamosa')}</span>
-            </button>
+      <div style="text-align:center;margin-bottom:14px;">
+        <p class="game-instruction" style="font-weight:800;font-size:1.05rem;color:#083727;margin-bottom:8px;">${instrText}</p>
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#fdf2f8;border:1px solid #fbcfe8;color:#be185d;font-size:0.82rem;font-weight:800;">
+          🌸 ${gstr(glang, 'fd_progress').replace('{done}', found.length).replace('{total}', targets.length)}
+        </span>
+      </div>
+      <div class="difference-split-view" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;max-width:760px;margin:0 auto 12px;">
+        <div class="tray-card" style="background:#fcfbf7;border:2px solid #deb887;border-radius:18px;padding:18px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+          <div style="font-size:0.82rem;font-weight:800;color:#8b4513;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">${gstr(glang,'fd_tray_a')}</div>
+          <div class="tray-items-grid" style="display:grid;grid-template-columns:repeat(${useSix ? 3 : 2},1fr);gap:10px;padding:6px;">
+            ${trayAItems.map(it => `
+              <button class="tray-item-btn" data-game-action="difference-tap" data-value="${it.id}" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:12px 8px;cursor:pointer;">
+                <span style="font-size:2.5rem;display:block;">${it.icon}</span>
+                <span style="font-size:0.76rem;font-weight:700;color:#555;display:block;margin-top:4px;">${it.label}</span>
+              </button>
+            `).join('')}
           </div>
         </div>
-        <div class="tray-card" style="background:#fcfbf7;border:2px solid #deb887;border-radius:18px;padding:20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.05);position:relative;">
-          <div style="font-size:0.85rem;font-weight:700;color:#8b4513;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">${gstr(glang,'fd_tray_b')}</div>
-          <div class="tray-items-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:10px;">
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="kettle" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🫖</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_kettle')}</span>
-            </button>
-            <button class="tray-item-btn ${isFound ? 'is-found-target' : ''}" data-game-action="difference-tap" data-value="flower" style="background:${isFound ? '#fdf2f4' : '#fff'};border:2px solid ${isFound ? '#e91e63' : '#ecd5b8'};border-radius:14px;padding:16px;cursor:pointer;position:relative;">
-              <span style="font-size:3rem;display:block;">🌸</span>
-              <span style="font-size:0.82rem;font-weight:800;color:${isFound ? '#c2185b' : '#333'};">${gstr(glang,'fd_flower')}</span>
-              ${isFound ? `<span style="position:absolute;top:6px;right:6px;background:#e91e63;color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center;font-weight:bold;">✓</span>` : ''}
-            </button>
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="pitha" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🥟</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_pitha')}</span>
-            </button>
-            <button class="tray-item-btn" data-game-action="difference-tap" data-value="gamosa" style="background:#fff;border:1.5px solid #ecd5b8;border-radius:14px;padding:16px;cursor:pointer;">
-              <span style="font-size:3rem;display:block;">🧣</span>
-              <span style="font-size:0.82rem;font-weight:700;color:#555;">${gstr(glang,'fd_gamosa')}</span>
-            </button>
+        <div class="tray-card" style="background:#fcfbf7;border:2px solid #deb887;border-radius:18px;padding:18px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.05);position:relative;">
+          <div style="font-size:0.82rem;font-weight:800;color:#8b4513;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">${gstr(glang,'fd_tray_b')}</div>
+          <div class="tray-items-grid" style="display:grid;grid-template-columns:repeat(${useSix ? 3 : 2},1fr);gap:10px;padding:6px;">
+            ${trayBItems.map(it => {
+              const isFound = it.isDiff && found.includes(it.id);
+              return `
+                <button class="tray-item-btn ${isFound ? 'is-found-target' : ''}" data-game-action="difference-tap" data-value="${it.id}" style="background:${isFound ? '#fdf2f4' : '#fff'};border:2px solid ${isFound ? '#e91e63' : '#ecd5b8'};border-radius:14px;padding:12px 8px;cursor:pointer;position:relative;">
+                  <span style="font-size:2.5rem;display:block;">${it.icon}</span>
+                  <span style="font-size:0.76rem;font-weight:800;color:${isFound ? '#c2185b' : '#333'};display:block;margin-top:4px;">${it.label}</span>
+                  ${isFound ? `<span style="position:absolute;top:6px;right:6px;background:#e91e63;color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center;font-weight:bold;">✓</span>` : ''}
+                </button>
+              `;
+            }).join('')}
           </div>
         </div>
       </div>
@@ -422,29 +876,29 @@ function renderStage(g){
         ${gstr(glang,'bg_instr')}
       </p>
       <div class="garden-interactive-canvas" style="position:relative;background:linear-gradient(180deg, #dcfce7 0%, #bbf7d0 50%, #86efac 100%);border:2.5px solid #22c55e;border-radius:24px;min-height:300px;padding:20px;overflow:hidden;box-shadow:0 8px 24px rgba(34,197,94,0.15);display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" data-game-action="bloom-touch" data-value="Morning Garden">
-        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.85);backdrop-filter:blur(6px);padding:8px 16px;border-radius:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.88);backdrop-filter:blur(6px);padding:8px 16px;border-radius:16px;">
           <div style="font-size:0.95rem;font-weight:800;color:#166534;">${gstr(glang,'bg_title')}</div>
           <div style="font-size:0.9rem;font-weight:700;color:#15803d;">${gstr(glang,'bg_count').replace('{count}',count)}</div>
         </div>
         <div class="garden-pads-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0;z-index:2;">
-          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Tea Bush" style="background:rgba(255,255,255,0.9);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
+          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Tea Bush" style="background:rgba(255,255,255,0.92);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
             <div style="font-size:2.2rem;">🍃</div>
             <div style="font-size:0.75rem;font-weight:700;color:#166534;margin-top:4px;">${gstr(glang,'bg_pad_tea')}</div>
           </button>
-          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Morning Dew" style="background:rgba(255,255,255,0.9);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
+          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Morning Dew" style="background:rgba(255,255,255,0.92);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
             <div style="font-size:2.2rem;">💧</div>
             <div style="font-size:0.75rem;font-weight:700;color:#166534;margin-top:4px;">${gstr(glang,'bg_pad_dew')}</div>
           </button>
-          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Lotus Pond" style="background:rgba(255,255,255,0.9);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
+          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Lotus Pond" style="background:rgba(255,255,255,0.92);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
             <div style="font-size:2.2rem;">🪷</div>
             <div style="font-size:0.75rem;font-weight:700;color:#166534;margin-top:4px;">${gstr(glang,'bg_pad_lotus')}</div>
           </button>
-          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Kopou Branch" style="background:rgba(255,255,255,0.9);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
+          <button class="garden-pad-btn" data-game-action="bloom-touch" data-value="Kopou Branch" style="background:rgba(255,255,255,0.92);border:2px solid #86efac;border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;">
             <div style="font-size:2.2rem;">🌸</div>
             <div style="font-size:0.75rem;font-weight:700;color:#166534;margin-top:4px;">${gstr(glang,'bg_pad_orchid')}</div>
           </button>
         </div>
-        <div class="garden-blossoms-display" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgba(255,255,255,0.75);border-radius:16px;padding:12px;min-height:60px;">
+        <div class="garden-blossoms-display" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgba(255,255,255,0.8);border-radius:16px;padding:12px;min-height:60px;">
           ${(g.blossoms && g.blossoms.length > 0) ? g.blossoms.map((b) => `
             <div class="bloomed-item" style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #22c55e;padding:6px 12px;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,0.08);">
               <span style="font-size:1.4rem;">${b.flower}</span>
@@ -454,7 +908,7 @@ function renderStage(g){
         </div>
         ${count >= 3 ? `
           <div style="text-align:center;margin-top:16px;z-index:2;">
-            <button class="primary-button" data-game-action="bloom-complete" style="background:#166534;padding:12px 28px;font-size:0.95rem;">
+            <button class="primary-button" data-game-action="bloom-complete" style="background:#166534;padding:12px 28px;font-size:0.95rem;border-radius:14px;">
               ${gstr(glang,'bg_complete')}
             </button>
           </div>
@@ -464,17 +918,17 @@ function renderStage(g){
   }
   if(g.id==='picture_match'){
     return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div class="target-card" style="background:#fff;border:3px solid #22c55e;border-radius:20px;padding:24px;display:inline-block;box-shadow:0 4px 14px rgba(0,0,0,0.06);margin-bottom:24px;">
-          <div style="font-size:4rem;line-height:1;">${g.target.icon}</div>
-          <div style="font-weight:700;color:#083727;margin-top:8px;font-size:1.1rem;">${g.target.name}</div>
+      <div style="text-align:center;max-width:560px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:16px;">${g.prompt}</p>
+        <div class="target-card" style="background:linear-gradient(145deg,#ffffff,#f0fdf4);border:3px solid #22c55e;border-radius:22px;padding:22px 32px;display:inline-block;box-shadow:0 6px 18px rgba(34,197,94,0.12);margin-bottom:20px;">
+          <div style="font-size:4.2rem;line-height:1;">${g.target.icon}</div>
+          <div style="font-weight:800;color:#083727;margin-top:8px;font-size:1.12rem;">${g.target.name}</div>
         </div>
-        <p style="font-size:0.95rem;color:var(--muted);margin-bottom:14px;">${gstr(glang,'pm_below')}</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;">
+        <p style="font-size:0.92rem;color:var(--muted);font-weight:700;margin-bottom:12px;">${gstr(glang,'pm_below')}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="picture-answer" data-value="${c.id}" style="min-height:90px;padding:16px;border-radius:18px;border:2px solid #e2e8f0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:700;">
-              <span style="font-size:2.5rem;line-height:1;">${c.icon}</span>
+            <button class="answer-button game-choice-tile" data-game-action="picture-answer" data-value="${c.id}" style="min-height:96px;padding:16px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:800;">
+              <span style="font-size:2.6rem;line-height:1;">${c.icon}</span>
               <span>${c.name}</span>
             </button>
           `).join('')}
@@ -484,11 +938,11 @@ function renderStage(g){
   }
   if(g.id==='find_object'){
     return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px;">
+      <div style="text-align:center;max-width:560px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.15rem;font-weight:800;color:#083727;margin-bottom:18px;">${g.prompt}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:14px;">
           ${g.options.map(o=>`
-            <button class="answer-button" data-game-action="find-object-answer" data-value="${o.id}" style="min-height:100px;padding:18px;border-radius:18px;border:2px solid #cbd5e1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:700;">
+            <button class="answer-button game-choice-tile" data-game-action="find-object-answer" data-value="${o.id}" style="min-height:104px;padding:18px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:800;">
               <span style="font-size:3rem;line-height:1;">${o.icon}</span>
               <span>${o.name}</span>
             </button>
@@ -498,37 +952,61 @@ function renderStage(g){
     `;
   }
   if(g.id==='remember_picture'){
-    return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:20px;padding:20px;margin-bottom:20px;display:inline-block;">
-          <span style="font-size:1rem;font-weight:700;color:#166534;">${gstr(glang,'rp_saw')}</span>
-          <div style="font-size:4rem;margin:10px 0 6px;">${g.target.icon}</div>
-          <strong style="color:#083727;font-size:1.1rem;">${g.target.name}</strong>
+    if(g.phase==='study'){
+      return `
+        <div style="text-align:center;max-width:520px;margin:0 auto;">
+          <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:18px;">${gstr(glang,'rp_study_prompt')}</p>
+          <div class="memory-study-frame" style="background:linear-gradient(145deg,#f0fdf4,#dcfce7);border:3px solid #22c55e;border-radius:26px;padding:28px 36px;margin-bottom:22px;display:inline-block;box-shadow:0 10px 26px rgba(22,163,74,0.14);">
+            <div style="font-size:4.8rem;line-height:1;margin-bottom:10px;">${g.target.icon}</div>
+            <strong style="color:#083727;font-size:1.25rem;display:block;">${g.target.name}</strong>
+          </div>
+          <div>
+            <button class="primary-button btn-tactile" data-game-action="remember-ready" style="padding:14px 28px;border-radius:16px;font-size:1.02rem;font-weight:800;background:#059669;border-color:#059669;">
+              ${gstr(glang,'rp_ready_btn')}
+            </button>
+          </div>
         </div>
-        <p style="font-size:0.95rem;color:var(--muted);margin-bottom:14px;">${gstr(glang,'rp_select')}</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;">
+      `;
+    }
+    return `
+      <div style="text-align:center;max-width:560px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.15rem;font-weight:800;color:#083727;margin-bottom:10px;">${g.prompt}</p>
+        <p style="font-size:0.94rem;color:var(--muted);font-weight:700;margin-bottom:16px;">${gstr(glang,'rp_select')}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin-bottom:16px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="remember-answer" data-value="${c.id}" style="min-height:90px;padding:16px;border-radius:18px;border:2px solid #cbd5e1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:700;">
-              <span style="font-size:2.5rem;line-height:1;">${c.icon}</span>
+            <button class="answer-button game-choice-tile" data-game-action="remember-answer" data-value="${c.id}" style="min-height:96px;padding:16px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:800;">
+              <span style="font-size:2.6rem;line-height:1;">${c.icon}</span>
               <span>${c.name}</span>
             </button>
           `).join('')}
         </div>
+        <button class="secondary-button" data-game-action="remember-peek" style="padding:8px 18px;border-radius:999px;font-size:0.86rem;font-weight:700;">
+          ${gstr(glang,'rp_peek_btn')}
+        </button>
       </div>
     `;
   }
   if(g.id==='sort_objects'){
+    const sel=g.selected||[];
+    const needed=g.neededCount||2;
     return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:16px;">
-          ${g.items.map(item=>`
-            <button class="answer-button" data-game-action="sort-select" data-value="${item.id}" style="min-height:96px;padding:18px;border-radius:18px;border:2px solid ${(g.selected||[]).includes(item.id)?'#22c55e':'#cbd5e1'};background:${(g.selected||[]).includes(item.id)?'#f0fdf4':'#fff'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:700;">
-              <span style="font-size:2.8rem;line-height:1;">${item.icon}</span>
-              <span>${item.name}</span>
-            </button>
-          `).join('')}
+      <div style="text-align:center;max-width:580px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:10px;">${g.prompt}</p>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:#fefce8;border:1.5px solid #fde68a;color:#92400e;font-size:0.84rem;font-weight:800;margin-bottom:16px;">
+          <span>${g.basketIcon||'🧺'}</span>
+          <span>${gstr(glang,'so_progress').replace('{done}',sel.length).replace('{total}',needed)}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;">
+          ${g.items.map(item=>{
+            const picked=sel.includes(item.id);
+            return `
+              <button class="answer-button game-choice-tile ${picked?'is-correct':''}" data-game-action="sort-select" data-value="${item.id}" ${picked?'disabled':''} style="min-height:98px;padding:16px;border-radius:18px;border:2px solid ${picked?'#22c55e':'#cbd5e1'};background:${picked?'#f0fdf4':'#fff'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:1rem;font-weight:800;position:relative;">
+                ${picked?'<span style="position:absolute;top:8px;right:8px;background:#16a34a;color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;display:grid;place-items:center;">✓</span>':''}
+                <span style="font-size:2.8rem;line-height:1;">${item.icon}</span>
+                <span>${item.name}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
       </div>
     `;
@@ -536,15 +1014,16 @@ function renderStage(g){
   if(g.id==='familiar_faces'){
     return `
       <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="background:#fff;border:3px solid #f59e0b;border-radius:24px;padding:24px;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.06);margin-bottom:20px;">
-          <div style="font-size:4.5rem;line-height:1;">${g.target.icon}</div>
-          <div style="font-weight:800;color:#083727;font-size:1.2rem;margin-top:8px;">${gstr(glang,'ff_album')}</div>
+        <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:16px;">${g.prompt}</p>
+        <div style="background:linear-gradient(145deg,#ffffff,#fffbeb);border:3px solid #f59e0b;border-radius:24px;padding:22px 32px;display:inline-block;box-shadow:0 8px 20px rgba(245,158,11,0.14);margin-bottom:20px;">
+          <div style="font-size:4.6rem;line-height:1;">${g.target.icon}</div>
+          <div style="font-weight:800;color:#92400e;font-size:0.85rem;margin-top:10px;padding:3px 12px;border-radius:999px;background:#fef3c7;display:inline-block;">📸 ${gstr(glang,'ff_album')} • ${g.target.relation||''}</div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="face-answer" data-value="${c.id}" style="min-height:80px;padding:14px;border-radius:16px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-size:1rem;font-weight:700;color:#083727;">
-              ${c.name}
+            <button class="answer-button game-choice-tile" data-game-action="face-answer" data-value="${c.id}" style="min-height:80px;padding:14px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1rem;font-weight:800;">
+              <span style="font-size:1.7rem;">${c.icon||'🙂'}</span>
+              <span>${c.name}</span>
             </button>
           `).join('')}
         </div>
@@ -553,22 +1032,22 @@ function renderStage(g){
   }
   if(g.id==='which_changed'){
     return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
-          <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:18px;padding:16px;">
-            <div style="font-size:0.85rem;font-weight:800;color:#64748b;margin-bottom:10px;">${gstr(glang,'wc_before')}</div>
-            <div style="font-size:2.4rem;display:flex;justify-content:center;gap:12px;">${g.before.map(i=>`<span>${i}</span>`).join('')}</div>
+      <div style="text-align:center;max-width:580px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:16px;">${g.prompt}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;">
+          <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:20px;padding:16px;">
+            <div style="font-size:0.8rem;font-weight:800;color:#64748b;margin-bottom:10px;letter-spacing:0.06em;">${gstr(glang,'wc_before')}</div>
+            <div style="font-size:2.4rem;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">${g.before.map(i=>`<span style="background:#fff;padding:6px 10px;border-radius:12px;border:1px solid #e2e8f0;">${i}</span>`).join('')}</div>
           </div>
-          <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:18px;padding:16px;">
-            <div style="font-size:0.85rem;font-weight:800;color:#64748b;margin-bottom:10px;">${gstr(glang,'wc_now')}</div>
-            <div style="font-size:2.4rem;display:flex;justify-content:center;gap:12px;">${g.after.map(i=>`<span>${i}</span>`).join('')}</div>
+          <div style="background:#f0fdf4;border:2px solid #86efac;border-radius:20px;padding:16px;">
+            <div style="font-size:0.8rem;font-weight:800;color:#166534;margin-bottom:10px;letter-spacing:0.06em;">${gstr(glang,'wc_now')}</div>
+            <div style="font-size:2.4rem;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">${g.after.map((i,idx)=>`<span style="background:#fff;padding:6px 10px;border-radius:12px;border:1.5px solid ${idx===g.changedIdx?'#86efac':'#e2e8f0'};">${i}</span>`).join('')}</div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="which-changed-answer" data-value="${c.id}" style="min-height:56px;padding:14px 20px;border-radius:16px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-size:1.05rem;font-weight:700;color:#083727;text-align:left;">
-              👉 ${c.name}
+            <button class="answer-button game-choice-tile" data-game-action="which-changed-answer" data-value="${c.id}" style="min-height:60px;padding:14px 20px;border-radius:16px;font-size:1.02rem;font-weight:800;text-align:left;display:flex;align-items:center;gap:10px;">
+              <span>👉</span> <span>${c.name}</span>
             </button>
           `).join('')}
         </div>
@@ -577,12 +1056,12 @@ function renderStage(g){
   }
   if(g.id==='everyday_choices'){
     return `
-      <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.25rem;font-weight:700;color:#083727;margin-bottom:24px;">${g.prompt}</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;">
+      <div style="text-align:center;max-width:580px;margin:0 auto;">
+        <p class="game-instruction" style="font-size:1.2rem;font-weight:800;color:#083727;margin-bottom:22px;line-height:1.4;">${g.prompt}</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="everyday-answer" data-value="${c.id}" style="min-height:120px;padding:20px;border-radius:20px;border:2px solid #cbd5e1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:1.1rem;font-weight:700;">
-              <span style="font-size:3.5rem;line-height:1;">${c.icon}</span>
+            <button class="answer-button game-choice-tile" data-game-action="everyday-answer" data-value="${c.id}" style="min-height:122px;padding:20px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-size:1.05rem;font-weight:800;">
+              <span style="font-size:3.4rem;line-height:1;">${c.icon}</span>
               <span>${c.name}</span>
             </button>
           `).join('')}
@@ -593,15 +1072,15 @@ function renderStage(g){
   if(g.id==='sound_recognition'){
     return `
       <div style="text-align:center;max-width:540px;margin:0 auto;">
-        <p class="game-instruction" style="font-size:1.15rem;font-weight:700;color:#083727;margin-bottom:18px;">${g.prompt}</p>
-        <div style="background:#eff6ff;border:2px solid #93c5fd;border-radius:24px;padding:24px;display:inline-block;margin-bottom:20px;">
+        <p class="game-instruction" style="font-size:1.12rem;font-weight:800;color:#083727;margin-bottom:16px;">${g.prompt}</p>
+        <div class="sound-beacon-card" style="background:linear-gradient(145deg,#eff6ff,#dbeafe);border:2px solid #93c5fd;border-radius:24px;padding:22px 32px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px;box-shadow:0 8px 20px rgba(59,130,246,0.12);">
           <div style="font-size:4rem;line-height:1;">${g.soundIcon}</div>
-          <button class="primary-button" data-game-action="play-sound-again" style="margin-top:12px;padding:8px 18px;font-size:0.9rem;">${gstr(glang,'sr_listen')}</button>
+          <button class="primary-button btn-tactile" data-game-action="play-sound-again" data-sound="${g.soundId||'rain'}" style="padding:10px 22px;border-radius:999px;font-size:0.95rem;font-weight:800;">${gstr(glang,'sr_listen')}</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
           ${g.choices.map(c=>`
-            <button class="answer-button" data-game-action="sound-answer" data-value="${c.id}" style="min-height:56px;padding:14px 20px;border-radius:16px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;font-size:1.05rem;font-weight:700;color:#083727;display:flex;align-items:center;gap:12px;">
-              <span style="font-size:1.8rem;">${c.icon}</span>
+            <button class="answer-button game-choice-tile" data-game-action="sound-answer" data-value="${c.id}" style="min-height:60px;padding:14px 20px;border-radius:16px;font-size:1.04rem;font-weight:800;display:flex;align-items:center;gap:14px;">
+              <span style="font-size:1.85rem;">${c.icon}</span>
               <span>${c.name}</span>
             </button>
           `).join('')}
@@ -615,11 +1094,12 @@ function renderStage(g){
 function renderComplete(g,meta,t){
   const currIdx = GAMES.findIndex(item => item.id === g.id);
   const nextGame = currIdx !== -1 && currIdx + 1 < GAMES.length ? GAMES[currIdx + 1] : null;
-  const stars = g.result?.stars || Math.max(1, Math.min(3, Math.round((g.result?.accuracy || 0.8) * 3)));
+  const stars = g.result?.stars || Math.max(1, Math.min(3, Math.round((g.result?.accuracy || 0.85) * 3)));
   const starDisplay = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-  const newLevel = g.result?.newLevel || (g.level + 1);
-  const isLevelUp = g.result?.leveledUp || (stars >= 2);
-  const lang = gameLang();
+  const currentLevel = g.result?.currentLevel || g.level || 1;
+  const newLevel = g.result?.newLevel || Math.min(5, currentLevel + (stars >= 2 ? 1 : 0));
+  const isLevelUp = g.result?.leveledUp !== undefined ? g.result.leveledUp : (stars >= 2 && newLevel > currentLevel);
+  const lang = gameLang(g);
   const domainLabel = domainT(meta.domain, lang);
   const leadText = pick(lang, {
     en: `You gave ${domainLabel.toLowerCase()} a gentle stretch. That is enough for today.`,
@@ -631,19 +1111,26 @@ function renderComplete(g,meta,t){
     ne: `तपाईंले ${domainLabel}लाई कोमल व्यायाम गराउनुभयो। आजका लागि यति नै पर्याप्त छ।`
   });
 
+  const petals = ['🌸','✨','🪷','🍃','🌼','✨','🌸','🍃'];
+  const confettiHtml = `<div class="celebration-confetti" aria-hidden="true">${petals.map((p, i) => `<span class="confetti-petal confetti-petal--${i + 1}">${p}</span>`).join('')}</div>`;
+
   return `
     <section class="game-shell surface-page animate-fade">
-      <div class="game-stage" style="text-align:center;padding:32px 16px;">
-        <div class="celebration-hero" style="font-size:3.6rem;margin-bottom:8px;">🌸</div>
-        <div class="star-rating-banner" style="font-size:2.2rem;letter-spacing:6px;margin:0 0 10px 0;" aria-label="${stars} out of 3 stars earned">
+      <div class="game-stage celebration-stage" style="text-align:center;padding:30px 16px;position:relative;overflow:hidden;">
+        ${confettiHtml}
+        <div class="celebration-hero" style="font-size:3.8rem;margin-bottom:6px;">🌸</div>
+        <div class="star-rating-banner" style="font-size:2.3rem;letter-spacing:6px;margin:0 0 8px 0;" aria-label="${stars} out of 3 stars earned">
           ${starDisplay}
         </div>
-        <p class="eyebrow" style="color:#fe8c58;font-weight:800;">${pick(lang, { en: 'A joyful moment completed', as: 'আনন্দৰ মুহূৰ্ত সম্পূৰ্ণ', bn: 'আনন্দের মুহূর্ত সম্পূর্ণ', hi: 'आनंद का क्षण पूर्ण', pa: 'ਖੁਸ਼ੀ ਦਾ ਪਲ ਪੂਰਾ', ur: 'خوشی کا لمحہ مکمل', ne: 'खुसीको क्षण पूरा' })}</p>
-        <h1 class="display-title" style="font-size:1.8rem;color:#083727;margin:6px 0;">${t('wellDone') && t('wellDone') !== 'wellDone' ? t('wellDone') : pick(lang, { en: 'Well done', as: 'বঢ়িয়া হৈছে', bn: 'খুব ভালো হয়েছে', hi: 'बहुत बढ़िया', pa: 'ਬਹੁਤ ਵਧੀਆ', ur: 'بہت خوب', ne: 'धेरै राम्रो' })}.</h1>
-        <p class="lead" style="color:var(--muted);margin-bottom:16px;">${leadText}</p>
+        <p class="eyebrow" style="color:#c2410c;font-weight:800;">${pick(lang, { en: 'A joyful moment completed', as: 'আনন্দৰ মুহূৰ্ত সম্পূৰ্ণ', bn: 'আনন্দের মুহূর্ত সম্পূর্ণ', hi: 'आनंद का क्षण पूर्ण', pa: 'ਖੁਸ਼ੀ ਦਾ ਪਲ ਪੂਰਾ', ur: 'خوشی کا لمحہ مکمل', ne: 'खुसीको क्षण पूरा' })}</p>
+        <h1 class="display-title" style="font-size:1.85rem;color:#083727;margin:6px 0;">${t && t('wellDone') && t('wellDone') !== 'wellDone' ? t('wellDone') : pick(lang, { en: 'Well done', as: 'বঢ়িয়া হৈছে', bn: 'খুব ভালো হয়েছে', hi: 'बहुत बढ़िया', pa: 'ਬਹੁਤ ਵਧੀਆ', ur: 'بہت خوب', ne: 'धेरै राम्रो' })}.</h1>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.8rem;font-weight:800;margin:4px auto 10px;">
+          <span>${meta.icon || '🌿'}</span> <span>${domainLabel}</span>
+        </div>
+        <p class="lead" style="color:var(--muted);margin:0 auto 18px;max-width:460px;">${leadText}</p>
 
         ${g.mode === 'journey' ? `
-          <div class="journey-stage-complete-card" style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);border:2px solid #10b981;border-radius:18px;padding:14px 20px;margin:0 auto 20px auto;max-width:340px;box-shadow:0 6px 18px rgba(16,185,129,0.18);text-align:center;">
+          <div class="journey-stage-complete-card" style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);border:2px solid #10b981;border-radius:18px;padding:14px 20px;margin:0 auto 20px auto;max-width:360px;box-shadow:0 6px 18px rgba(16,185,129,0.18);text-align:center;">
             <div style="font-size:1.1rem;font-weight:900;color:#065f46;display:flex;align-items:center;justify-content:center;gap:8px;">
               <span>🗺️</span> <span>${pick(lang, { en: 'Journey Stage Completed!', as: 'স্মৃতি যাত্ৰাৰ স্তৰ সম্পূৰ্ণ!', bn: 'স্মৃতি পথের স্তর সম্পূর্ণ!', hi: 'स्मृति यात्रा चरण पूर्ण!', pa: 'ਯਾਦ ਮਾਰਗ ਦਾ ਪੜਾਅ ਪੂਰਾ!', ur: 'یاد کے سفر کا مرحلہ مکمل!', ne: 'स्मृति यात्रा चरण पूरा भयो!' })}</span>
             </div>
@@ -652,7 +1139,7 @@ function renderComplete(g,meta,t){
             </div>
           </div>
         ` : (isLevelUp ? `
-          <div class="level-up-card" style="background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border:2px solid #f59e0b;border-radius:18px;padding:14px 20px;margin:0 auto 20px auto;max-width:340px;box-shadow:0 6px 18px rgba(245,158,11,0.22);text-align:center;">
+          <div class="level-up-card" style="background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border:2px solid #f59e0b;border-radius:18px;padding:14px 20px;margin:0 auto 20px auto;max-width:360px;box-shadow:0 6px 18px rgba(245,158,11,0.22);text-align:center;">
             <div style="font-size:1.12rem;font-weight:900;color:#92400e;display:flex;align-items:center;justify-content:center;gap:8px;">
               <span>🎉</span> <span>${pick(lang, { en: `LEVEL UP! Advanced to Level ${newLevel}`, as: `স্তৰ বৃদ্ধি! ${newLevel} স্তৰলৈ উন্নীত`, bn: `লেভেল আপ! ${newLevel} স্তরে উন্নীত`, hi: `लेवल अप! स्तर ${newLevel} पर पहुँचे`, pa: `ਲੈਵਲ ਅੱਪ! ਪੱਧਰ ${newLevel} ਤੇ ਪਹੁੰਚੇ`, ur: `لیول اپ! درجہ ${newLevel} پر پہنچے`, ne: `लेभल अप! तह ${newLevel} मा पुग्नुभयो` })}</span>
             </div>
@@ -662,16 +1149,16 @@ function renderComplete(g,meta,t){
           </div>
         ` : `
           <div style="margin-bottom:16px;font-size:0.84rem;color:var(--muted);font-weight:600;">
-            ${pick(lang, { en: `Current: Level ${currentLevel} • Score 2+ stars on your next session to level up.`, as: `বৰ্তমান: স্তৰ ${currentLevel} • পৰৱৰ্তী স্তৰৰ বাবে ২+ তৰা লাভ কৰক।`, bn: `বর্তমান: স্তর ${currentLevel} • পরবর্তী স্তরের জন্য ২+ তারা পান।`, hi: `वर्तमान: स्तर ${currentLevel} • अगले स्तर के लिए 2+ स्टार पाएँ।`, pa: `ਮੌਜੂਦਾ: ਪੱਧਰ ${currentLevel} • ਅਗਲੇ ਪੱਧਰ ਲਈ 2+ ਸਿਤਾਰੇ ਲਓ।`, ur: `موجودہ: درجہ ${currentLevel} • اگلے درجہ کے لیے 2+ ستارے حاصل کریں۔`, ne: `वर्तमान: तह ${currentLevel} • अर्को तहका लागि २+ तारा पाउनुहोस्।` })}
+            ${pick(lang, { en: `Current: Level ${currentLevel} • Enjoy at your own gentle pace.`, as: `বৰ্তমান: স্তৰ ${currentLevel} • নিজৰ আৰামদায়ক গতিত খেলক।`, bn: `বর্তমান: স্তর ${currentLevel} • নিজের আরামদায়ক গতিতে খেলুন।`, hi: `वर्तमान: स्तर ${currentLevel} • अपनी शांत गति से आनंद लें।`, pa: `ਮੌਜੂਦਾ: ਪੱਧਰ ${currentLevel} • ਆਪਣੀ ਸ਼ਾਂਤ ਗਤੀ ਨਾਲ ਖੇਡੋ।`, ur: `موجودہ: درجہ ${currentLevel} • اپنی پرسکون رفتار سے لطف اٹھائیں۔`, ne: `वर्तमान: तह ${currentLevel} • आफ्नै शान्त গতিमा खेल्नुहोस्।` })}
           </div>
         `)}
 
-        <div class="metric-strip" style="display:flex;justify-content:center;gap:14px;margin-bottom:24px;">
-          <div class="metric" style="background:#e8f5ed;padding:12px 18px;border-radius:14px;"><strong>${Math.round(g.result.accuracy*100)}%</strong><span>${pick(lang, { en: 'Peaceful focus', as: 'শান্ত মনোযোগ', bn: 'শান্ত মনোযোগ', hi: 'शांत ध्यान', pa: 'ਸ਼ਾਂਤ ਧਿਆਨ', ur: 'پرسکון توجہ', ne: 'शान्त ध्यान' })}</span></div>
-          <div class="metric" style="background:#fff2e8;padding:12px 18px;border-radius:14px;"><strong>+${g.result.xp}</strong><span>${pick(lang, { en: 'Joy points', as: 'আনন্দ পইণ্ট', bn: 'আনন্দ পয়েন্ট', hi: 'आनंद पॉइंट', pa: 'ਖੁਸ਼ੀ ਪੁਆਇੰਟ', ur: 'خوشی پوائنٹ', ne: 'खुसी पोइन्ट' })}</span></div>
-          <div class="metric" style="background:#e8effc;padding:12px 18px;border-radius:14px;"><strong>${Math.round(g.result.completionMs/1000)}s</strong><span>${pick(lang, { en: 'Your pace', as: 'আপোনাৰ গতি', bn: 'আপনার গতি', hi: 'आपकी गति', pa: 'ਤੁਹਾਡੀ ਗਤੀ', ur: 'آپ کی رفتار', ne: 'तपाईंको गति' })}</span></div>
+        <div class="metric-strip" style="display:flex;justify-content:center;gap:14px;margin-bottom:24px;flex-wrap:wrap;">
+          <div class="metric" style="background:#e8f5ed;padding:12px 18px;border-radius:14px;min-width:105px;"><strong>${Math.round(g.result.accuracy*100)}%</strong><span>${pick(lang, { en: 'Peaceful focus', as: 'শান্ত মনোযোগ', bn: 'শান্ত মনোযোগ', hi: 'शांत ध्यान', pa: 'ਸ਼ਾਂਤ ਧਿਆਨ', ur: 'پرسکون توجہ', ne: 'शान्त ध्यान' })}</span></div>
+          <div class="metric" style="background:#fff2e8;padding:12px 18px;border-radius:14px;min-width:105px;"><strong>+${g.result.xp}</strong><span>${pick(lang, { en: 'Joy points', as: 'আনন্দ পইণ্ট', bn: 'আনন্দ পয়েন্ট', hi: 'आनंद पॉइंट', pa: 'ਖੁਸ਼ੀ ਪੁਆਇੰਟ', ur: 'خوشی پوائنٹ', ne: 'खुसी पोइन्ट' })}</span></div>
+          <div class="metric" style="background:#e8effc;padding:12px 18px;border-radius:14px;min-width:105px;"><strong>${Math.round(g.result.completionMs/1000)}s</strong><span>${pick(lang, { en: 'Your pace', as: 'আপোনাৰ গতি', bn: 'আপনার গতি', hi: 'आपकी गति', pa: 'ਤੁਹਾਡੀ ਗਤੀ', ur: 'آپ کی رفتار', ne: 'तपाईंको गति' })}</span></div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto;">
+        <div style="display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto;">
           ${g.mode === 'journey' ? `
             ${nextGame ? `
               <button class="primary-button btn-game-play" data-action="next-journey-level" data-game="${nextGame.id}" style="width:100%;background:#059669;border-color:#059669;color:#ffffff;font-size:1.02rem;font-weight:800;padding:14px;box-shadow:0 4px 14px rgba(5,150,105,0.3);cursor:pointer;border-radius:14px;">
@@ -702,13 +1189,29 @@ function renderComplete(g,meta,t){
 }
 
 function finish(g,success=true){
-  const completionMs=Math.max(1000,performance.now()-g.startAt),accuracy=Math.max(.2,Math.min(1,(g.correct+(success?1:0))/Math.max(1,g.attempts+1)));
+  const completionMs=Math.max(1000,performance.now()-g.startAt);
+  const rawAcc=(g.correct+(success?1:0))/Math.max(1,g.attempts+1);
+  // Memory Match exploration turns are natural discovery, never harshly penalized
+  const accuracy=g.id==='memory_match'
+    ? Math.max(0.85,Math.min(1,rawAcc+0.35))
+    : Math.max(.35,Math.min(1,rawAcc));
   return{...g,complete:true,correct:g.correct+(success?1:0),attempts:g.attempts+1,result:{accuracy,completionMs,xp:Math.round(20+accuracy*30)}};
 }
 
 export function reduceGame(g,action,value){
   const now=performance.now(),latency=now-g.turnStart,base={...g,turnStart:now,turnLatencies:[...g.turnLatencies,latency]};
-  const glang = gameLang();
+  const glang = gameLang(g);
+  const safeLevel = g.level || 1;
+
+  if(action==='game-hint'){
+    if(g.id==='weavers_loom'){
+      const needed=[];
+      g.target.forEach((tVal,idx)=>{if(g.cells[idx]!==tVal&&needed.length<2)needed.push(idx);});
+      return{...base,hintCells:needed,feedback:getGameHint(g),feedbackType:'rest'};
+    }
+    return{...base,feedback:getGameHint(g),feedbackType:'rest'};
+  }
+
   if(g.id==='smriti_path'){
     const steps=g.pathSteps||[];
     if(action==='path-continue'){
@@ -726,111 +1229,127 @@ export function reduceGame(g,action,value){
         if(idx>=steps.length)return finish(next,true);
         return next;
       }
-      const hearts=Math.max(1,g.hearts-1); // never drop below 1 — the elder always keeps going
+      const hearts=Math.max(1,g.hearts-1);
       return{...base,hearts,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'sp_hint'),feedbackType:'rest'};
     }
     return g;
   }
+
   if(action==='memory-flip'){
     if(g.pending||g.open.includes(value)||g.matched.includes(value))return g;
     const open=[...g.open,value];
     if(open.length<2)return{...base,open};
     const [a,b]=open.map(id=>g.cards.find(c=>c.id===id));
     if(a.asset===b.asset){
-      const matched=[...g.matched,a.id,b.id],next={...base,open:[],matched,attempts:g.attempts+1,correct:g.correct+1,errorStreak:0,feedback:gstr(glang,'mm_pair'),feedbackType:'good'};
+      const matched=[...g.matched,a.id,b.id];
+      const step=Math.min(g.totalSteps||2,Math.floor(matched.length/2)+1);
+      const next={...base,open:[],matched,step,attempts:g.attempts+1,correct:g.correct+1,errorStreak:0,feedback:gstr(glang,'mm_pair'),feedbackType:'good'};
       return matched.length===g.cards.length?finish(next,true):next;
     }
-    return{...base,open,pending:true,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'mm_mismatch')};
+    return{...base,open,pending:true,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'mm_mismatch'),feedbackType:'rest'};
   }
   if(action==='memory-resolve')return{...g,open:[],pending:false,feedback:''};
+
   if(action==='sequence-tap'){
     const input=[...g.input,value],expected=g.notes[input.length-1];
-    if(value!==expected)return{...base,input:[],attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'sq_replay')};
-    if(input.length===g.notes.length)return finish({...base,input,correct:g.correct+1,attempts:g.attempts+1},true);
-    return{...base,input,feedback:gstr(glang,'sq_right'),feedbackType:'good'};
+    if(value!==expected)return{...base,input:[],step:1,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'sq_replay'),feedbackType:'rest'};
+    if(input.length===g.notes.length)return finish({...base,input,step:g.notes.length,correct:g.correct+1,attempts:g.attempts+1},true);
+    return{...base,input,step:input.length+1,feedback:gstr(glang,'sq_right'),feedbackType:'good'};
   }
+
   if(action==='object-answer'){
     const ok=value===g.target[0];
     const descKey='ob_desc_'+g.target[0];
     const desc=gstr(glang,descKey)||g.target[2];
-    return ok?finish({...base,attempts:g.attempts,feedback:desc},true):{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'ob_hint')};
+    if(!ok){
+      return{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'ob_hint'),feedbackType:'rest'};
+    }
+    const nextIdx=(g.roundIdx||0)+1;
+    const total=g.totalSteps||1;
+    if(nextIdx>=total||!g.queue||!g.queue[nextIdx]){
+      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:desc,feedbackType:'good'},true);
+    }
+    const nextTarget=g.queue[nextIdx];
+    const distCount=Math.min(OBJECTS.length-1,Math.max(1,safeLevel+1));
+    const options=shuffle([nextTarget,...shuffle(OBJECTS.filter(o=>o[0]!==nextTarget[0])).slice(0,distCount)]);
+    return{
+      ...base,
+      roundIdx:nextIdx,
+      step:nextIdx+1,
+      target:nextTarget,
+      options,
+      correct:g.correct+1,
+      attempts:g.attempts+1,
+      errorStreak:0,
+      feedback:gstr(glang,'ob_round_good'),
+      feedbackType:'good'
+    };
   }
+
   if(action==='routine-choose'){
+    const hasStep4=!!g.hasStep4;
     if(g.step===1){
       if(value==='boil_water'){
-        const nextSlots=[
-          {id:1,title:gstr(glang,'rt_slot_1'),text:gstr(glang,'rt_slot_boil_done'),filled:true},
-          {id:2,title:gstr(glang,'rt_slot_2'),text:gstr(glang,'rt_slot_empty'),filled:false},
-          {id:3,title:gstr(glang,'rt_slot_3'),text:gstr(glang,'rt_slot_empty'),filled:false}
-        ];
-        return{
-          ...base,
-          step:2,
-          targetPrompt:gstr(glang,'rt_target_2'),
-          slots:nextSlots,
-          choices:[
-            {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3},
-            {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2}
-          ],
-          feedback:gstr(glang,'rt_fb_boil'),
-          feedbackType:'good',
-          correct:g.correct+1
-        };
-      } else {
-        return{
-          ...base,
-          attempts:g.attempts+1,
-          feedback:gstr(glang,'rt_fb_waterfirst'),
-          feedbackType:'rest'
-        };
+        const nextSlots=g.slots.map(s=>s.id===1?{...s,text:gstr(glang,'rt_slot_boil_done'),filled:true}:s);
+        const choices=safeLevel>=2
+          ? shuffle([
+              {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3},
+              {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2},
+              {id:'cold_ice',icon:'🧊',text:gstr(glang,'rt_c_cold'),order:9}
+            ])
+          : [
+              {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3},
+              {id:'tea_leaves',icon:'🍃',text:gstr(glang,'rt_c_tealeaves'),order:2}
+            ];
+        return{...base,step:2,targetPrompt:gstr(glang,'rt_target_2'),slots:nextSlots,choices,feedback:gstr(glang,'rt_fb_boil'),feedbackType:'good',correct:g.correct+1,attempts:g.attempts+1};
       }
+      return{...base,attempts:g.attempts+1,feedback:gstr(glang,'rt_fb_waterfirst'),feedbackType:'rest'};
     }
     if(g.step===2){
       if(value==='tea_leaves'){
-        const nextSlots=[
-          {id:1,title:gstr(glang,'rt_slot_1'),text:gstr(glang,'rt_slot_boil_done'),filled:true},
-          {id:2,title:gstr(glang,'rt_slot_2'),text:gstr(glang,'rt_slot_leaves_done'),filled:true},
-          {id:3,title:gstr(glang,'rt_slot_3'),text:gstr(glang,'rt_slot_empty'),filled:false}
-        ];
-        return{
-          ...base,
-          step:3,
-          targetPrompt:gstr(glang,'rt_target_3'),
-          slots:nextSlots,
-          choices:[
-            {id:'strain_cup',icon:'☕',text:gstr(glang,'rt_c_strain'),order:4},
-            {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3}
-          ],
-          feedback:gstr(glang,'rt_fb_leaves'),
-          feedbackType:'good',
-          correct:g.correct+1
-        };
-      } else {
-        return{
-          ...base,
-          attempts:g.attempts+1,
-          feedback:gstr(glang,'rt_fb_leavesfirst'),
-          feedbackType:'rest'
-        };
+        const nextSlots=g.slots.map(s=>s.id===2?{...s,text:gstr(glang,'rt_slot_leaves_done'),filled:true}:s);
+        const choices=hasStep4
+          ? shuffle([
+              {id:'strain_cup',icon:'☕',text:gstr(glang,'rt_c_strain'),order:3},
+              {id:'cold_ice',icon:'🧊',text:gstr(glang,'rt_c_cold'),order:9}
+            ])
+          : [
+              {id:'strain_cup',icon:'☕',text:gstr(glang,'rt_c_strain'),order:4},
+              {id:'milk_sugar',icon:'🥛',text:gstr(glang,'rt_c_milk'),order:3}
+            ];
+        return{...base,step:3,targetPrompt:gstr(glang,'rt_target_3'),slots:nextSlots,choices,feedback:gstr(glang,'rt_fb_leaves'),feedbackType:'good',correct:g.correct+1,attempts:g.attempts+1};
       }
+      return{...base,attempts:g.attempts+1,feedback:gstr(glang,'rt_fb_leavesfirst'),feedbackType:'rest'};
     }
     if(g.step===3){
       if(value==='milk_sugar'||value==='strain_cup'){
-        const nextSlots=[
-          {id:1,title:gstr(glang,'rt_slot_1'),text:gstr(glang,'rt_slot_boil_done'),filled:true},
-          {id:2,title:gstr(glang,'rt_slot_2'),text:gstr(glang,'rt_slot_leaves_done'),filled:true},
-          {id:3,title:gstr(glang,'rt_slot_3'),text:gstr(glang,'rt_slot_serve_done'),filled:true}
-        ];
-        const finished={
-          ...base,
-          step:3,
-          targetPrompt:gstr(glang,'rt_target_done'),
-          slots:nextSlots,
-          feedback:gstr(glang,'rt_target_done'),
-          feedbackType:'good'
-        };
-        return finish(finished,true);
+        const nextSlots=g.slots.map(s=>s.id===3?{...s,text:gstr(glang,'rt_slot_serve_done'),filled:true}:s);
+        if(hasStep4){
+          return{
+            ...base,
+            step:4,
+            targetPrompt:gstr(glang,'rt_target_4'),
+            slots:nextSlots,
+            choices:shuffle([
+              {id:'serve_pitha',icon:'🥟',text:gstr(glang,'rt_c_pitha'),order:4},
+              {id:'cold_ice',icon:'🧊',text:gstr(glang,'rt_c_cold'),order:9}
+            ]),
+            feedback:gstr(glang,'rt_fb_leaves'),
+            feedbackType:'good',
+            correct:g.correct+1,
+            attempts:g.attempts+1
+          };
+        }
+        return finish({...base,step:3,targetPrompt:gstr(glang,'rt_target_done'),slots:nextSlots,feedback:gstr(glang,'rt_target_done'),feedbackType:'good'},true);
       }
+      return{...base,attempts:g.attempts+1,feedback:gstr(glang,'rt_fb_almost'),feedbackType:'rest'};
+    }
+    if(g.step===4){
+      if(value==='serve_pitha'){
+        const nextSlots=g.slots.map(s=>s.id===4?{...s,text:gstr(glang,'rt_slot_pitha_done'),filled:true}:s);
+        return finish({...base,step:4,targetPrompt:gstr(glang,'rt_target_done'),slots:nextSlots,feedback:gstr(glang,'rt_target_done'),feedbackType:'good'},true);
+      }
+      return{...base,attempts:g.attempts+1,feedback:gstr(glang,'rt_fb_almost'),feedbackType:'rest'};
     }
   }
   if(action==='routine-move'){
@@ -841,18 +1360,28 @@ export function reduceGame(g,action,value){
   }
   if(action==='routine-check'){
     const ok=g.order.every((x,i)=>x===ROUTINE[i]);
-    return ok?finish(base,true):{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'rt_fb_almost')};
+    return ok?finish(base,true):{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'rt_fb_almost'),feedbackType:'rest'};
   }
+
   if(action==='music-answer'){
-    return value===g.target?finish(base,true):{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,'mu_hint')};
+    if(value!==g.target){
+      return{...base,attempts:g.attempts+1,errorStreak:g.errorStreak+1,feedback:gstr(glang,g.hintKey||'mu_hint'),feedbackType:'rest'};
+    }
+    const nextIdx=(g.roundIdx||0)+1;
+    const total=g.totalSteps||1;
+    if(nextIdx>=total)return finish({...base,correct:g.correct+1,attempts:g.attempts+1},true);
+    const nextRound=buildMusicRound(nextIdx,safeLevel,glang);
+    return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'mu_round_good'),feedbackType:'good'};
   }
+
   if(action==='loom-toggle'){
     const cells=[...g.cells],i=Number(value);
     cells[i]=cells[i]?0:1;
-    return{...g,cells,feedback:''};
+    const hintCells=(g.hintCells||[]).filter(h=>h!==i);
+    return{...g,cells,hintCells,feedback:''};
   }
   if(action==='loom-reset'){
-    return{...g,cells:Array(25).fill(0),feedback:''};
+    return{...g,cells:Array(25).fill(0),hintCells:[],feedback:''};
   }
   if(action==='loom-check'){
     const ok=g.cells.every((v,i)=>v===g.target[i]);
@@ -869,26 +1398,35 @@ export function reduceGame(g,action,value){
       feedbackType:'rest'
     };
   }
+
   if(action==='difference-tap'){
-    if(value==='flower'){
-      const nextFound=['flower'];
-      const next={
-        ...base,
-        differencesFound:nextFound,
-        correct:g.correct+1,
-        feedback:gstr(glang,'df_found'),
-        feedbackType:'good'
-      };
-      return finish(next,true);
-    } else {
+    const targets=g.diffTargets||['flower'];
+    const found=g.differencesFound||[];
+    if(targets.includes(value)){
+      if(found.includes(value))return g;
+      const nextFound=[...found,value];
+      if(nextFound.length>=targets.length){
+        return finish({...base,differencesFound:nextFound,step:targets.length,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'df_found'),feedbackType:'good'},true);
+      }
       return{
         ...base,
+        differencesFound:nextFound,
+        step:nextFound.length+1,
+        correct:g.correct+1,
         attempts:g.attempts+1,
-        feedback:gstr(glang,'df_hint'),
-        feedbackType:'rest'
+        errorStreak:0,
+        feedback:gstr(glang,'df_step_good'),
+        feedbackType:'good'
       };
     }
+    return{
+      ...base,
+      attempts:g.attempts+1,
+      feedback:gstr(glang,'df_hint'),
+      feedbackType:'rest'
+    };
   }
+
   if(action==='bloom-touch'){
     const swaras=['sa','re','ga','ma','pa','dha','ni'];
     const flowers=['🌸','🌺','🪷','🌼','🌷'];
@@ -898,72 +1436,145 @@ export function reduceGame(g,action,value){
     const PAD_NAME_KEY={'Tea Bush':'bg_name_tea','Morning Dew':'bg_name_dew','Lotus Pond':'bg_name_lotus','Kopou Branch':'bg_name_orchid'};
     const padKey=PAD_NAME_KEY[value];
     const padLabel=padKey?gstr(glang,padKey):(value||gstr(glang,'bg_name_default'));
-    const blossoms=[...(g.blossoms||[]),{id:Date.now(),flower,swara,label:padLabel}];
+    const blossoms=[...(g.blossoms||[]),{id:Date.now()+idx,flower,swara,label:padLabel}];
     const next={
       ...base,
       blossoms,
+      step:Math.min(5,blossoms.length),
       correct:g.correct+1,
       feedback:gstr(glang,'bg_bloom').replace('{swara}',swara.toUpperCase()),
       feedbackType:'good'
     };
-    if(blossoms.length>=5){
+    if(blossoms.length>=6){
       return finish(next,true);
     }
     return next;
   }
-  if(action==='everyday-answer'){
-    if(value==='cup'){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'ec_good'),feedbackType:'good'},true);
-    }
-    return{...base,attempts:g.attempts+1,feedback:gstr(glang,'ec_retry'),feedbackType:'rest'};
+  if(action==='bloom-complete'){
+    return finish(base,true);
   }
+
+  if(action==='everyday-answer'){
+    const expectedId=g.correctId||'cup';
+    if(value===expectedId){
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'ec_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildEverydayRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'ec_round_good'),feedbackType:'good'};
+    }
+    return{...base,attempts:g.attempts+1,feedback:gstr(glang,g.retryKey||'ec_retry'),feedbackType:'rest'};
+  }
+
   if(action==='picture-answer'){
     if(value===g.target?.id){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'pm_good'),feedbackType:'good'},true);
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'pm_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildPictureMatchRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'pm_round_good'),feedbackType:'good'};
     }
     return{...base,attempts:g.attempts+1,feedback:gstr(glang,'pm_retry'),feedbackType:'rest'};
   }
+
   if(action==='find-object-answer'){
     if(value===g.target?.id){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'fo_good'),feedbackType:'good'},true);
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'fo_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildFindObjectRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'fo_round_good'),feedbackType:'good'};
     }
     return{...base,attempts:g.attempts+1,feedback:gstr(glang,'fo_retry'),feedbackType:'rest'};
   }
+
+  if(action==='remember-ready'){
+    return{...base,phase:'recall',feedback:''};
+  }
+  if(action==='remember-peek'){
+    return{...base,phase:'study',feedback:''};
+  }
   if(action==='remember-answer'){
     if(value===g.target?.id){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'rp_good'),feedbackType:'good'},true);
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'rp_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildRememberRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'rp_round_good'),feedbackType:'good'};
     }
     return{...base,attempts:g.attempts+1,feedback:gstr(glang,'rp_retry'),feedbackType:'rest'};
   }
+
   if(action==='sort-select'){
+    const targetCat=g.targetCategory||'kitchen';
+    const needed=g.neededCount||2;
     const item=g.items?.find(i=>i.id===value);
-    if(item?.category==='kitchen'){
+    if(item?.category===targetCat){
+      if((g.selected||[]).includes(value))return g;
       const selected=[...(g.selected||[]),value];
-      if(selected.length>=2){
-        return finish({...base,selected,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'so_win'),feedbackType:'good'},true);
+      if(selected.length>=needed){
+        const nextIdx=(g.roundIdx||0)+1;
+        const total=g.totalSteps||1;
+        if(nextIdx>=total){
+          return finish({...base,selected,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'so_win'),feedbackType:'good'},true);
+        }
+        const nextRound=buildSortRound(nextIdx,safeLevel,glang);
+        return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'so_round_good'),feedbackType:'good'};
       }
-      return{...base,selected,correct:g.correct+1,feedback:gstr(glang,'so_good'),feedbackType:'good'};
+      return{...base,selected,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,g.goodKey||'so_good'),feedbackType:'good'};
     }
-    return{...base,attempts:g.attempts+1,feedback:gstr(glang,'so_retry'),feedbackType:'rest'};
+    return{...base,attempts:g.attempts+1,feedback:gstr(glang,g.retryKey||'so_retry'),feedbackType:'rest'};
   }
+
   if(action==='face-answer'){
     if(value===g.target?.id){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'ff_good'),feedbackType:'good'},true);
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'ff_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildFacesRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'ff_round_good'),feedbackType:'good'};
     }
-    return{...base,attempts:g.attempts+1,feedback:gstr(glang,'ff_retry'),feedbackType:'rest'};
+    return{...base,attempts:g.attempts+1,feedback:gstr(glang,g.retryKey||'ff_retry'),feedbackType:'rest'};
   }
+
   if(action==='which-changed-answer'){
-    if(value==='cup_changed'){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'wc_good'),feedbackType:'good'},true);
+    const expected=g.correctId||'cup_changed';
+    if(value===expected){
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'wc_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildWhichChangedRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'wc_round_good'),feedbackType:'good'};
     }
     return{...base,attempts:g.attempts+1,feedback:gstr(glang,'wc_retry'),feedbackType:'rest'};
   }
+
   if(action==='sound-answer'){
-    if(value==='rain'){
-      return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,'sr_good'),feedbackType:'good'},true);
+    const expected=g.soundId||'rain';
+    if(value===expected){
+      const nextIdx=(g.roundIdx||0)+1;
+      const total=g.totalSteps||1;
+      if(nextIdx>=total){
+        return finish({...base,correct:g.correct+1,attempts:g.attempts+1,feedback:gstr(glang,g.goodKey||'sr_good'),feedbackType:'good'},true);
+      }
+      const nextRound=buildSoundRound(nextIdx,safeLevel,glang);
+      return{...base,...nextRound,roundIdx:nextIdx,step:nextIdx+1,correct:g.correct+1,attempts:g.attempts+1,errorStreak:0,feedback:gstr(glang,'sr_round_good'),feedbackType:'good'};
     }
-    return{...base,attempts:g.attempts+1,feedback:gstr(glang,'sr_retry'),feedbackType:'rest'};
+    return{...base,attempts:g.attempts+1,feedback:gstr(glang,g.retryKey||'sr_retry'),feedbackType:'rest'};
   }
+
   return g;
 }
 
