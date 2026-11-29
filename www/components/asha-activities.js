@@ -1,50 +1,19 @@
 // asha-activities.js — ASHA Daily Routine & Patient Schedule Tracker
 import { getDailySummary, getAllActivityEvents } from '../services/activity-tracker.js';
-import { tasksFor, patientFor } from '../services/care-records.js';
+import { tasksFor, patientFor, localizeTask } from '../services/care-records.js';
 import { normLang, pick } from '../services/language.js';
 
 const escape = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[c]);
 
-function renderSparkline(points = [76, 82, 80, 85, 84, 89, 88]) {
-  const min = Math.min(...points, 50);
-  const max = Math.max(...points, 100);
-  const width = 280;
-  const height = 55;
-  const pad = 12;
-  const step = (width - 2 * pad) / (points.length - 1);
-  
-  const coords = points.map((val, idx) => {
-    const x = pad + idx * step;
-    const y = height - pad - ((val - min) / (max - min || 1)) * (height - 2 * pad);
-    return { x: Math.round(x), y: Math.round(y), val };
-  });
-
-  const lineD = coords.reduce((acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`, '');
-  const areaD = `${lineD} L ${coords[coords.length - 1].x} ${height} L ${coords[0].x} ${height} Z`;
-
-  return `
-    <svg viewBox="0 0 ${width} ${height}" style="width:100%;height:55px;overflow:visible;" aria-hidden="true">
-      <defs>
-        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#059669" stop-opacity="0.25"/>
-          <stop offset="100%" stop-color="#059669" stop-opacity="0.0"/>
-        </linearGradient>
-      </defs>
-      <path d="${areaD}" fill="url(#sparkGrad)"/>
-      <path d="${lineD}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      ${coords.map(pt => `<circle cx="${pt.x}" cy="${pt.y}" r="3.5" fill="#ffffff" stroke="#059669" stroke-width="2"/>`).join('')}
-    </svg>
-  `;
-}
-
 export function renderAshaActivities(state) {
   const lang = normLang(state?.preferences?.language || 'en');
   const pk = (m) => pick(lang, m);
+  const dateLocale = { en: 'en-IN', as: 'as-IN', bn: 'bn-IN', hi: 'hi-IN', pa: 'pa-IN', ur: 'ur-PK', ne: 'ne-NP' }[lang] || 'en-IN';
   const records = state.careRecords || { patients: [], tasks: [], memories: [], activities: [] };
   const patients = records.patients || [];
   const selectedId = state.selectedPatientId || patients[0]?.id || 'elder_001';
   const patient = patientFor(records, selectedId) || patients[0] || { id: selectedId, name: 'Patient' };
-  const tasks = tasksFor(records, selectedId);
+  const tasks = tasksFor(records, selectedId).map(t => localizeTask(t, lang));
   const done = tasks.filter(t => t.status === 'done').length;
   const total = tasks.length;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -53,13 +22,12 @@ export function renderAshaActivities(state) {
   const patientId = patient.id || 'default';
   const dailySummary = getDailySummary(patientId);
   const allEvents = getAllActivityEvents(patientId);
-  const todayGames = allEvents.filter(e => e.activityType === 'game' && e.status === 'COMPLETED' && (e.startTime || '').startsWith(new Date().toISOString().split('T')[0])).length;
-  const todayStories = allEvents.filter(e => e.activityType === 'story' && e.status === 'COMPLETED' && (e.startTime || '').startsWith(new Date().toISOString().split('T')[0])).length;
+  const todayPrefix = new Date().toISOString().split('T')[0];
+  const todayGames = allEvents.filter(e => e.activityType === 'game' && e.status === 'COMPLETED' && (e.startTime || '').startsWith(todayPrefix)).length;
+  const todayStories = allEvents.filter(e => e.activityType === 'story' && e.status === 'COMPLETED' && (e.startTime || '').startsWith(todayPrefix)).length;
 
   const abhaId = patient.abhaId || '14-8921-4402-9812';
   const abhaAddress = patient.abhaAddress || `${(patient.preferredName || patient.name || 'aita').toLowerCase().replace(/[^a-z0-9]/g, '')}@abdm`;
-  const sparkPoints = [76, 82, 80, 85, 84, 89, dailySummary.avgGameAccuracy || 88];
-  const trendDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   const hour = new Date().getHours();
   const greeting = hour < 12
@@ -113,31 +81,7 @@ export function renderAshaActivities(state) {
         </div>
       </div>
 
-      <!-- 7-Day Cognitive Stability Trendline -->
-      <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px rgba(8,55,39,0.05);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div>
-            <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#083727;display:flex;align-items:center;gap:8px;">
-              <span>📈</span>
-              <span>${pk({ en: '7-Day Cognitive Engagement Trend', as: '৭ দিনৰ স্মৃতি স্থিৰতা ধাৰা', bn: '৭ দিনের স্মৃতি স্থিরতা ধারা', hi: '७ दिवसीय संज्ञानात्मक स्थिरता रुझान', pa: '7 ਦਿਨਾਂ ਦਾ ਮਾਨਸਿਕ ਰੁਝਾਨ', ur: '7 روزہ ذہنی رجحان', ne: '७ दिने मानसिक स्थिरता प्रवृत्ति' })}</span>
-            </h3>
-            <p style="margin:2px 0 0;font-size:0.78rem;color:#64748b;">${pk({ en: 'Steady non-diagnostic engagement trajectory', as: 'স্থিৰ আৰু শান্ত অংশগ্ৰহণ পথ', bn: 'স্থির ও শান্ত অংশগ্রহণ গতিপথ', hi: 'स्थिर और शांत जुड़ाव मार्ग', pa: 'ਸਥਿਰ ਅਤੇ ਸ਼ਾਂਤ ਜੁੜਾਅ ਮਾਰਗ', ur: 'مستحکم اور پرسکون شمولیت', ne: 'स्थिर र शान्त सहभागिता मार्ग' })}</p>
-          </div>
-          <div style="text-align:right;">
-            <span style="font-size:0.75rem;font-weight:800;background:#f0fdf4;color:#059669;border:1px solid #86efac;padding:3px 10px;border-radius:999px;">
-              ${pk({ en: 'Steady Rhythm', as: 'সুস্থিৰ ছন্দ', bn: 'সুস্থির ছন্দ', hi: 'सुस्थिर लय', pa: 'ਸਥਿਰ ਤਾਲ', ur: 'مستحکم آہنگ', ne: 'सुस्थिर लय' })}
-            </span>
-          </div>
-        </div>
-        <div style="padding:10px 0 6px;">
-          ${renderSparkline(sparkPoints)}
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;color:#94a3b8;padding:0 8px;border-top:1px solid #f1f5f9;margin-top:6px;padding-top:8px;">
-          ${trendDays.map((d, i) => `<span>${d} (${sparkPoints[i]}%)</span>`).join('')}
-        </div>
-      </div>
-
-      <!-- ABHA Digital Health Passport Preview Card -->
+      <!-- Health Passport Card -->
       <div style="background:linear-gradient(135deg,#064e3b 0%,#042f24 100%);border-radius:20px;padding:20px;color:#ffffff;margin-bottom:20px;box-shadow:0 6px 20px rgba(6,78,59,0.18);position:relative;overflow:hidden;">
         <div style="position:absolute;right:-20px;bottom:-20px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,255,255,0.1),transparent 70%);pointer-events:none;"></div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
@@ -200,7 +144,7 @@ export function renderAshaActivities(state) {
         ${allEvents.length > 0 ? `<div style="display:flex;flex-direction:column;gap:8px;">
           ${allEvents.slice(-8).reverse().map(ev => {
             const d = new Date(ev.completionTime || ev.startTime);
-            const time = d.toLocaleDateString('en-IN', {day:'numeric',month:'short'}) + ' at ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+            const time = d.toLocaleDateString(dateLocale, {day:'numeric',month:'short'}) + ' · ' + d.toLocaleTimeString(dateLocale, {hour:'2-digit',minute:'2-digit'});
             const icon = ev.activityType === 'game' ? '🧠' : ev.activityType === 'story' ? '📖' : ev.activityType === 'companion' ? '🐦' : '📋';
             return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f8fafc;border-radius:10px;">
               <span style="font-size:18px;">${icon}</span>
