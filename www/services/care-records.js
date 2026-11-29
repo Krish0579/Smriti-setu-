@@ -30,13 +30,12 @@ export const createStarterRecords = () => ({
     { id: 'task_call', patientId: 'elder_001', title: 'Call Pranab', detail: 'A familiar voice can make the afternoon brighter.', due: '17:00', repeat: 'daily', status: 'open', createdAt: now() }
   ],
   memories: [
-    { id: 'memory_tea', patientId: 'elder_001', title: 'Morning red tea', person: 'Our family', relationship: 'Home ritual', place: 'Home veranda', period: 'Every morning', story: 'A warm cup of red tea, shared slowly while the day begins.', image: 'assets/tea-cup.jpg', category: 'Everyday moments', published: true, createdAt: now() },
-    { id: 'memory_japi', patientId: 'elder_001', title: 'The Japi from Bihu', person: 'Family', relationship: 'Celebration', place: 'Assam', period: 'Bohag', story: 'The japi reminds us of music, visitors, and a bright spring celebration.', image: 'assets/japi.jpg', category: 'Celebrations', published: true, createdAt: now() },
-    { id: 'memory_xorai', patientId: 'elder_001', title: 'Serving on the Xorai', person: 'Grandmother', relationship: 'Family tradition', place: 'Festival pavilion', period: 'Festivals', story: 'A shining xorai, offered with both hands, always brought the family closer together during festivals.', image: 'assets/xorai.jpg', category: 'Festivals', published: true, createdAt: now() },
-    { id: 'memory_gamosa', patientId: 'elder_001', title: 'The soft Gamosa', person: 'Aunt', relationship: 'Handwoven gift', place: 'Home', period: 'Weaving season', story: 'Every gamosa carried a family story — threads dyed by hand, woven with care, and given with love.', image: 'assets/gamosa.jpg', category: 'Handcrafts', published: true, createdAt: now() },
-    { id: 'memory_dhol', patientId: 'elder_001', title: 'Rhythm of the Dhol', person: 'Uncle', relationship: 'Festival drummer', place: 'Village square', period: 'Harvest season', story: 'The deep beat of the dhol meant songs, laughter, and everyone moving to the same warm rhythm.', image: 'assets/dhol.jpg', category: 'Music & dance', published: true, createdAt: now() },
-    { id: 'memory_flute', patientId: 'elder_001', title: 'A flute by the river', person: 'Old friend', relationship: 'Evening companion', place: 'Riverbank', period: 'Summer evenings', story: 'Evenings by the river were quiet, except for a gentle flute song carried on the breeze.', image: 'assets/flute.jpg', category: 'Everyday moments', published: true, createdAt: now() },
-    { id: 'memory_shankha', patientId: 'elder_001', title: 'The morning conch', person: 'Mother', relationship: 'Daily ritual', place: 'Prayer room', period: 'Every dawn', story: 'The soft glow of the morning conch shell marked the start of a calm, blessed day.', image: 'assets/shankha.jpg', category: 'Rituals', published: true, createdAt: now() }
+    { id: 'memory_home', patientId: 'elder_001', title: 'Childhood Home in Tezpur', person: 'Parents & Grandparents', relationship: 'Family home', place: 'Tezpur veranda', period: '1962', story: 'The cool veranda where we sat together on woven shitolpati mats in gentle morning light.', image: 'assets/shitolpati.jpg', category: 'Family memories', published: true, createdAt: now() },
+    { id: 'memory_tea', patientId: 'elder_001', title: 'Morning Red Tea Ritual', person: 'Our family', relationship: 'Home ritual', place: 'Home veranda', period: 'Every morning', story: 'Warm cup of ginger red tea brewed fresh at sunrise beside dewy garden leaves.', image: 'assets/tea-cup.jpg', category: 'Everyday moments', published: true, createdAt: now() },
+    { id: 'memory_japi', patientId: 'elder_001', title: 'The Japi by the River', person: 'Family', relationship: 'Celebration', place: 'Brahmaputra bank', period: 'Bohag', story: 'Our handwoven Japi resting gently on the boat as golden evening sunbeams glowed over the river.', image: 'assets/japi.jpg', category: 'Celebrations', published: true, createdAt: now() },
+    { id: 'memory_xorai', patientId: 'elder_001', title: 'Serving on the Xorai', person: 'Grandmother', relationship: 'Family tradition', place: 'Courtyard', period: 'Festivals', story: 'A gleaming brass Xorai adorned with fresh betel leaves and jasmine blossoms offered in warmth and grace.', image: 'assets/xorai.jpg', category: 'Festivals', published: true, createdAt: now() },
+    { id: 'memory_gamosa', patientId: 'elder_001', title: 'The Handwoven Gamosa', person: 'Aunt', relationship: 'Handwoven gift', place: 'Home loom', period: 'Weaving season', story: 'Soft white cotton woven on the family loom with crimson phool patterns, crafted with care and love.', image: 'assets/gamosa.jpg', category: 'Handcrafts', published: true, createdAt: now() },
+    { id: 'memory_dhol', patientId: 'elder_001', title: 'Bihu Dhol & Orchids', person: 'Uncle', relationship: 'Festival drummer', place: 'Village courtyard', period: 'Spring', story: 'The joyful beat of the wooden Bihu dhol beside fragrant purple Kopou orchids in golden spring light.', image: 'assets/dhol.jpg', category: 'Music & dance', published: true, createdAt: now() }
   ],
   activities: [],
   alerts: [],
@@ -92,6 +91,29 @@ export function saveCareRecords(store, records) {
   const value = normalise(records);
   store.set(RECORD_KEY, value);
   return value;
+}
+
+export function localizeTask(task, lang = 'en') {
+  if (!task || typeof task !== 'object') return task;
+  const short = String(lang || 'en').trim().toLowerCase().split('-')[0];
+  const pickT = (m) => (m && m[short] !== undefined ? m[short] : m.en);
+  const STARTERS = {
+    task_water: {
+      title: { en: 'Drink a glass of water', as: 'এগিলাচ পানী খাওক', bn: 'এক গ্লাস জল খান', hi: 'एक गिलास पानी पिएँ', pa: 'ਇੱਕ ਗਿਲਾਸ ਪਾਣੀ ਪੀਓ', ur: 'ایک گلاس پانی پئیں', ne: 'एक गिलास पानी पिउनुहोस्' },
+      detail: { en: 'A gentle pause for a sip of water.', as: 'পানী খোৱাৰ বাবে অলপ বিৰতি।', bn: 'জল খাওয়ার জন্য একটু বিরতি।', hi: 'पानी पीने के लिए थोड़ा विराम।', pa: 'ਪਾਣੀ ਪੀਣ ਲਈ ਥੋੜ੍ਹਾ ਰੁਕੋ।', ur: 'پانی پینے کے لیے تھوڑا توقف۔', ne: 'पानी पिउनका लागि एकछिन विश्राम।' }
+    },
+    task_medicine: {
+      title: { en: 'Morning medicine', as: 'পুৱাৰ দৰব', bn: 'সকালের ওষুধ', hi: 'सुबह की दवा', pa: 'ਸਵੇਰ ਦੀ ਦਵਾਈ', ur: 'صبح کی دوا', ne: 'बिहानको औषधि' },
+      detail: { en: 'Take only as your family or clinician has arranged.', as: 'চিকিৎসক বা পৰিয়ালৰ নিৰ্দেশ মতেই লওক।', bn: 'পরিবার বা চিকিৎসকের পরামর্শ অনুযায়ী নিন।', hi: 'परिवार या चिकित्सक के बताए अनुसार ही लें।', pa: 'ਪਰਿਵਾਰ ਜਾਂ ਡਾਕਟਰ ਦੀ ਸਲਾਹ ਅਨੁਸਾਰ ਲਓ।', ur: 'خاندان یا معالج کی ہدایت کے مطابق لیں۔', ne: 'परिवार वा चिकित्सकको सल्लाह अनुसार लिनुहोस्।' }
+    },
+    task_call: {
+      title: { en: 'Call family', as: 'পৰিয়ালক ফোন কৰক', bn: 'পরিবারকে ফোন করুন', hi: 'परिवार को कॉल करें', pa: 'ਪਰਿਵਾਰ ਨੂੰ ਕਾਲ ਕਰੋ', ur: 'خاندان کو کال کریں', ne: 'परिवारलाई फोन गर्नुहोस्' },
+      detail: { en: 'A familiar voice can make the afternoon brighter.', as: 'আপোনজনৰ মাতে বিয়লিটো উজ্জ্বল কৰি তোলে।', bn: 'প্রিয়জনের কণ্ঠ বিকেলটা সুন্দর করে তোলে।', hi: 'अपनों की आवाज़ दोपहर को खुशनुमा बना देती है।', pa: 'ਅਜ਼ੀਜ਼ਾਂ ਦੀ ਆਵਾਜ਼ ਦੁਪਹਿਰ ਨੂੰ ਖੁਸ਼ਨੁਮਾ ਬਣਾਉਂਦੀ ਹੈ।', ur: 'پیاروں کی آواز دوپہر کو روشن کر دیتی ہے۔', ne: 'आफन्तको आवाजले दिउँसो रमाइलो बनाउँछ।' }
+    }
+  };
+  const spec = STARTERS[task.id];
+  if (!spec) return task;
+  return { ...task, title: pickT(spec.title), detail: pickT(spec.detail) };
 }
 
 export function patientFor(records, patientId) {

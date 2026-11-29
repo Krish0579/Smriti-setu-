@@ -41,6 +41,12 @@ function voicesList() {
   } catch (_) { return []; }
 }
 
+try {
+  if (typeof speechSynthesis !== 'undefined' && typeof speechSynthesis.addEventListener === 'function') {
+    speechSynthesis.addEventListener('voiceschanged', () => { try { speechSynthesis.getVoices(); } catch (_) {} });
+  }
+} catch (_) {}
+
 // An OS voice counts as NATIVE only when its primary subtag equals the
 // requested language (bn-IN Piya for bn, hi-IN Lekha for hi, en-* for en).
 // There are no OS voices for as/pa/ur/ne, so those go server-side.
@@ -78,7 +84,8 @@ function speakViaOs(text, short, voice, options, token, resolve) {
   // Use the voice's own locale tag so the engine pronounces correctly.
   utterance.lang = (voice && voice.lang) || ttsTag(short);
   if (voice) utterance.voice = voice;
-  utterance.rate = options.rate || .82; utterance.pitch = options.pitch || 1.02; utterance.volume = options.volume || .92;
+  const speedRate = options.speed === 'slow' ? 0.74 : (options.speed === 'fast' ? 0.96 : 0.85);
+  utterance.rate = options.rate || speedRate; utterance.pitch = options.pitch || 1.02; utterance.volume = options.volume || .92;
   utterance.onend = () => {
     speaking = false;
     if (token && typeof window !== 'undefined' && window.SmritiAudioMutex) window.SmritiAudioMutex.release(token);
