@@ -1,0 +1,337 @@
+{
+  "algorithm": "Gradient Boosted Decision Trees",
+  "model_version": "1.0.1",
+  "export_date": "2026-09-16",
+  "initial_log_odds": -1.48,
+  "learning_rate": 0.15,
+  "feature_columns": [
+    "session_accuracy",
+    "session_reaction_ms",
+    "accuracy_deviation_z",
+    "reaction_deviation_z",
+    "rolling_7_accuracy_diff",
+    "rolling_7_reaction_diff_ms",
+    "rolling_30_accuracy_diff",
+    "rolling_30_reaction_diff_ms",
+    "error_rate",
+    "hint_rate",
+    "retry_rate",
+    "hesitation_rate",
+    "completion_consistency",
+    "session_frequency_per_week",
+    "performance_volatility_7",
+    "game_specific_deviation_z"
+  ],
+  "trees": [
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    },
+    {
+      "feature_idx": 0,
+      "threshold": 0.75,
+      "feature": "session_accuracy",
+      "left": {
+        "feature_idx": 0,
+        "threshold": 0.5,
+        "feature": "session_accuracy",
+        "left": {
+          "leaf": true,
+          "value": 1.5
+        },
+        "right": {
+          "leaf": true,
+          "value": 0.35
+        }
+      },
+      "right": {
+        "feature_idx": 11,
+        "threshold": 0.35,
+        "feature": "hesitation_rate",
+        "left": {
+          "leaf": true,
+          "value": -0.45
+        },
+        "right": {
+          "leaf": true,
+          "value": -0.15
+        }
+      }
+    }
+  ]
+}
