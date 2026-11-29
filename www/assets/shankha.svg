@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Sacred conch shell</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#FFF7ED"/>
+<circle cx="256" cy="240" r="160" fill="#FFEDD5" opacity="0.75"/>
+<circle cx="100" cy="110" r="60" fill="#FED7AA" opacity="0.6"/>
+<path d="M60 430 Q256 395 452 430" fill="none" stroke="#FDBA74" stroke-width="14" stroke-linecap="round" opacity="0.5"/>
+<path d="M110 302 C130 184 232 112 348 142 C419 160 435 246 386 292 C340 336 264 318 250 267 C241 231 271 202 310 208 C348 214 357 253 335 272 C366 262 382 230 364 207 C334 169 267 172 226 210 C182 250 176 327 236 368 C180 374 126 352 110 302Z" fill="#FFFDF4" stroke="#7A6048" stroke-width="12"/>
+<path d="M132 293 C184 300 222 328 244 368" fill="none" stroke="#D7B78B" stroke-width="10"/>
+<path d="M180 216 C218 230 244 258 250 292 M228 168 C260 185 280 202 291 225" fill="none" stroke="#D7B78B" stroke-width="9"/>
+<path d="M104 302 l-44 20 49 23" fill="#F6E3B7" stroke="#7A6048" stroke-width="10"/>
+</svg>

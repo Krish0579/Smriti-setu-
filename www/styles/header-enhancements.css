@@ -1,0 +1,253 @@
+/**
+ * Header Enhancements - Compact Profile & Bulbuli Button
+ * Modern, clean, professional header design
+ */
+
+/* ============================================
+   COMPACT PROFILE PILL
+   ============================================ */
+
+.header-pill-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  max-width: 180px;
+}
+
+.header-pill-compact:hover {
+  border-color: #0B6B44;
+  background: #F0FDF4;
+  box-shadow: 0 2px 8px rgba(11, 107, 68, 0.1);
+}
+
+.header-pill-compact:active {
+  transform: scale(0.97);
+}
+
+.avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0B6B44 0%, #065F3E 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(11, 107, 68, 0.2);
+}
+
+.name-compact {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================
+   BULBULI HEADER BUTTON
+   ============================================ */
+
+.bulbuli-header-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #E8F5ED 0%, #D1FAE5 100%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(11, 107, 68, 0.15);
+}
+
+.bulbuli-header-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(11, 107, 68, 0.25);
+}
+
+.bulbuli-header-btn:active {
+  transform: scale(0.95);
+}
+
+.bulbuli-icon {
+  font-size: 24px;
+  line-height: 1;
+  animation: bulbuliBob 2s ease-in-out infinite;
+}
+
+@keyframes bulbuliBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.bulbuli-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #6EE7B7;
+  opacity: 0;
+  animation: bulbuliPulse 2.5s ease-out infinite;
+}
+
+@keyframes bulbuliPulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* Active state when chat is open */
+.bulbuli-header-btn.is-active {
+  background: linear-gradient(135deg, #0B6B44 0%, #065F3E 100%);
+  box-shadow: 0 4px 16px rgba(11, 107, 68, 0.35);
+}
+
+.bulbuli-header-btn.is-active .bulbuli-icon {
+  animation: none;
+  transform: scale(1.1);
+}
+
+.bulbuli-header-btn.is-active .bulbuli-pulse {
+  display: none;
+}
+
+/* ============================================
+   LANGUAGE SWITCHER BUTTON
+   ============================================ */
+
+.lang-switcher-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #E2E8F0;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.lang-switcher-btn:hover {
+  border-color: #0B6B44;
+  background: #F0FDF4;
+  box-shadow: 0 2px 8px rgba(11, 107, 68, 0.1);
+  transform: scale(1.05);
+}
+
+.lang-switcher-btn:active {
+  transform: scale(0.95);
+}
+
+.lang-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 640px) {
+  .header-pill-compact {
+    max-width: 140px;
+    padding: 5px 10px 5px 5px;
+  }
+
+  .avatar-sm {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .name-compact {
+    font-size: 0.85rem;
+  }
+
+  .bulbuli-header-btn,
+  .lang-switcher-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bulbuli-icon {
+    font-size: 20px;
+  }
+
+  .lang-icon {
+    font-size: 18px;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+.bulbuli-header-btn:focus-visible,
+.lang-switcher-btn:focus-visible,
+.header-pill-compact:focus-visible {
+  outline: 3px solid #0B6B44;
+  outline-offset: 2px;
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .bulbuli-icon {
+    animation: none;
+  }
+
+  .bulbuli-pulse {
+    animation: none;
+  }
+
+  .bulbuli-header-btn:hover,
+  .lang-switcher-btn:hover,
+  .header-pill-compact:hover {
+    transform: none;
+  }
+}
+
+/* ============================================
+   DARK MODE SUPPORT (TWILIGHT MODE)
+   ============================================ */
+
+[data-theme="twilight"] .header-pill-compact,
+[data-theme="twilight"] .lang-switcher-btn {
+  background: #1E2636;
+  border-color: #374151;
+}
+
+[data-theme="twilight"] .name-compact {
+  color: #F8FAF9;
+}
+
+[data-theme="twilight"] .header-pill-compact:hover,
+[data-theme="twilight"] .lang-switcher-btn:hover {
+  background: #2D3748;
+  border-color: #0B6B44;
+}
+
+[data-theme="twilight"] .bulbuli-header-btn {
+  background: linear-gradient(135deg, #065F3E 0%, #044A2E 100%);
+}

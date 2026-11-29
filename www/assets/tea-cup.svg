@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Assam tea in earthen cup</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#FFFBEB"/>
+<circle cx="390" cy="110" r="74" fill="#FED7AA" opacity="0.7"/>
+<path d="M40 430 Q256 390 472 430" fill="none" stroke="#FCD34D" stroke-width="16" stroke-linecap="round" opacity="0.6"/>
+<path d="M142 202 H346 L324 354 Q256 392 164 354Z" fill="#C76C3A" stroke="#71371F" stroke-width="12"/>
+<ellipse cx="244" cy="202" rx="102" ry="34" fill="#6C351E" stroke="#71371F" stroke-width="11"/>
+<path d="M344 234 C424 220 424 332 334 326" fill="none" stroke="#71371F" stroke-width="18"/>
+<path d="M198 160 C174 124 210 106 192 78 M258 160 C234 124 270 106 252 78 M318 160 C294 124 330 106 312 78" fill="none" stroke="#D97706" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="246" cy="390" rx="134" ry="28" fill="#DDB98C" opacity=".6"/>
+</svg>

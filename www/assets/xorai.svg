@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Assamese Xorai offering tray</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#FAF5FF"/>
+<circle cx="256" cy="190" r="140" fill="#F3E8FF" opacity="0.8"/>
+<circle cx="420" cy="120" r="50" fill="#E9D5FF" opacity="0.7"/>
+<path d="M50 430 C180 400 330 440 460 410" fill="none" stroke="#DDD6FE" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="256" cy="174" rx="154" ry="46" fill="#F6C963" stroke="#8B5A18" stroke-width="10"/>
+<ellipse cx="256" cy="166" rx="112" ry="24" fill="#FFF0B6" stroke="#B77A20" stroke-width="7"/>
+<path d="M228 212 H284 L310 342 H202Z" fill="#E9B84E" stroke="#8B5A18" stroke-width="10"/>
+<ellipse cx="256" cy="350" rx="106" ry="34" fill="#F6C963" stroke="#8B5A18" stroke-width="10"/>
+<path d="M216 270 H296 M210 304 H302" stroke="#FFF0B6" stroke-width="9"/>
+<circle cx="256" cy="166" r="12" fill="#C2410C"/>
+</svg>

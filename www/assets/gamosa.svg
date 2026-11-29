@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Assamese Gamosa textile</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#FFF1F2"/>
+<circle cx="100" cy="120" r="72" fill="#FECDD3" opacity="0.65"/>
+<circle cx="410" cy="380" r="85" fill="#FFE4E6" opacity="0.7"/>
+<path d="M40 80 Q256 120 472 80" fill="none" stroke="#FDA4AF" stroke-width="12" stroke-dasharray="14 10" opacity="0.6"/>
+<path d="M138 96 H374 V408 H138Z" fill="#FFFDF7" stroke="#B52D2B" stroke-width="11"/>
+<path d="M150 124 H362 M150 154 H362 M150 350 H362 M150 380 H362" stroke="#C83A35" stroke-width="15"/>
+<path d="M178 176 V328 M334 176 V328" stroke="#C83A35" stroke-width="8"/>
+<path d="M202 214 l24-24 30 30 30-30 24 24-24 24 24 24-24 24-30-30-30 30-24-24 24-24Z" fill="none" stroke="#C83A35" stroke-width="11"/>
+<path d="M150 415 v34 M174 415 v34 M198 415 v34 M222 415 v34 M246 415 v34 M270 415 v34 M294 415 v34 M318 415 v34 M342 415 v34 M362 415 v34" stroke="#B52D2B" stroke-width="6"/>
+</svg>

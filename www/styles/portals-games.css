@@ -1,0 +1,843 @@
+/**
+ * Additional styles for Caregiver Portal, Asha Portal, Games, and Memory views
+ */
+
+/* ============================================
+   CAREGIVER PORTAL STYLES
+   ============================================ */
+
+.caregiver-portal {
+  padding: var(--space-5);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.caregiver-header {
+  margin-bottom: var(--space-6);
+}
+
+.caregiver-header__content h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.caregiver-header__subtitle {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.caregiver-patient-card {
+  padding: var(--space-6);
+  background: linear-gradient(135deg, #FEFCF3 0%, #FEF3C7 100%);
+  border: 2px solid #FDE68A;
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--space-6);
+}
+
+.caregiver-patient-card__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.caregiver-patient-card__avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--accent-warm) 0%, #F59E0B 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  border: 3px solid white;
+  box-shadow: var(--shadow-lg);
+  flex-shrink: 0;
+}
+
+.caregiver-patient-card__info h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.caregiver-patient-card__info p {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.caregiver-patient-card__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+
+.caregiver-stat {
+  text-align: center;
+}
+
+.caregiver-stat strong {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #92400E;
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+.caregiver-stat span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.caregiver-insight {
+  padding: var(--space-5);
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--surface-light-3);
+  margin-bottom: var(--space-6);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.caregiver-insight--attention {
+  background: #FEF3C7;
+  border-color: #FDE68A;
+}
+
+.caregiver-insight__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--surface-light-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+}
+
+.caregiver-insight--attention .caregiver-insight__icon {
+  background: #FBBF24;
+  color: #78350F;
+}
+
+.caregiver-insight__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.caregiver-insight__content h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-insight__content p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.caregiver-insight__label {
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.caregiver-alerts {
+  margin-bottom: var(--space-6);
+}
+
+.caregiver-alerts h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-alerts__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.caregiver-alert {
+  padding: var(--space-4);
+  background: #FEF3C7;
+  border: 2px solid #FDE68A;
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: var(--space-3);
+}
+
+.caregiver-alert--high {
+  background: #FEE2E2;
+  border-color: #FECACA;
+}
+
+.caregiver-alert__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  color: #92400E;
+}
+
+.caregiver-alert--high .caregiver-alert__icon {
+  color: #991B1B;
+}
+
+.caregiver-alert__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.caregiver-alert__content h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-alert__content p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.caregiver-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.caregiver-panel {
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.caregiver-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.caregiver-panel__header h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-panel__header p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.caregiver-btn-secondary {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-light-2);
+  border: 1px solid var(--surface-light-4);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.caregiver-btn-secondary:hover {
+  background: var(--surface-light-3);
+}
+
+.caregiver-btn-secondary svg {
+  width: 18px;
+  height: 18px;
+}
+
+.caregiver-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.caregiver-task {
+  padding: var(--space-4);
+  background: var(--surface-light-1);
+  border: 1px solid var(--surface-light-3);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.caregiver-task.is-done {
+  opacity: 0.6;
+}
+
+.caregiver-task__status {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: white;
+  border: 2px solid var(--surface-light-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-success);
+}
+
+.caregiver-task.is-done .caregiver-task__status {
+  background: var(--accent-success);
+  border-color: var(--accent-success);
+  color: white;
+}
+
+.caregiver-task__status svg {
+  width: 20px;
+  height: 20px;
+}
+
+.caregiver-task__content h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-task__content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.caregiver-task__meta {
+  text-align: right;
+}
+
+.caregiver-task__meta time {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.caregiver-task__priority {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  background: #FEE2E2;
+  color: #991B1B;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.caregiver-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.caregiver-memory-card {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+.caregiver-memory-card:hover {
+  transform: scale(1.05);
+}
+
+.caregiver-memory-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caregiver-memory-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-3);
+  color: white;
+}
+
+.caregiver-memory-card__overlay h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.caregiver-memory-card__stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.caregiver-memory-card__stats svg {
+  width: 14px;
+  height: 14px;
+}
+
+.caregiver-btn-link {
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.caregiver-activity {
+  grid-column: 1 / -1;
+}
+
+.caregiver-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.caregiver-timeline__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  background: var(--surface-light-1);
+  border-radius: var(--radius-md);
+}
+
+.caregiver-timeline__marker {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.caregiver-timeline__content h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.caregiver-timeline__content time {
+  font-size: 0.85rem;
+  color: var(--text-tertiary);
+}
+
+.caregiver-tips {
+  margin-top: var(--space-6);
+}
+
+.caregiver-tips h3 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.caregiver-tips__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.caregiver-tip {
+  padding: var(--space-4);
+  background: #F0FDF4;
+  border: 2px solid #BBF7D0;
+  border-radius: var(--radius-md);
+}
+
+.caregiver-tip h4 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.caregiver-tip p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.caregiver-empty {
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ============================================
+   ASHA/NURSE PORTAL STYLES
+   ============================================ */
+
+.asha-portal {
+  padding: var(--space-5);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.asha-header {
+  margin-bottom: var(--space-6);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.asha-header__content h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.asha-header__content p {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.asha-btn-primary {
+  padding: var(--space-3) var(--space-5);
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.asha-btn-primary:hover {
+  background: #095937;
+}
+
+.asha-btn-primary svg {
+  width: 20px;
+  height: 20px;
+}
+
+.asha-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.asha-card {
+  padding: var(--space-5);
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.asha-card--primary {
+  background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+  border-color: #93C5FD;
+}
+
+.asha-card--alert {
+  background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
+  border-color: #FCA5A5;
+}
+
+.asha-card--success {
+  background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
+  border-color: #6EE7B7;
+}
+
+.asha-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-md);
+}
+
+.asha-card__icon svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent-primary);
+}
+
+.asha-card__content strong {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+.asha-card__content span {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.asha-empty {
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+
+.asha-empty__icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto var(--space-4);
+  color: var(--text-tertiary);
+}
+
+.asha-empty__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.asha-empty h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.asha-empty p {
+  margin: 0 0 var(--space-5);
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.asha-layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.asha-roster {
+  position: sticky;
+  top: var(--space-5);
+}
+
+.asha-roster__header h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.asha-search {
+  position: relative;
+  margin-bottom: var(--space-4);
+}
+
+.asha-search__icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.asha-search__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.asha-search__input {
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) * 2 + 20px);
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.asha-search__input:focus {
+  border-color: var(--accent-primary);
+}
+
+.asha-roster__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.asha-patient-item {
+  padding: var(--space-4);
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+
+.asha-patient-item:hover {
+  border-color: var(--accent-primary);
+  background: var(--surface-light-1);
+}
+
+.asha-patient-item.is-selected {
+  background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%);
+  border-color: #60A5FA;
+}
+
+.asha-patient-item.has-alerts {
+  border-left: 4px solid var(--accent-alert);
+}
+
+.asha-patient-item__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--accent-secondary) 0%, #0EA5E9 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.asha-patient-item__content h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.asha-patient-item__content p {
+  margin: 0 0 var(--space-2);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.asha-patient-item__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.asha-badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.asha-badge--active {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.asha-badge--paused {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.asha-patient-item__tasks {
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.asha-patient-item__alert {
+  width: 24px;
+  height: 24px;
+  color: var(--accent-alert);
+  flex-shrink: 0;
+}
+
+.asha-patient-item__alert svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Continue in next message due to length... */

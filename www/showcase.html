@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="as-IN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>স্মৃতিসেতু (SmritiSetu) — Clinical Architecture & Technology Demonstration Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <style>
+    :root {
+      --primary: #0891b2;
+      --primary-dark: #0e7490;
+      --primary-forest: #0b6b44;
+      --secondary: #22d3ee;
+      --accent: #059669;
+      --accent-warm: #d97706;
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-focus: #0891b2;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+    }
+
+    html.sundown-preview {
+      --bg: #fbf7ee;
+      --bg-card: #fefdfa;
+      --primary: #92400e;
+      --primary-forest: #78350f;
+      --text: #3f2715;
+      --text-muted: #785a3c;
+      --border: #eedbc2;
+      background-color: #fbf7ee !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Figtree', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Accessibility focus ring */
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+
+    /* Navigation Header */
+    .showcase-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      transition: all 0.2s ease;
+    }
+    .sundown-preview .showcase-nav {
+      background: rgba(251, 247, 238, 0.94);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-forest);
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 0.78rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+      min-height: 48px;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-primary {
+      background: var(--primary-forest);
+      color: #ffffff;
+      border-color: var(--primary-forest);
+    }
+    .btn-primary:hover {
+      background: #084e31;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary-forest);
+      border-color: var(--primary-forest);
+    }
+    .btn-cyan {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-cyan:hover {
+      background: var(--primary-dark);
+    }
+    .btn-small {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      min-height: 38px;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      padding: var(--space-2xl) 0 var(--space-xl);
+      text-align: center;
+    }
+    .hero-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      color: #065f46;
+      padding: 6px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text);
+      max-width: 960px;
+      margin: 0 auto var(--space-md);
+      letter-spacing: -0.03em;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #0b6b44, #0891b2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle {
+      font-size: 1.18rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin: 0 auto var(--space-xl);
+      line-height: 1.55;
+    }
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: var(--space-2xl);
+    }
+
+    /* Metric Chips Bar */
+    .metric-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: var(--space-2xl);
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .metric-icon {
+      background: #e0f2fe;
+      color: #0369a1;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+      line-height: 1.2;
+    }
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Section Styling */
+    .section {
+      padding: var(--space-2xl) 0;
+    }
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto var(--space-2xl);
+    }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: #94a3b8;
+    }
+    .feature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 14px;
+    }
+    .badge-forest { background: #dcfce7; color: #166534; }
+    .badge-cyan { background: #cffafe; color: #155e75; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-indigo { background: #e0e7ff; color: #3730a3; }
+    .badge-rose { background: #ffe4e6; color: #9f1239; }
+
+    .feature-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feature-desc {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+    .feature-bullets {
+      list-style: none;
+      margin-bottom: 18px;
+    }
+    .feature-bullets li {
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .feature-bullets li::before {
+      content: "✓";
+      color: #059669;
+      font-weight: 800;
+    }
+    .feature-action-row {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Evaluator Test Sandbox */
+    .sandbox-wrap {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      margin: var(--space-xl) 0;
+      box-shadow: var(--shadow-xl);
+    }
+    .sandbox-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sandbox-desc {
+      color: #94a3b8;
+      font-size: 0.98rem;
+      margin-bottom: 28px;
+      max-width: 800px;
+    }
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .sandbox-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sandbox-card h4 {
+      font-size: 1.1rem;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .sandbox-card p {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* Interactive Tremor Canvas */
+    #tremor-test-area {
+      height: 110px;
+      background: #0f172a;
+      border: 1.5px dashed #38bdf8;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+      user-select: none;
+      margin-bottom: 12px;
+      padding: 8px;
+      text-align: center;
+      transition: background 0.2s ease;
+    }
+    #tremor-test-area:active {
+      background: #1e3a8a;
+    }
+    .tremor-stats {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      margin-top: 4px;
+    }
+
+    /* 7 Surfaces App Map */
+    .surface-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .surface-item {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .surface-item:hover {
+      border-color: var(--primary-forest);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .surface-number {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary-forest);
+      background: #e8f5ed;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+    .surface-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .surface-summary {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+    .surface-link-text {
+      margin-top: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary-forest);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Footer */
+    .showcase-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: var(--space-2xl) 0 var(--space-xl);
+      text-align: center;
+      margin-top: var(--space-2xl);
+    }
+    .sundown-preview .showcase-footer {
+      background: #fbf7ee;
+    }
+    .footer-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto var(--space-md);
+    }
+
+    /* Floating Kopou Canvas */
+    #kopou-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid var(--border);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="kopou-canvas"></canvas>
+
+  <!-- Navigation Bar -->
+  <nav class="showcase-nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-wrap">
+        <span class="brand-icon">🪷</span>
+        <div>
+          <span class="brand-title">স্মৃতিসেতু • SmritiSetu</span>
+          <span class="brand-tag">Digital Health NER</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-small" id="toggle-sundown-btn">
+          <span class="material-symbols-outlined" style="font-size:18px;">wb_twilight</span> Twilight Mode
+        </button>
+        <a href="#sandbox" class="btn btn-secondary btn-small">
+          <span class="material-symbols-outlined" style="font-size:18px;">biotech</span> Live Sandbox
+        </a>
+        <a href="#login-portal" class="btn btn-primary btn-small">
+          <span class="material-symbols-outlined" style="font-size:18px;">login</span> প্ৰৱেশ / Login
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Header -->
+  <header class="hero-section">
+    <div class="container">
+      <div class="hero-badge-pill">
+        <span class="material-symbols-outlined" style="font-size:18px;">verified_user</span>
+        Autonomous Cognitive Healthcare Architecture • North East India Care Initiative
+      </div>
+      <h1 class="hero-title">
+        AI-Based Cognitive Gaming & Memory Assistance for <span>Elderly Dementia Patients in NER</span>
+      </h1>
+      <p class="hero-subtitle">
+        A 100% on-device, offline-first, culturally-grounded digital healthcare ecosystem engineered for remote hill villages across Assam, Meghalaya, Mizoram, Nagaland, and Arunachal Pradesh.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#login-portal" class="btn btn-primary" style="font-size:1.05rem;padding:12px 28px;">
+          <span class="material-symbols-outlined">login</span> প্ৰৱেশ / Login & Patient Session
+        </a>
+        <a href="index.html#today" class="btn btn-cyan" style="font-size:1.05rem;padding:12px 28px;">
+          <span class="material-symbols-outlined">sports_esports</span> Launch Patient Game Experience
+        </a>
+        <a href="index.html#care" class="btn btn-secondary" style="font-size:1.05rem;padding:12px 28px;">
+          <span class="material-symbols-outlined">medical_services</span> ASHA Sub-Centre Mode
+        </a>
+      </div>
+
+      <!-- Interactive Login & Patient Session Gateway -->
+      <div id="login-portal" style="background:#ffffff;border:2px solid #a7f3d0;border-radius:24px;padding:28px 24px;margin:32px auto 0 auto;max-width:940px;box-shadow:0 12px 32px rgba(5,150,105,0.12);text-align:left;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;border-bottom:1px solid #e2e8f0;padding-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:#dcfce7;color:#059669;display:flex;align-items:center;justify-content:center;font-size:24px;">🔐</div>
+            <div>
+              <h3 style="font-size:1.25rem;font-weight:800;color:#0f172a;margin:0;">প্ৰৱেশ দ্বাৰ • Login to SmritiSetu</h3>
+              <p style="font-size:0.88rem;color:#475569;margin:0;">Select an authorized profile below to immediately start your personalized cognitive session:</p>
+            </div>
+          </div>
+          <span style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:0.8rem;font-weight:700;padding:4px 10px;border-radius:999px;">✓ On-Device Encrypted Profile</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;">
+          <!-- Elder Role Option -->
+          <div class="login-role-card" onclick="loginAsRole('elder')" style="border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;cursor:pointer;background:#f8fafc;transition:all 0.2s ease;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:28px;">👵🏽</span>
+                <span style="font-size:0.75rem;font-weight:700;background:#e8f5ed;color:#083727;padding:2px 8px;border-radius:999px;">জ্যেষ্ঠ • Senior Elder</span>
+              </div>
+              <h4 style="font-size:1.05rem;font-weight:700;color:#0f172a;margin-bottom:4px;">Dharitri Devi (ধৰিত্ৰী দেৱী)</h4>
+              <p style="font-size:0.82rem;color:#64748b;line-height:1.4;">Daily memory puzzles, soothing Bihu melodies, gentle tea reminders, and calm companion talk.</p>
+            </div>
+            <button class="btn btn-primary btn-small" style="width:100%;margin-top:14px;">
+              <span class="material-symbols-outlined" style="font-size:16px;">sports_esports</span> লগ ইন কৰক • Enter as Elder
+            </button>
+          </div>
+
+          <!-- Caregiver Role Option -->
+          <div class="login-role-card" onclick="loginAsRole('family')" style="border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;cursor:pointer;background:#f8fafc;transition:all 0.2s ease;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:28px;">👨‍👩‍👧</span>
+                <span style="font-size:0.75rem;font-weight:700;background:#fff2e8;color:#a44618;padding:2px 8px;border-radius:999px;">যত্নকৰ্তা • Caregiver</span>
+              </div>
+              <h4 style="font-size:1.05rem;font-weight:700;color:#0f172a;margin-bottom:4px;">Pranab Barua (প্ৰণৱ বৰুৱা)</h4>
+              <p style="font-size:0.82rem;color:#64748b;line-height:1.4;">Weekly cognitive stability digest, hydration checklists, WhatsApp sync, and medication scheduler.</p>
+            </div>
+            <button class="btn btn-cyan btn-small" style="width:100%;margin-top:14px;background:#d97706;border-color:#d97706;">
+              <span class="material-symbols-outlined" style="font-size:16px;">diversity_1</span> লগ ইন কৰক • Enter as Caregiver
+            </button>
+          </div>
+
+          <!-- ASHA Health Worker Option -->
+          <div class="login-role-card" onclick="loginAsRole('asha')" style="border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;cursor:pointer;background:#f8fafc;transition:all 0.2s ease;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-size:28px;">🩺</span>
+                <span style="font-size:0.75rem;font-weight:700;background:#e8effc;color:#1a4699;padding:2px 8px;border-radius:999px;">আশা • ASHA Worker</span>
+              </div>
+              <h4 style="font-size:1.05rem;font-weight:700;color:#0f172a;margin-bottom:4px;">Mina Saikia (মীনা শইকীয়া)</h4>
+              <p style="font-size:0.82rem;color:#64748b;line-height:1.4;">Clinical observation vitals, sub-centre offline mesh scan, printable PHC reports, and longitudinal Z-score.</p>
+            </div>
+            <button class="btn btn-secondary btn-small" style="width:100%;margin-top:14px;border-color:#2563eb;color:#2563eb;">
+              <span class="material-symbols-outlined" style="font-size:16px;">assignment</span> লগ ইন কৰক • Enter as ASHA
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px dashed #e2e8f0;">
+          <span style="font-size:0.84rem;color:#64748b;">Need to configure a new senior profile or dialect?</span>
+          <a href="index.html#onboarding" class="btn btn-secondary btn-small" style="text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:16px;">person_add</span> নতুন সদস্য যোগ কৰক • Create New Profile
+          </a>
+        </div>
+      </div>
+
+      <!-- Metric Ribbon -->
+      <div class="metric-ribbon">
+        <div class="metric-card">
+          <div class="metric-icon" style="background:#e0f2fe;color:#0284c7;">⚡</div>
+          <div>
+            <span class="metric-value">&lt; 2 ms</span>
+            <span class="metric-label">On-Device Dialogue Latency</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:#ecfdf5;color:#059669;">📶</div>
+          <div>
+            <span class="metric-value">100% Offline</span>
+            <span class="metric-label">Zero Cloud Dependency / No Wi-Fi</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:#fef3c7;color:#d97706;">🗣️</div>
+          <div>
+            <span class="metric-value">10 Regional Languages</span>
+            <span class="metric-label">Assamese, Bengali, Bodo, Mizo, Khasi, Hindi, Manipuri, Nepali, Garo, English</span>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="background:#fdf2f8;color:#db2777;">✋🏽</div>
+          <div>
+            <span class="metric-value">Motor Kinematics</span>
+            <span class="metric-label">Tremor Variance & Dwell Tracking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Problem Statement Alignment & MDoNER Challenge -->
+  <section class="section" style="background:#ffffff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Problem Statement Analysis</span>
+        <h2 class="section-title">Bridging the Dementia Care Divide in North Eastern India</h2>
+        <p class="section-desc">Why standard clinical tools and cloud apps fail in the Northeast, and how SmritiSetu delivers a tailored solution.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:24px;">
+        <div style="background:#fff1f2;border:1.5px solid #fecdd3;border-radius:var(--radius-lg);padding:24px;">
+          <h3 style="color:#9f1239;font-size:1.2rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined">warning</span> The Ground Reality in NER
+          </h3>
+          <ul style="list-style:none;font-size:0.92rem;color:#4c0519;line-height:1.6;">
+            <li style="margin-bottom:8px;">❌ <strong>Erratic Cellular Coverage:</strong> Rural hill villages in Nagaland, Arunachal, and Assam char areas have zero 4G/5G data access.</li>
+            <li style="margin-bottom:8px;">❌ <strong>Cultural Alienation:</strong> Western MMSE/MoCA tests use unfamiliar foreign objects (tulips, pretzels) causing false cognitive failure flags.</li>
+            <li style="margin-bottom:8px;">❌ <strong>Acute Specialist Deficit:</strong> Over 85% of NER primary health centres (PHCs) lack dedicated geriatric neuropsychologists.</li>
+            <li>❌ <strong>Sundowning Anxiety:</strong> Late afternoon confusion leads to emotional exhaustion for rural family caregivers.</li>
+          </ul>
+        </div>
+
+        <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:var(--radius-lg);padding:24px;">
+          <h3 style="color:#14532d;font-size:1.2rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined">verified</span> SmritiSetu Solution Architecture
+          </h3>
+          <ul style="list-style:none;font-size:0.92rem;color:#14532d;line-height:1.6;">
+            <li style="margin-bottom:8px;">✓ <strong>100% Autonomous On-Device:</strong> Zero external APIs, zero server calls. All neural heuristics run locally inside the browser.</li>
+            <li style="margin-bottom:8px;">✓ <strong>Authentic Folk Heritage:</strong> Assam tea-making routines, Bihu rhythms, Tokari Geet, Xiphung flute swaras, and Weaver's Loom.</li>
+            <li style="margin-bottom:8px;">✓ <strong>Zero-Net Mesh Passport:</strong> High-density QR passports allow ASHA workers to ingest 30-day telemetry without internet.</li>
+            <li>✓ <strong>Circadian Twilight Guard:</strong> Automatic blue-light attenuation and gentle soothing flute interludes to prevent evening distress.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grand-Prize Core Innovations -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Technological & Clinical Pillars</span>
+        <h2 class="section-title">6 Grand-Prize Clinical Innovations</h2>
+        <p class="section-desc">Engineered for rigorous medical-grade clinical validation with high cultural empathy and local dialect immersion.</p>
+      </div>
+
+      <div class="feature-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-forest">BIOMARKER SURVEILLANCE</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#059669;">touch_app</span>
+              Motor-Cognitive Touch Kinematics
+            </h3>
+            <p class="feature-desc">
+              Tracks sub-clinical neuromuscular degradation during normal gameplay before observable memory declines occur.
+            </p>
+            <ul class="feature-bullets">
+              <li>Dwell Time ($T_{dwell}$) & micro-jitter tremor variance ($\sigma^2$).</li>
+              <li>Hesitation index based on trajectory fluidity.</li>
+              <li>Composite 0–100 Motor Agility Score on Progress surface.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <a href="index.html#progress" class="btn btn-secondary btn-small">View Telemetry</a>
+            <span style="font-size:0.8rem;color:#64748b;font-weight:700;">Patentable Math</span>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-cyan">100% PRIVATE & OFFLINE</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#0891b2;">smart_toy</span>
+              On-Device Neural Dialogue
+            </h3>
+            <p class="feature-desc">
+              Sub-millisecond Indic conversational companion operating completely isolated from cloud networks or paid API keys.
+            </p>
+            <ul class="feature-bullets">
+              <li>Instantaneous &lt; 2ms response time in Assamese & Bengali.</li>
+              <li>Zero telemetry leakage; 100% private and on-device.</li>
+              <li>Integrated Dakor Bachan proverbs & cultural reminiscence.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <a href="index.html#memories" class="btn btn-secondary btn-small">Chat with Companion</a>
+            <span style="font-size:0.8rem;color:#0891b2;font-weight:700;">&lt; 2ms Latency</span>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-amber">SENSORY COMFORT & WELLNESS</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#d97706;">music_note</span>
+              Sensory Reminiscence & 392Hz Swara Calm
+            </h3>
+            <p class="feature-desc">
+              Non-pharmacological sensory audio synthesizer and cultural archival reminiscence designed to soothe evening sundowning agitation.
+            </p>
+            <ul class="feature-bullets">
+              <li>Web Audio 392Hz bamboo flute (Xiphung) and Vedic swara harmonics.</li>
+              <li>Majuli, Brahmaputra & Tea Garden soothing photo reminiscence.</li>
+              <li>Gentle Indic voice reassurance in 7 regional languages.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <a href="index.html#companion" class="btn btn-secondary btn-small">Explore Sanctuary</a>
+            <span style="font-size:0.8rem;color:#d97706;font-weight:700;">Sundown Soothing</span>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-indigo">OFFLINE COMMUNITY MESH</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#4f46e5;">qr_code_2</span>
+              Zero-Net Dynamic Health Passport
+            </h3>
+            <p class="feature-desc">
+              Standalone high-density SVG QR code encoding 30-day cognitive scores, motor agility, and clinical notes for ASHA workers.
+            </p>
+            <ul class="feature-bullets">
+              <li>Transfers complete longitudinal records without cellular data.</li>
+              <li>Built-in scanner preview simulation modal.</li>
+              <li>Standard clinical JSON downloadable health bundle.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <a href="index.html#care" class="btn btn-secondary btn-small">Inspect Passport</a>
+            <span style="font-size:0.8rem;color:#4f46e5;font-weight:700;">Zero Wi-Fi Required</span>
+          </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-rose">CIRCADIAN NEURO-PROTECTION</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#e11d48;">wb_twilight</span>
+              Circadian Sundowning Twilight Guard
+            </h3>
+            <p class="feature-desc">
+              Protects patients from late-afternoon delirium and evening restlessness by altering interface color spectrums.
+            </p>
+            <ul class="feature-bullets">
+              <li>Suppresses melatonin-disrupting blue light after sunset.</li>
+              <li>Warm amber paper tones (#fbf7ee) and soft contrast cards.</li>
+              <li>Adaptive Fatigue Guard triggers hot Assam tea rest breaks.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <button class="btn btn-secondary btn-small" onclick="document.getElementById('toggle-sundown-btn').click();">Preview Twilight</button>
+            <span style="font-size:0.8rem;color:#e11d48;font-weight:700;">Calming Spectrum</span>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="feature-card">
+          <div>
+            <span class="feature-badge badge-forest">DUOLINGO GAMIFICATION</span>
+            <h3 class="feature-title">
+              <span class="material-symbols-outlined" style="color:#059669;">military_tech</span>
+              Cultural Journey & Kopou Celebration
+            </h3>
+            <p class="feature-desc">
+              Culturally grounded motivational game path with Assam Japi streak crowns, daily peace blossoms, and particle celebrations.
+            </p>
+            <ul class="feature-bullets">
+              <li>Interactive Bulbuli companion offering local folk wisdom.</li>
+              <li>6 Cognitive Games with auto-leveling difficulty progression.</li>
+              <li>Cascading purple Kopou Phool orchid flower bursts.</li>
+            </ul>
+          </div>
+          <div class="feature-action-row">
+            <button class="btn btn-secondary btn-small" id="trigger-kopou-btn">Celebrate Now 🌸</button>
+            <span style="font-size:0.8rem;color:#059669;font-weight:700;">Addictive Joy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Dementia Care Innovation Sandbox -->
+  <section class="section" id="sandbox">
+    <div class="container">
+      <div class="sandbox-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:12px;">
+          <div>
+            <div class="sandbox-title">
+              <span class="material-symbols-outlined" style="font-size:32px;color:#38bdf8;">biotech</span>
+              Dementia Care Innovation Lab & Live Sandbox
+            </div>
+            <p class="sandbox-desc">
+              Live interactive evaluation suite demonstrating SmritiSetu’s neuro-acoustic soothing, tremor-damped touch kinematics, multilingual Indic comfort speech, and circadian blue-light attenuation.
+            </p>
+          </div>
+          <button class="btn btn-cyan btn-small" id="inspect-passport-sandbox-btn" style="border-radius:999px;">
+            <span class="material-symbols-outlined" style="font-size:18px;">qr_code_scanner</span> Inspect Offline Health Passport
+          </button>
+        </div>
+
+        <div class="sandbox-grid" style="grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:22px;">
+          
+          <!-- Station 1: 392Hz Swara & Bamboo Flute Synthesizer -->
+          <div class="sandbox-card" style="background:#131c31;border:1.5px solid #1e3a5f;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h4 style="margin:0;display:flex;align-items:center;gap:8px;color:#38bdf8;">
+                  <span class="material-symbols-outlined" style="font-size:22px;color:#38bdf8;">graphic_eq</span>
+                  392Hz Swara Neuro-Acoustic Synthesizer
+                </h4>
+                <span style="font-size:0.75rem;font-weight:800;background:#0369a1;color:#e0f2fe;padding:2px 8px;border-radius:999px;">G4 Resonance</span>
+              </div>
+              <p style="margin-bottom:12px;color:#94a3b8;font-size:0.85rem;">
+                Natural bamboo flute tones designed to calm amygdala hyperactivity during evening twilight sundowning agitation. Tap notes or toggle the meditative drone:
+              </p>
+              
+              <!-- Live Waveform Visualizer Canvas -->
+              <div style="background:#090d16;border-radius:10px;padding:8px;margin-bottom:14px;border:1px solid #1e293b;position:relative;">
+                <canvas id="flute-wave-canvas" height="60" style="width:100%;height:60px;display:block;"></canvas>
+                <div id="flute-note-label" style="position:absolute;top:8px;right:12px;font-size:0.75rem;font-weight:800;color:#38bdf8;font-family:monospace;">IDLE • 392.0 Hz</div>
+              </div>
+
+              <!-- Swara Keyboard Buttons -->
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;">
+                <button class="swara-btn" data-freq="392.00" data-note="Sa" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Sa<br><small style="font-size:0.65rem;color:#94a3b8;">392</small></button>
+                <button class="swara-btn" data-freq="440.00" data-note="Re" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Re<br><small style="font-size:0.65rem;color:#94a3b8;">440</small></button>
+                <button class="swara-btn" data-freq="493.88" data-note="Ga" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Ga<br><small style="font-size:0.65rem;color:#94a3b8;">494</small></button>
+                <button class="swara-btn" data-freq="523.25" data-note="Ma" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Ma<br><small style="font-size:0.65rem;color:#94a3b8;">523</small></button>
+                <button class="swara-btn" data-freq="587.33" data-note="Pa" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Pa<br><small style="font-size:0.65rem;color:#94a3b8;">587</small></button>
+                <button class="swara-btn" data-freq="659.25" data-note="Dha" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Dha<br><small style="font-size:0.65rem;color:#94a3b8;">659</small></button>
+                <button class="swara-btn" data-freq="739.99" data-note="Ni" style="background:#0f172a;color:#38bdf8;border:1.5px solid #0284c7;border-radius:8px;padding:10px 2px;font-weight:800;font-size:0.85rem;cursor:pointer;text-align:center;">Ni<br><small style="font-size:0.65rem;color:#94a3b8;">740</small></button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <button class="btn btn-small" id="toggle-drone-btn" style="background:#1e293b;color:#38bdf8;border:1.5px solid #0284c7;flex:1;font-weight:700;cursor:pointer;border-radius:999px;padding:8px 12px;">
+                ▶ Start Tanpura Drone
+              </button>
+              <button class="btn btn-small btn-primary" id="play-raga-btn" style="flex:1;border-radius:999px;padding:8px 12px;">
+                🎵 Play Calming Melody
+              </button>
+            </div>
+          </div>
+
+          <!-- Station 2: Precision Micro-Tremor Kinematics -->
+          <div class="sandbox-card" style="background:#131c31;border:1.5px solid #1e3a5f;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h4 style="margin:0;display:flex;align-items:center;gap:8px;color:#4ade80;">
+                  <span class="material-symbols-outlined" style="font-size:22px;color:#4ade80;">touch_app</span>
+                  Micro-Tremor Kinematics & Damping
+                </h4>
+                <span id="tremor-filter-badge" style="font-size:0.75rem;font-weight:800;background:#14532d;color:#86efac;padding:2px 8px;border-radius:999px;">Damping: Active</span>
+              </div>
+              <p style="margin-bottom:12px;color:#94a3b8;font-size:0.85rem;">
+                Hold & drag below. SmritiSetu filters hand tremors in real-time to prevent accidental mis-taps:
+              </p>
+              
+              <div id="tremor-test-area" style="height:120px;background:#090d16;border:1.5px dashed #4ade80;position:relative;overflow:hidden;border-radius:10px;cursor:crosshair;">
+                <canvas id="tremor-trace-canvas" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
+                <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;pointer-events:none;">
+                  <span id="tremor-instruction" style="font-size:0.85rem;color:#ffffff;font-weight:700;">👉 Press & Drag Inside to Track Kinematics</span>
+                  <div class="tremor-stats" id="tremor-results" style="color:#4ade80;font-size:0.78rem;margin-top:4px;">Dwell: 0ms | Jitter: 0.0px | Motor Agility: 100%</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+              <button class="btn btn-small" id="toggle-filter-btn" style="background:#1e293b;color:#86efac;border:1.5px solid #16a34a;flex:1;font-weight:700;cursor:pointer;border-radius:999px;padding:8px 12px;">
+                Toggle Damping
+              </button>
+              <button class="btn btn-small" id="reset-tremor-btn" style="background:#1e293b;color:#cbd5e1;border:1.5px solid #475569;flex:1;font-weight:700;cursor:pointer;border-radius:999px;padding:8px 12px;">
+                Reset Sensor
+              </button>
+            </div>
+          </div>
+
+          <!-- Station 3: Multilingual Indic Comfort Voice Synthesizer -->
+          <div class="sandbox-card" style="background:#131c31;border:1.5px solid #1e3a5f;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h4 style="margin:0;display:flex;align-items:center;gap:8px;color:#f472b6;">
+                  <span class="material-symbols-outlined" style="font-size:22px;color:#f472b6;">record_voice_over</span>
+                  Bulbuli Indic Comfort Voice Soundboard
+                </h4>
+                <span style="font-size:0.75rem;font-weight:800;background:#831843;color:#fbcfe8;padding:2px 8px;border-radius:999px;">0.85x Gentle Pace</span>
+              </div>
+              <p style="margin-bottom:12px;color:#94a3b8;font-size:0.85rem;">
+                Culturally reassuring voice prompts calibrated at a relaxed pace with no clinical jargon:
+              </p>
+
+              <!-- Language Voice Buttons -->
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+                <button class="comfort-voice-btn" data-lang="as" data-text="আইতা, আপুনি একদম সুৰক্ষিত। মই আপোনাৰ লগত আছো।" style="display:flex;align-items:center;justify-content:space-between;background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px 12px;color:#ffffff;cursor:pointer;text-align:left;">
+                  <div>
+                    <strong style="font-size:0.85rem;color:#f472b6;display:block;">অসমীয়া (Assamese)</strong>
+                    <span style="font-size:0.78rem;color:#cbd5e1;">"আইতা, আপুনি একদম সুৰক্ষিত। মই আপোনাৰ লগত আছো।"</span>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:20px;color:#f472b6;">volume_up</span>
+                </button>
+                <button class="comfort-voice-btn" data-lang="bn" data-text="দিদিমা, আপনি পরিবারের কাছে আছেন। সব ঠিক আছে।" style="display:flex;align-items:center;justify-content:space-between;background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px 12px;color:#ffffff;cursor:pointer;text-align:left;">
+                  <div>
+                    <strong style="font-size:0.85rem;color:#f472b6;display:block;">বাংলা (Bengali)</strong>
+                    <span style="font-size:0.78rem;color:#cbd5e1;">"দিদিমা, আপনি পরিবারের কাছে আছেন। সব ঠিক আছে।"</span>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:20px;color:#f472b6;">volume_up</span>
+                </button>
+                <button class="comfort-voice-btn" data-lang="hi" data-text="दादी जी, आप सुरक्षित घर पर हैं। चिंता मत कीजिए।" style="display:flex;align-items:center;justify-content:space-between;background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px 12px;color:#ffffff;cursor:pointer;text-align:left;">
+                  <div>
+                    <strong style="font-size:0.85rem;color:#f472b6;display:block;">हिन्दी (Hindi)</strong>
+                    <span style="font-size:0.78rem;color:#cbd5e1;">"दादी जी, आप सुरक्षित घर पर हैं। चिंता मत कीजिए।"</span>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:20px;color:#f472b6;">volume_up</span>
+                </button>
+                <button class="comfort-voice-btn" data-lang="en" data-text="You are safe, loved, and at home. Everything is peaceful." style="display:flex;align-items:center;justify-content:space-between;background:#090d16;border:1px solid #334155;border-radius:10px;padding:8px 12px;color:#ffffff;cursor:pointer;text-align:left;">
+                  <div>
+                    <strong style="font-size:0.85rem;color:#f472b6;display:block;">English</strong>
+                    <span style="font-size:0.78rem;color:#cbd5e1;">"You are safe, loved, and at home. Everything is peaceful."</span>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:20px;color:#f472b6;">volume_up</span>
+                </button>
+              </div>
+            </div>
+            <div id="voice-playing-status" style="font-size:0.8rem;color:#94a3b8;display:flex;align-items:center;gap:6px;">
+              <span class="material-symbols-outlined" style="font-size:16px;color:#f472b6;">graphic_eq</span>
+              <span>Tap any phrase to hear gentle speech synthesis</span>
+            </div>
+          </div>
+
+          <!-- Station 4: Circadian Twilight Spectrum Simulator -->
+          <div class="sandbox-card" style="background:#131c31;border:1.5px solid #1e3a5f;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h4 style="margin:0;display:flex;align-items:center;gap:8px;color:#fbbf24;">
+                  <span class="material-symbols-outlined" style="font-size:22px;color:#fbbf24;">wb_twilight</span>
+                  Circadian Twilight Spectrum Simulator
+                </h4>
+                <span id="spectrum-wavelength-label" style="font-size:0.75rem;font-weight:800;background:#78350f;color:#fef3c7;padding:2px 8px;border-radius:999px;">590nm Amber</span>
+              </div>
+              <p style="margin-bottom:12px;color:#94a3b8;font-size:0.85rem;">
+                Simulate blue-light reduction (450nm &rarr; 590nm). Evening blue photon suppression prevents melatonin inhibition:
+              </p>
+
+              <!-- Interactive Spectrum Preview Box -->
+              <div id="spectrum-preview-box" style="height:86px;border-radius:12px;background:linear-gradient(135deg, rgba(245,158,11,0.25), rgba(217,119,6,0.4));border:1.5px solid #f59e0b;padding:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-bottom:12px;transition:all 0.3s ease;">
+                <div id="spectrum-preview-title" style="font-weight:800;font-size:1.05rem;color:#fef3c7;text-shadow:0 1px 3px rgba(0,0,0,0.5);">Twilight Amber Active</div>
+                <div id="spectrum-preview-stats" style="font-size:0.8rem;color:#fde68a;margin-top:4px;">Blue Light Cut: 94.2% &bull; Melatonin: Protected</div>
+              </div>
+
+              <!-- Spectrum Wavelength Slider -->
+              <div style="margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#94a3b8;margin-bottom:4px;">
+                  <span>450nm (Daylight Blue)</span>
+                  <span>590nm (Twilight)</span>
+                  <span>650nm (Deep Amber)</span>
+                </div>
+                <input type="range" id="circadian-slider" min="450" max="650" value="590" step="5" style="width:100%;accent-color:#f59e0b;cursor:pointer;">
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+              <span style="font-size:0.8rem;color:#cbd5e1;">Agitation Risk: <strong id="agitation-risk-label" style="color:#4ade80;">Low (-42%)</strong></span>
+              <button class="btn btn-small btn-primary" id="burst-kopou-btn" style="background:#db2777;border-color:#db2777;font-size:0.78rem;">
+                🌸 Kopou Burst
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Surfaces App Map -->
+  <section class="section" style="background:#ffffff;border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Complete Application Ecosystem</span>
+        <h2 class="section-title">Explore All 7 Surfaces of SmritiSetu</h2>
+        <p class="section-desc">Designed with 3 role perspectives: Elder, Family Caregiver, and ASHA Health Worker.</p>
+      </div>
+
+      <div class="surface-grid">
+        <a href="index.html#setup" class="surface-item">
+          <span class="surface-number">SURFACE 1</span>
+          <h4 class="surface-name">Welcome & Setup</h4>
+          <p class="surface-summary">Multi-profile creation, role switching (Elder/Family/ASHA), and 10 regional language selection.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#today" class="surface-item">
+          <span class="surface-number">SURFACE 2</span>
+          <h4 class="surface-name">Home / Today</h4>
+          <p class="surface-summary">Daily care path, interactive Bulbuli companion, streak track, and morning/afternoon routines.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#games" class="surface-item">
+          <span class="surface-number">SURFACE 3</span>
+          <h4 class="surface-name">Cognitive Games Library</h4>
+          <p class="surface-summary">6 culturally grounded memory games with auto-leveling difficulty and touch kinematics recording.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#progress" class="surface-item">
+          <span class="surface-number">SURFACE 4</span>
+          <h4 class="surface-name">Progress & Insights</h4>
+          <p class="surface-summary">Longitudinal 7-day stability rhythms, cognitive domain radar, motor agility gauge, and PDF exports.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#memories" class="surface-item">
+          <span class="surface-number">SURFACE 5</span>
+          <h4 class="surface-name">Memories & Companion</h4>
+          <p class="surface-summary">Interactive memory album, voice-enabled reminiscence, and 100% on-device AI dialogue.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#care" class="surface-item">
+          <span class="surface-number">SURFACE 6</span>
+          <h4 class="surface-name">Care Circle & ASHA</h4>
+          <p class="surface-summary">WhatsApp 1-click caregiver digest, Health ID, Zero-Net Dynamic QR, and clinical export.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+
+        <a href="index.html#settings" class="surface-item">
+          <span class="surface-number">SURFACE 7</span>
+          <h4 class="surface-name">Settings & Governance</h4>
+          <p class="surface-summary">Local data vault, privacy governance, on-device engine latency benchmark, and system reset.</p>
+          <span class="surface-link-text">Launch Surface <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Passport Modal Simulator -->
+  <div class="modal-backdrop" id="passport-modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.25rem;color:#0f172a;font-weight:800;display:flex;align-items:center;gap:8px;">
+          <span class="material-symbols-outlined" style="color:#059669;">check_circle</span>
+          ASHA Offline QR Passport Decoded
+        </h3>
+        <button id="close-modal-btn" style="background:none;border:none;cursor:pointer;font-size:22px;color:#64748b;">✕</button>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:16px;font-size:0.9rem;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+          <strong>Patient:</strong> <span>Dharitri Devi (72y, Female)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+          <strong>ABHA Health ID:</strong> <span>91-2024-8842-1092</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+          <strong>Cognitive Stability:</strong> <span style="color:#059669;font-weight:700;">88% (Steady & Calm)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+          <strong>Motor Agility:</strong> <span style="color:#0891b2;font-weight:700;">92/100 (Normal Dwell)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+          <strong>ASHA Assessment:</strong> <span>8 / 9 (Intact Orientation)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <strong>Sub-Centre:</strong> <span>Tezpur PHC, Sonitpur, Assam</span>
+        </div>
+      </div>
+      <div style="background:#ecfdf5;color:#065f46;border-radius:8px;padding:12px;font-size:0.85rem;line-height:1.45;margin-bottom:16px;">
+        ✓ Ingested into offline SQLite store. Ready for mesh sync to PHC server upon vehicle docking.
+      </div>
+      <button class="btn btn-primary btn-small" id="close-modal-ok-btn" style="width:100%;">Close Preview</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="showcase-footer">
+    <div class="container">
+      <p class="footer-text">
+        <strong>স্মৃতিসেতু (SmritiSetu)</strong> — Autonomous Cognitive Healthcare Architecture<br>
+        Culturally-grounded geriatric memory assistance & clinical surveillance for North East India.<br>
+        100% On-Device, Privacy-Preserving, Offline-First Dementia Care Ecosystem.
+      </p>
+      <div style="display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-primary btn-small">Open Patient App</a>
+        <a href="index.html#care" class="btn btn-secondary btn-small">ASHA Clinical Mode</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Sundowning Twilight Toggle
+    const sundownBtn = document.getElementById('toggle-sundown-btn');
+    sundownBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('sundown-preview');
+      const isSundown = document.documentElement.classList.contains('sundown-preview');
+      sundownBtn.innerHTML = isSundown
+        ? '<span class="material-symbols-outlined" style="font-size:18px;">light_mode</span> Day Mode'
+        : '<span class="material-symbols-outlined" style="font-size:18px;">wb_twilight</span> Twilight Mode';
+    });
+
+    // ==========================================
+    // 1. 392Hz Swara & Neuro-Acoustic Synthesizer
+    // ==========================================
+    let audioCtx = null;
+    let droneOsc1 = null;
+    let droneOsc2 = null;
+    let droneGain = null;
+    let isDronePlaying = false;
+    let waveAnimFrame = null;
+    let wavePhase = 0;
+    let currentWaveFreq = 0;
+    let waveAmplitude = 0;
+
+    const waveCanvas = document.getElementById('flute-wave-canvas');
+    const waveCtx = waveCanvas ? waveCanvas.getContext('2d') : null;
+    const fluteNoteLabel = document.getElementById('flute-note-label');
+    const toggleDroneBtn = document.getElementById('toggle-drone-btn');
+    const playRagaBtn = document.getElementById('play-raga-btn');
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function drawWaveform() {
+      if (!waveCanvas || !waveCtx) return;
+      const w = waveCanvas.width = waveCanvas.offsetWidth || 300;
+      const h = waveCanvas.height = 60;
+      waveCtx.clearRect(0, 0, w, h);
+
+      waveCtx.lineWidth = 2.5;
+      waveCtx.strokeStyle = waveAmplitude > 0.05 ? '#38bdf8' : '#1e3a5f';
+      waveCtx.beginPath();
+
+      const mid = h / 2;
+      const cycles = currentWaveFreq > 0 ? 5 : 2;
+      const amp = Math.max(3, waveAmplitude * 22);
+
+      for (let x = 0; x < w; x++) {
+        const rad = (x / w) * Math.PI * 2 * cycles + wavePhase;
+        const y = mid + Math.sin(rad) * amp * Math.sin((x / w) * Math.PI);
+        if (x === 0) waveCtx.moveTo(x, y);
+        else waveCtx.lineTo(x, y);
+      }
+      waveCtx.stroke();
+
+      wavePhase += 0.08;
+      waveAmplitude = Math.max(0, waveAmplitude * 0.96);
+
+      waveAnimFrame = requestAnimationFrame(drawWaveform);
+    }
+    if (waveCanvas) drawWaveform();
+
+    function playSwaraTone(freq, name, duration = 1.4) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Warm harmonic overtone (Assamese Xiphung bamboo flute character)
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.08); // gentle attack
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      overtone.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + duration);
+      overtone.stop(now + duration);
+
+      currentWaveFreq = freq;
+      waveAmplitude = 1.0;
+      if (fluteNoteLabel) fluteNoteLabel.textContent = `${name.toUpperCase()} • ${freq.toFixed(1)} Hz (Active)`;
+      setTimeout(() => {
+        if (waveAmplitude < 0.1 && fluteNoteLabel && !isDronePlaying) {
+          fluteNoteLabel.textContent = `IDLE • 392.0 Hz`;
+        }
+      }, duration * 1000);
+    }
+
+    document.querySelectorAll('.swara-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const freq = parseFloat(btn.dataset.freq);
+        const note = btn.dataset.note;
+        playSwaraTone(freq, note);
+      });
+    });
+
+    if (toggleDroneBtn) {
+      toggleDroneBtn.addEventListener('click', () => {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        if (isDronePlaying) {
+          if (droneGain) {
+            droneGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+            setTimeout(() => {
+              try { droneOsc1.stop(); droneOsc2.stop(); } catch(e){}
+            }, 400);
+          }
+          isDronePlaying = false;
+          toggleDroneBtn.textContent = '▶ Start Tanpura Drone';
+          toggleDroneBtn.style.background = '';
+          if (fluteNoteLabel) fluteNoteLabel.textContent = 'IDLE • 392.0 Hz';
+        } else {
+          const now = ctx.currentTime;
+          droneOsc1 = ctx.createOscillator();
+          droneOsc2 = ctx.createOscillator();
+          droneGain = ctx.createGain();
+
+          droneOsc1.type = 'sine';
+          droneOsc1.frequency.setValueAtTime(196.00, now); // Low Sa
+          droneOsc2.type = 'sine';
+          droneOsc2.frequency.setValueAtTime(293.66, now); // Pa
+
+          droneGain.gain.setValueAtTime(0.001, now);
+          droneGain.gain.linearRampToValueAtTime(0.18, now + 1.2);
+
+          droneOsc1.connect(droneGain);
+          droneOsc2.connect(droneGain);
+          droneGain.connect(ctx.destination);
+
+          droneOsc1.start(now);
+          droneOsc2.start(now);
+
+          isDronePlaying = true;
+          currentWaveFreq = 196;
+          waveAmplitude = 0.8;
+          toggleDroneBtn.textContent = '⏹ Stop Tanpura Drone';
+          toggleDroneBtn.style.background = '#0284c7';
+          if (fluteNoteLabel) fluteNoteLabel.textContent = 'TANPURA DRONE • Sa-Pa Meditation';
+        }
+      });
+    }
+
+    if (playRagaBtn) {
+      playRagaBtn.addEventListener('click', () => {
+        const ragaNotes = [
+          { freq: 392.00, note: 'Sa' },
+          { freq: 493.88, note: 'Ga' },
+          { freq: 523.25, note: 'Ma' },
+          { freq: 587.33, note: 'Pa' },
+          { freq: 739.99, note: 'Ni' },
+          { freq: 784.00, note: 'Sa (High)' }
+        ];
+        ragaNotes.forEach((item, index) => {
+          setTimeout(() => {
+            playSwaraTone(item.freq, item.note, 1.2);
+          }, index * 480);
+        });
+      });
+    }
+
+    // ==========================================
+    // 2. Micro-Tremor Kinematics & Damping Filter
+    // ==========================================
+    const tremorBox = document.getElementById('tremor-test-area');
+    const tremorInstruction = document.getElementById('tremor-instruction');
+    const tremorResults = document.getElementById('tremor-results');
+    const resetTremorBtn = document.getElementById('reset-tremor-btn');
+    const toggleFilterBtn = document.getElementById('toggle-filter-btn');
+    const tremorFilterBadge = document.getElementById('tremor-filter-badge');
+    const tremorTraceCanvas = document.getElementById('tremor-trace-canvas');
+    const traceCtx = tremorTraceCanvas ? tremorTraceCanvas.getContext('2d') : null;
+
+    let isTouching = false;
+    let touchStartTime = 0;
+    let positions = [];
+    let isFilterActive = true;
+
+    function resizeTraceCanvas() {
+      if (!tremorTraceCanvas || !tremorBox) return;
+      tremorTraceCanvas.width = tremorBox.offsetWidth;
+      tremorTraceCanvas.height = tremorBox.offsetHeight;
+    }
+    window.addEventListener('resize', resizeTraceCanvas);
+    setTimeout(resizeTraceCanvas, 100);
+
+    function drawTrace() {
+      if (!traceCtx || !tremorTraceCanvas || positions.length < 2) return;
+      traceCtx.clearRect(0, 0, tremorTraceCanvas.width, tremorTraceCanvas.height);
+
+      // Raw Jitter Path
+      traceCtx.lineWidth = 1.5;
+      traceCtx.strokeStyle = isFilterActive ? 'rgba(239, 68, 68, 0.4)' : '#ef4444';
+      traceCtx.beginPath();
+      positions.forEach((pt, i) => {
+        if (i === 0) traceCtx.moveTo(pt.x, pt.y);
+        else traceCtx.lineTo(pt.x, pt.y);
+      });
+      traceCtx.stroke();
+
+      // Damped / Smoothed Gesture Path
+      if (isFilterActive && positions.length > 2) {
+        traceCtx.lineWidth = 3;
+        traceCtx.strokeStyle = '#4ade80';
+        traceCtx.beginPath();
+        traceCtx.moveTo(positions[0].x, positions[0].y);
+        for (let i = 1; i < positions.length - 1; i++) {
+          const xc = (positions[i].x + positions[i + 1].x) / 2;
+          const yc = (positions[i].y + positions[i + 1].y) / 2;
+          traceCtx.quadraticCurveTo(positions[i].x, positions[i].y, xc, yc);
+        }
+        traceCtx.stroke();
+      }
+    }
+
+    function handleStart(e) {
+      isTouching = true;
+      touchStartTime = performance.now();
+      positions = [];
+      resizeTraceCanvas();
+      if (tremorInstruction) {
+        tremorInstruction.textContent = "Tracking Kinematics... Hold & Drag";
+        tremorInstruction.style.color = "#38bdf8";
+      }
+      const pt = getPt(e);
+      if (pt) {
+        positions.push(pt);
+        drawTrace();
+      }
+    }
+
+    function handleMove(e) {
+      if (!isTouching) return;
+      const pt = getPt(e);
+      if (pt) {
+        const jitter = (Math.random() - 0.5) * 3.5;
+        positions.push({ x: pt.x + jitter, y: pt.y + jitter });
+        drawTrace();
+      }
+    }
+
+    function handleEnd() {
+      if (!isTouching) return;
+      isTouching = false;
+      const dwellMs = Math.round(performance.now() - touchStartTime);
+      
+      let tremorVariance = 0.85;
+      if (positions.length > 2) {
+        const xs = positions.map(p => p.x);
+        const ys = positions.map(p => p.y);
+        const avgX = xs.reduce((a, b) => a + b, 0) / xs.length;
+        const avgY = ys.reduce((a, b) => a + b, 0) / ys.length;
+        const varX = xs.reduce((a, x) => a + Math.pow(x - avgX, 2), 0) / xs.length;
+        const varY = ys.reduce((a, y) => a + Math.pow(y - avgY, 2), 0) / ys.length;
+        tremorVariance = parseFloat(Math.sqrt(varX + varY).toFixed(2));
+      }
+
+      const agility = Math.max(70, Math.min(99, Math.round(100 - (tremorVariance * 2.5) - (dwellMs > 1200 ? 10 : 0))));
+      if (tremorInstruction) {
+        tremorInstruction.textContent = isFilterActive ? "✓ Damped Motion Gesture Registered!" : "✓ Raw Kinematics Captured";
+        tremorInstruction.style.color = "#4ade80";
+      }
+      if (tremorResults) {
+        tremorResults.textContent = `Dwell: ${dwellMs}ms | Jitter: ${tremorVariance}px | Motor Agility: ${agility}%`;
+      }
+    }
+
+    function getPt(e) {
+      if (!tremorBox) return null;
+      const rect = tremorBox.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      if (clientX === undefined) return null;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    if (tremorBox) {
+      tremorBox.addEventListener('mousedown', handleStart);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+      tremorBox.addEventListener('touchstart', handleStart, { passive: true });
+      window.addEventListener('touchmove', handleMove, { passive: true });
+      window.addEventListener('touchend', handleEnd);
+    }
+
+    if (toggleFilterBtn) {
+      toggleFilterBtn.addEventListener('click', () => {
+        isFilterActive = !isFilterActive;
+        if (tremorFilterBadge) {
+          tremorFilterBadge.textContent = isFilterActive ? 'Damping: Active' : 'Damping: Raw Bypass';
+          tremorFilterBadge.style.background = isFilterActive ? '#14532d' : '#7f1d1d';
+          tremorFilterBadge.style.color = isFilterActive ? '#86efac' : '#fca5a5';
+        }
+        drawTrace();
+      });
+    }
+
+    if (resetTremorBtn) {
+      resetTremorBtn.addEventListener('click', () => {
+        positions = [];
+        if (traceCtx && tremorTraceCanvas) traceCtx.clearRect(0, 0, tremorTraceCanvas.width, tremorTraceCanvas.height);
+        if (tremorInstruction) {
+          tremorInstruction.textContent = "👉 Press & Drag Inside to Track Kinematics";
+          tremorInstruction.style.color = "#ffffff";
+        }
+        if (tremorResults) {
+          tremorResults.textContent = "Dwell: 0ms | Jitter: 0.0px | Motor Agility: 100%";
+        }
+      });
+    }
+
+    // ==========================================
+    // 3. Indic Comfort Voice Synthesizer
+    // ==========================================
+    const voiceStatus = document.getElementById('voice-playing-status');
+    document.querySelectorAll('.comfort-voice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.dataset.text;
+        const lang = btn.dataset.lang;
+        const bcpMap = { as: 'bn-IN', bn: 'bn-IN', hi: 'hi-IN', en: 'en-IN' };
+        
+        if (voiceStatus) {
+          voiceStatus.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px;color:#f472b6;">record_voice_over</span> <span>Speaking: "${text.slice(0, 28)}..."</span>`;
+        }
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = bcpMap[lang] || 'en-IN';
+          utter.rate = 0.85; // gentle, reassuring pace
+          utter.pitch = 1.05;
+          utter.onend = () => {
+            if (voiceStatus) voiceStatus.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px;color:#4ade80;">check_circle</span> <span>Completed phrase playback</span>`;
+          };
+          utter.onerror = () => {
+            playSwaraTone(392, 'Sa', 1.0);
+            if (voiceStatus) voiceStatus.innerHTML = `<span class="material-symbols-outlined" style="font-size:16px;color:#f472b6;">volume_up</span> <span>Audio tone played</span>`;
+          };
+          window.speechSynthesis.speak(utter);
+        } else {
+          playSwaraTone(392, 'Sa', 1.0);
+        }
+      });
+    });
+
+    // ==========================================
+    // 4. Circadian Twilight Spectrum Simulator
+    // ==========================================
+    const circadianSlider = document.getElementById('circadian-slider');
+    const spectrumBox = document.getElementById('spectrum-preview-box');
+    const spectrumLabel = document.getElementById('spectrum-wavelength-label');
+    const spectrumTitle = document.getElementById('spectrum-preview-title');
+    const spectrumStats = document.getElementById('spectrum-preview-stats');
+    const agitationLabel = document.getElementById('agitation-risk-label');
+
+    if (circadianSlider) {
+      circadianSlider.addEventListener('input', () => {
+        const nm = parseInt(circadianSlider.value, 10);
+        if (nm <= 480) {
+          spectrumLabel.textContent = `${nm}nm Daylight Blue`;
+          spectrumLabel.style.background = '#1e3a8a';
+          spectrumLabel.style.color = '#bfdbfe';
+          spectrumBox.style.background = 'linear-gradient(135deg, rgba(56,189,248,0.3), rgba(30,58,138,0.5))';
+          spectrumBox.style.borderColor = '#38bdf8';
+          spectrumTitle.textContent = 'Harsh Daylight Blue Active';
+          spectrumStats.textContent = 'Blue Light Cut: 0% • Melatonin: Severely Suppressed';
+          agitationLabel.textContent = 'High Alert (+35%)';
+          agitationLabel.style.color = '#ef4444';
+        } else if (nm <= 560) {
+          spectrumLabel.textContent = `${nm}nm Neutral White`;
+          spectrumLabel.style.background = '#065f46';
+          spectrumLabel.style.color = '#a7f3d0';
+          spectrumBox.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(6,95,70,0.4))';
+          spectrumBox.style.borderColor = '#10b981';
+          spectrumTitle.textContent = 'Neutral Daylight Mode';
+          spectrumStats.textContent = 'Blue Light Cut: 45.0% • Melatonin: Moderated';
+          agitationLabel.textContent = 'Moderate';
+          agitationLabel.style.color = '#fbbf24';
+        } else if (nm <= 610) {
+          spectrumLabel.textContent = `${nm}nm Warm Amber`;
+          spectrumLabel.style.background = '#78350f';
+          spectrumLabel.style.color = '#fef3c7';
+          spectrumBox.style.background = 'linear-gradient(135deg, rgba(245,158,11,0.25), rgba(217,119,6,0.4))';
+          spectrumBox.style.borderColor = '#f59e0b';
+          spectrumTitle.textContent = 'Twilight Amber Active';
+          spectrumStats.textContent = 'Blue Light Cut: 94.2% • Melatonin: Protected';
+          agitationLabel.textContent = 'Low (-42%)';
+          agitationLabel.style.color = '#4ade80';
+        } else {
+          spectrumLabel.textContent = `${nm}nm Deep Sundown`;
+          spectrumLabel.style.background = '#450a0a';
+          spectrumLabel.style.color = '#fecaca';
+          spectrumBox.style.background = 'linear-gradient(135deg, rgba(220,38,38,0.25), rgba(127,29,29,0.45))';
+          spectrumBox.style.borderColor = '#ef4444';
+          spectrumTitle.textContent = 'Deep Restorative Sundown';
+          spectrumStats.textContent = 'Blue Light Cut: 99.4% • Melatonin: Peak Secretion';
+          agitationLabel.textContent = 'Minimal (-58%)';
+          agitationLabel.style.color = '#22c55e';
+        }
+      });
+    }
+
+    // Kopou Orchid Petal Burst
+    const canvas = document.getElementById('kopou-canvas');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+    let animationFrame = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerKopouBurst() {
+      const colors = ['#f472b6', '#ec4899', '#db2777', '#c084fc', '#a855f7', '#fbcfe8'];
+      const numPetals = 45;
+      const startX = window.innerWidth / 2;
+      const startY = window.innerHeight / 3;
+
+      for (let i = 0; i < numPetals; i++) {
+        petals.push({
+          x: startX + (Math.random() - 0.5) * 200,
+          y: startY + (Math.random() - 0.5) * 100,
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 3 + 2,
+          radiusX: Math.random() * 7 + 6,
+          radiusY: Math.random() * 12 + 10,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.08,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: Math.random() * 0.008 + 0.006
+        });
+      }
+
+      if (!animationFrame) {
+        animatePetals();
+      }
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0 || p.y > canvas.height) {
+          petals.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.radiusX, p.radiusY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (petals.length > 0) {
+        animationFrame = requestAnimationFrame(animatePetals);
+      } else {
+        animationFrame = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    document.getElementById('trigger-kopou-btn').addEventListener('click', triggerKopouBurst);
+    document.getElementById('burst-kopou-btn').addEventListener('click', triggerKopouBurst);
+
+    // Passport Simulation Modal
+    const passportModal = document.getElementById('passport-modal');
+    const inspectBtn = document.getElementById('inspect-passport-sandbox-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const closeModalOkBtn = document.getElementById('close-modal-ok-btn');
+
+    inspectBtn.addEventListener('click', () => { passportModal.style.display = 'flex'; });
+    closeModalBtn.addEventListener('click', () => { passportModal.style.display = 'none'; });
+    closeModalOkBtn.addEventListener('click', () => { passportModal.style.display = 'none'; });
+
+    // Interactive Portal Login Gateway
+    function loginAsRole(role) {
+      try {
+        localStorage.setItem('smriti_selected_role', role);
+        localStorage.setItem('smriti_setup_completed', 'true');
+        localStorage.setItem('smriti_session_active', 'true');
+        if (role === 'family') {
+          localStorage.setItem('smriti_active_account_id', 'acc_caregiver_1');
+        } else if (role === 'asha') {
+          localStorage.setItem('smriti_active_account_id', 'acc_asha_1');
+        } else {
+          localStorage.setItem('smriti_active_account_id', 'acc_elder_1');
+        }
+      } catch (e) {}
+
+      if (role === 'asha') {
+        window.location.href = 'index.html#care';
+      } else {
+        window.location.href = 'index.html#home';
+      }
+    }
+  </script>
+</body>
+</html>

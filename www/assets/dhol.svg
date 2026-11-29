@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Bihu Dhol drum</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#F0F9FF"/>
+<circle cx="400" cy="120" r="75" fill="#BAE6FD" opacity="0.7"/>
+<path d="M50 420 Q160 380 270 410 T460 380" fill="none" stroke="#7DD3FC" stroke-width="16" stroke-linecap="round" opacity="0.6"/>
+<path d="M70 110 Q140 80 200 120" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+<g transform="rotate(-12 256 256)">
+<path d="M132 180 Q256 132 380 180 L354 340 Q256 388 158 340Z" fill="#C7783B" stroke="#5E371F" stroke-width="12"/>
+<ellipse cx="132" cy="260" rx="54" ry="88" fill="#F5E8C8" stroke="#5E371F" stroke-width="11"/>
+<ellipse cx="380" cy="260" rx="54" ry="88" fill="#EFD8A7" stroke="#5E371F" stroke-width="11"/>
+<path d="M166 180 L350 340 M350 180 L166 340 M214 160 L196 360 M298 158 L316 360" stroke="#FFF1D3" stroke-width="9"/>
+<path d="M110 188 Q256 102 402 188" fill="none" stroke="#C2410C" stroke-width="12"/>
+</g>
+</svg>

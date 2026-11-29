@@ -1,0 +1,946 @@
+/**
+ * SmritiSetu Enhanced Styles
+ * Design system for patient, caregiver, and Asha/Nurse portals
+ * 
+ * Principles:
+ * - Dementia-friendly (large touch targets, clear hierarchy, calm colors)
+ * - Three distinct visual experiences
+ * - Culturally grounded (Assamese warmth)
+ * - Accessible (WCAG AA+)
+ */
+
+/* ============================================
+   CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================ */
+
+:root {
+  /* Colors - Nature-inspired Assamese palette */
+  --surface-1: #05070C;
+  --surface-2: #0A0D12;
+  --surface-3: #0F131C;
+  --surface-4: #161D2B;
+  --surface-5: #1E2636;
+  
+  --surface-light-1: #F8FAF9;
+  --surface-light-2: #EDF2F0;
+  --surface-light-3: #E1EBE7;
+  --surface-light-4: #D4E2DC;
+  --surface-light-5: #C7D9D1;
+  
+  /* Accent colors - Assam tea, river, nature */
+  --accent-primary: #0B6B44;     /* Deep tea green */
+  --accent-secondary: #38BDF8;   /* Brahmaputra river blue */
+  --accent-warm: #E9A568;        /* Warm terracotta */
+  --accent-success: #6EE7B7;     /* Fresh leaf green */
+  --accent-alert: #F59E0B;       /* Gentle amber */
+  --accent-danger: #EF4444;      /* Soft red */
+  
+  /* Text colors */
+  --text-primary: #131C26;
+  --text-secondary: #475569;
+  --text-tertiary: #94A3B8;
+  --text-inverse: #F8FAF9;
+  
+  /* Spacing scale */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+  
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Courier New', monospace;
+  
+  /* Touch targets - dementia-friendly */
+  --touch-min: 48px;
+  --touch-comfortable: 56px;
+  --touch-generous: 64px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================
+   BIRD COMPANION WIDGET (Corner placement)
+   ============================================ */
+
+.bird-companion-widget {
+  position: fixed;
+  bottom: var(--space-5);
+  right: var(--space-5);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #E8F5ED 0%, #A3D9B2 100%);
+  border: 2px solid #86EFAC;
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 1000;
+  position: relative;
+}
+
+.bird-companion-widget:hover {
+  transform: scale(1.05);
+  box-shadow: 0 24px 32px rgba(11, 107, 68, 0.18);
+}
+
+.bird-companion-widget:active {
+  transform: scale(0.95);
+}
+
+.bird-companion-widget__icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.bird-companion-widget__pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--accent-success);
+  opacity: 0;
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.bird-companion-widget.has-notification .bird-companion-widget__pulse {
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+.bird-companion-widget__notification {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--accent-danger);
+  border: 2px solid white;
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* Bird Modal */
+.bird-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 12, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: var(--space-4);
+}
+
+.bird-modal {
+  background: white;
+  border-radius: var(--radius-xl);
+  max-width: 560px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xl);
+  border: 2px solid #A3D9B2;
+  animation: modal-appear 0.3s ease-out;
+}
+
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.bird-modal__header {
+  padding: var(--space-5);
+  border-bottom: 1.5px solid #E2E8F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bird-modal__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bird-modal__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: #E8F5ED;
+  border: 1.5px solid #86EFAC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.bird-modal__title-group h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.bird-modal__status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #166534;
+  font-weight: 700;
+}
+
+.bird-modal__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.bird-btn-ghost,
+.bird-btn-close {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid #86EFAC;
+  background: #F0FDF4;
+  color: #166534;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.bird-btn-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  border: none;
+  background: transparent;
+}
+
+.bird-btn-ghost:hover,
+.bird-btn-close:hover {
+  background: #DCFCE7;
+}
+
+.bird-modal__prompts {
+  padding: var(--space-3) var(--space-5);
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.bird-prompt-chip {
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid #A3D9B2;
+  background: #F0FDF4;
+  color: var(--accent-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.bird-prompt-chip:hover {
+  background: #A3D9B2;
+  color: white;
+}
+
+.bird-modal__thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 250px;
+  max-height: 450px;
+}
+
+.bird-message {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.bird-message--you {
+  justify-content: flex-end;
+}
+
+.bird-message__bubble {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  max-width: 85%;
+  border: 1.5px solid #CBD5E1;
+  background: white;
+}
+
+.bird-message--bulbuli .bird-message__bubble {
+  background: #E8F5ED;
+  border-color: #A3D9B2;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+}
+
+.bird-message--you .bird-message__bubble {
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+}
+
+.bird-message__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-1);
+  gap: var(--space-3);
+}
+
+.bird-message__header strong {
+  font-size: 0.85rem;
+  color: var(--accent-primary);
+}
+
+.bird-message--you .bird-message__header strong {
+  color: #1E3A8A;
+}
+
+.bird-message__header time {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.bird-message__text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.bird-message__listen {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bird-modal__input {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid #E2E8F0;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.bird-modal__textinput {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.bird-modal__textinput:focus {
+  border-color: var(--accent-primary);
+}
+
+.bird-modal__voice-btn,
+.bird-modal__send-btn {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid #A3D9B2;
+  background: #E8F5ED;
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  min-width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bird-modal__send-btn {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+.bird-modal__voice-btn:hover,
+.bird-modal__send-btn:hover {
+  opacity: 0.9;
+}
+
+/* ============================================
+   PATIENT APP STYLES
+   ============================================ */
+
+.patient-app {
+  padding: var(--space-5);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.patient-welcome {
+  margin-bottom: var(--space-6);
+}
+
+.patient-welcome__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-6);
+  background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+  border-radius: var(--radius-xl);
+  border: 2px solid #A3D9B2;
+}
+
+.patient-welcome__date {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.patient-welcome__greeting {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: var(--accent-primary);
+  line-height: 1.2;
+}
+
+.patient-welcome__tagline {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.patient-welcome__image {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-xl);
+  object-fit: cover;
+  border: 3px solid white;
+  box-shadow: var(--shadow-lg);
+}
+
+.patient-next-step {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--surface-light-3);
+  box-shadow: var(--shadow-sm);
+}
+
+.patient-next-step__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.patient-next-step__header h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.patient-next-step__description {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.patient-next-step__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-light-2);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.patient-next-step__action {
+  width: 100%;
+  padding: var(--space-4);
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-comfortable);
+  transition: background 0.15s ease;
+}
+
+.patient-next-step__action:hover {
+  background: #095937;
+}
+
+.patient-next-step__action svg {
+  width: 24px;
+  height: 24px;
+}
+
+.patient-next-step__complete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: #DCFCE7;
+  border-radius: var(--radius-md);
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.patient-next-step__complete svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Patient Action Cards */
+.patient-actions {
+  margin-bottom: var(--space-6);
+}
+
+.patient-actions__title {
+  margin: 0 0 var(--space-4);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.patient-actions__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.patient-card {
+  padding: var(--space-5);
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 140px;
+  position: relative;
+  overflow: hidden;
+}
+
+.patient-card:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.patient-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--surface-light-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+}
+
+.patient-card__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.patient-card__content h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.patient-card__content p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.patient-card__stars {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: #FEF3C7;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.patient-card__stars svg {
+  width: 16px;
+  height: 16px;
+  fill: #F59E0B;
+}
+
+/* Patient Routine */
+.patient-routine {
+  margin-bottom: var(--space-6);
+}
+
+.patient-routine__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.patient-routine__header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.patient-routine__view-all {
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.patient-routine__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.patient-routine__item {
+  padding: var(--space-4);
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: var(--touch-comfortable);
+}
+
+.patient-routine__item:hover {
+  border-color: var(--accent-primary);
+}
+
+.patient-routine__item.is-done {
+  background: #F0FDF4;
+  border-color: var(--accent-success);
+  opacity: 0.7;
+}
+
+.patient-routine__check {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--surface-light-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-success);
+}
+
+.patient-routine__item.is-done .patient-routine__check {
+  background: var(--accent-success);
+  border-color: var(--accent-success);
+  color: white;
+}
+
+.patient-routine__check svg {
+  width: 20px;
+  height: 20px;
+}
+
+.patient-routine__content h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.patient-routine__content p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.patient-routine__item time {
+  font-size: 0.9rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.patient-routine__empty {
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Patient Progress Stats */
+.patient-progress {
+  margin-top: var(--space-6);
+}
+
+.patient-progress__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.patient-progress__stat {
+  padding: var(--space-4);
+  background: white;
+  border: 2px solid var(--surface-light-3);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.patient-progress__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--surface-light-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.patient-progress__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.patient-progress__stat strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  line-height: 1;
+  margin-bottom: var(--space-1);
+}
+
+.patient-progress__stat span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .patient-app {
+    padding: var(--space-4);
+  }
+  
+  .patient-welcome__header {
+    grid-template-columns: 1fr;
+  }
+  
+  .patient-welcome__image {
+    width: 100%;
+    height: 200px;
+    order: -1;
+  }
+  
+  .patient-actions__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Ask Bulbuli voice button for the patient home */
+.patient-ask-bulbuli {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 14px 0 18px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 2px solid #86efac;
+  background: linear-gradient(135deg, #e8f5ed 0%, #d1fae5 100%);
+  color: #083727;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(8, 55, 39, 0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.patient-ask-bulbuli:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(8, 55, 39, 0.18);
+}
+
+.patient-ask-bulbuli__mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #0b6b44;
+  color: #fff;
+  flex-shrink: 0;
+  animation: bulbuli-mic-pulse 2.4s ease-in-out infinite;
+}
+
+.patient-ask-bulbuli__mic svg {
+  width: 26px;
+  height: 26px;
+}
+
+.patient-ask-bulbuli__text {
+  flex: 1;
+}
+
+.patient-ask-bulbuli__text strong {
+  display: block;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.patient-ask-bulbuli__text small {
+  display: block;
+  margin-top: 3px;
+  color: #166534;
+  font-size: 0.85rem;
+}
+
+.patient-ask-bulbuli__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b6b44;
+  flex-shrink: 0;
+}
+
+.patient-ask-bulbuli__go svg {
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes bulbuli-mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(11, 107, 68, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(11, 107, 68, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patient-ask-bulbuli__mic { animation: none; }
+}
+
+.animate-fade {
+  animation: fade-in 0.4s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Accessibility helpers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

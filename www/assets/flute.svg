@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Bamboo flute</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#F0FDF4"/>
+<ellipse cx="256" cy="420" rx="220" ry="45" fill="#DCFCE7" opacity="0.8"/>
+<path d="M40 400 Q150 370 270 410 T480 390" fill="none" stroke="#86EFAC" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+<circle cx="430" cy="110" r="60" fill="#BBF7D0" opacity="0.6"/>
+<g transform="rotate(-24 256 256)">
+<rect x="70" y="220" width="372" height="72" rx="34" fill="#D4A54E" stroke="#6F4B1E" stroke-width="11"/>
+<path d="M118 222 V290 M392 222 V290" stroke="#7E5623" stroke-width="12"/>
+<circle cx="184" cy="256" r="10" fill="#4F351C"/>
+<circle cx="232" cy="256" r="10" fill="#4F351C"/>
+<circle cx="280" cy="256" r="10" fill="#4F351C"/>
+<circle cx="328" cy="256" r="10" fill="#4F351C"/>
+</g>
+<path d="M138 154 C178 112 210 118 226 154" fill="none" stroke="#059669" stroke-width="10" stroke-linecap="round"/>
+<circle cx="120" cy="144" r="12" fill="#059669"/>
+<circle cx="252" cy="124" r="9" fill="#059669"/>
+</svg>

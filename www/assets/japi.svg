@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Traditional Assamese Japi</title><desc id="desc">Original stylized cultural illustration for SmritiSetu; review with local cultural advisors before field deployment.</desc>
+<rect width="512" height="512" rx="64" fill="#FEFCE8"/>
+<circle cx="120" cy="110" r="80" fill="#FEF08A" opacity="0.75"/>
+<path d="M60 410 Q160 450 450 400" fill="none" stroke="#FDE047" stroke-width="16" stroke-linecap="round" opacity="0.6"/>
+<path d="M72 308 Q256 70 440 308 Q256 416 72 308Z" fill="#E7C46E" stroke="#6D451E" stroke-width="12"/>
+<path d="M118 300 Q256 130 394 300 Q256 368 118 300Z" fill="#F4DD9A" stroke="#C2410C" stroke-width="13"/>
+<path d="M164 290 Q256 182 348 290 Q256 334 164 290Z" fill="#C2410C"/>
+<circle cx="256" cy="268" r="34" fill="#083727" stroke="#FFD27A" stroke-width="9"/>
+<path d="M82 308 H430 M256 92 V362 M135 207 L377 350 M377 207 L135 350" stroke="#8B632F" stroke-width="5" opacity=".65"/>
+</svg>

@@ -1,0 +1,359 @@
+/**
+ * Bulbuli Header Chat Widget Styles
+ * Elegant floating chat companion in the top header
+ */
+
+/* Floating Chat Panel */
+.bulbuli-header-chat {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 380px;
+  max-height: 600px;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  z-index: 9998;
+  animation: slideInRight 0.3s ease-out;
+  border: 1px solid var(--border);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Header */
+.bulbuli-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.05) 0%, transparent 100%);
+  border-radius: 16px 16px 0 0;
+  flex-shrink: 0;
+}
+
+.bulbuli-chat__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.bulbuli-chat__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.3);
+}
+
+.bulbuli-chat__identity h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.bulbuli-chat__identity p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.bulbuli-chat__actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bulbuli-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bulbuli-icon-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.bulbuli-icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* Quick Prompts */
+.bulbuli-chat__prompts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.bulbuli-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.bulbuli-prompt:hover {
+  border-color: var(--primary);
+  background: var(--hover);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.bulbuli-prompt:active {
+  transform: translateY(0);
+}
+
+.bulbuli-prompt__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.bulbuli-prompt__text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+/* Messages */
+.bulbuli-chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 200px;
+  max-height: 400px;
+}
+
+.bulbuli-message {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.bulbuli-message--user {
+  flex-direction: row-reverse;
+}
+
+.bulbuli-message__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.bulbuli-message--ai .bulbuli-message__avatar {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  box-shadow: 0 2px 6px rgba(var(--primary-rgb), 0.2);
+}
+
+.bulbuli-message__bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--hover);
+  position: relative;
+}
+
+.bulbuli-message--ai .bulbuli-message__bubble {
+  background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.08) 0%, rgba(var(--primary-rgb), 0.04) 100%);
+  border: 1px solid rgba(var(--primary-rgb), 0.15);
+}
+
+.bulbuli-message--user .bulbuli-message__bubble {
+  background: var(--primary);
+  color: white;
+}
+
+.bulbuli-message__bubble p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.bulbuli-message--user .bulbuli-message__bubble p {
+  color: white;
+}
+
+.bulbuli-message__bubble time {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.bulbuli-message--user .bulbuli-message__bubble time {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Input */
+.bulbuli-chat__input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0 0 16px 16px;
+  flex-shrink: 0;
+}
+
+.bulbuli-voice-btn,
+.bulbuli-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--hover);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.bulbuli-voice-btn:hover,
+.bulbuli-send-btn:hover {
+  background: var(--primary);
+  color: white;
+  transform: scale(1.05);
+}
+
+.bulbuli-voice-btn:active,
+.bulbuli-send-btn:active {
+  transform: scale(0.95);
+}
+
+.bulbuli-chat__textinput {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+  transition: all 0.2s ease;
+}
+
+.bulbuli-chat__textinput:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+}
+
+.bulbuli-chat__textinput::placeholder {
+  color: var(--muted);
+}
+
+/* Scrollbar */
+.bulbuli-chat__messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.bulbuli-chat__messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bulbuli-chat__messages::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.bulbuli-chat__messages::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bulbuli-header-chat {
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: 500px;
+  }
+
+  .bulbuli-chat__prompts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .bulbuli-header-chat {
+    top: 70px;
+    right: 8px;
+    left: 8px;
+    max-height: calc(100vh - 150px);
+  }
+
+  .bulbuli-chat__messages {
+    max-height: 300px;
+  }
+}
+
+/* Touch Improvements */
+@media (hover: none) {
+  .bulbuli-prompt:hover {
+    transform: none;
+  }
+
+  .bulbuli-prompt:active {
+    transform: scale(0.97);
+    border-color: var(--primary);
+  }
+
+  .bulbuli-icon-btn:hover,
+  .bulbuli-voice-btn:hover,
+  .bulbuli-send-btn:hover {
+    transform: none;
+  }
+}
